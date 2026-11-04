@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mavişehir Rotary Kulübü — Karbon Ayak İzi Hesaplayıcısı</title>
-<meta name="description" content="Mavişehir Rotary Kulübü üyeleri için kişisel karbon ayak izi hesaplayıcı, komite skorboard'u ve ağaç bağışı. Ücretsiz, oyunlaştırılmış.">
+<meta name="description" content="Mavişehir Rotary Kulübü üyeleri için kişisel karbon ayak izi hesaplayıcı, kulüpler arası skorboard ve ağaç bağışı. Ücretsiz, oyunlaştırılmış.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -147,7 +147,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <span class="badge">🆓 %100 Ücretsiz</span>
     </div>
     <h1>Kişisel Karbon Ayak İzi Hesaplayıcısı</h1>
-    <p class="lead">Ayak izini 2 dakikada ölç, <b>Yeşil Skor</b>'unu kazan, komitenle yarış ve dilersen ağaç bağışıyla dengele. Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz Mutluyum.</i></p>
+    <p class="lead">Ayak izini 2 dakikada ölç, <b>Yeşil Skor</b>'unu kazan, kulübünle yarış ve dilersen ağaç bağışıyla dengele. Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz Mutluyum.</i></p>
     <div class="who authbar" id="authbar">
       <span id="userlabel" class="mini">Skorunu kaydetmek için giriş yap.</span>
       <button class="btn gold" id="loginBtn" style="padding:8px 14px;font-size:.85rem">Google ile giriş</button>
@@ -195,7 +195,7 @@ footer a{color:var(--rotary);text-decoration:none}
         <div class="field"><label>Beslenme</label><select id="f_diet"><option value="3.3">Çok et tüketirim</option><option value="2.5" selected>Ortalama</option><option value="1.9">Az et</option><option value="1.7">Vejetaryen</option><option value="1.5">Vegan</option></select></div>
         <div class="field"><label>Alışveriş / tüketim</label><select id="f_shop"><option value="0.6">Düşük</option><option value="1.5" selected>Orta</option><option value="3.0">Yüksek</option></select></div>
         <div class="field"><label>Düzenli geri dönüşüm?</label><select id="f_recycle"><option value="1">Evet</option><option value="0">Hayır</option></select></div>
-        <div class="field"><label>Komiten <small>(takım sıralaması için)</small></label><select id="f_committee"></select></div>
+        <div class="field"><label>Kulübün <small>(takım sıralaması için)</small></label><select id="f_committee"></select><small class="mini">İzmir'deki Rotary ve Rotaract kulüpleri</small></div>
       </div>
 
       <div id="formWarn" class="warn hidden"></div>
@@ -254,7 +254,7 @@ footer a{color:var(--rotary);text-decoration:none}
         <div><div class="big" id="sim_total">0</div><div class="lbl">ton CO₂e / yıl</div></div>
         <div><div class="big" id="sim_score" style="color:var(--rotary)">0</div><div class="lbl">Yeşil Skor</div></div>
         <div><div class="big" id="sim_diff">−0</div><div class="lbl">ton azaltım / yıl</div></div>
-        <div><div class="big" id="sim_trees" style="color:var(--gold-d)">0</div><div class="lbl">ağaca denk</div></div>
+        <div><div class="big" id="sim_trees" style="color:var(--gold-d)">0</div><div class="lbl">ağacın ömrüne denk</div></div>
       </div>
       <div class="btnrow" style="justify-content:center"><button class="btn sec sm" id="simReset">Sıfırla</button></div>
     </div>
@@ -275,11 +275,11 @@ footer a{color:var(--rotary);text-decoration:none}
     <!-- ---------- DONATE ---------- -->
     <div class="card hidden" id="donateCard">
       <h2>🌳 Ayak izini ağaçla dengele</h2>
-      <p class="hint">Bir ağaç yılda ortalama <b>21 kg CO₂</b> soğurur. Ayak izini bir yıl boyunca dengelemek için gereken ağaç sayısı:</p>
+      <p class="hint">Bir ağaç <b>ömrü boyunca (~40 yıl) yaklaşık 840 kg CO₂</b> tutar. Yıllık ayak izin, kaç ağacın ömür boyu temizleyeceği karbona denk geliyor:</p>
       <div class="treewrap">
         <div>
           <div class="tn"><span id="d_trees">0</span> ağaç</div>
-          <div class="mini">yıllık <span id="d_tons">0</span> ton CO₂e için</div>
+          <div class="mini">yıllık <span id="d_tons">0</span> ton CO₂e · ağaçların <b>ömür boyu</b> tutacağı karbona göre</div>
         </div>
         <div class="treegrid" id="d_grid" aria-hidden="true"></div>
       </div>
@@ -312,7 +312,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <div class="lbtabs">
         <div class="lbtab active" data-lb="score">🟢 Yeşil Skor</div>
         <div class="lbtab" data-lb="points">⚡ Azaltım + Eylem</div>
-        <div class="lbtab" data-lb="team">👥 Komiteler</div>
+        <div class="lbtab" data-lb="team">👥 Kulüpler</div>
       </div>
       <div id="lbWrap">
         <table><thead><tr><th>#</th><th id="lbcol0">Üye</th><th id="lbcol">Skor</th><th id="lbcol2">Rozet</th></tr></thead><tbody id="lbBody"><tr><td colspan="4" class="mini">Yükleniyor…</td></tr></tbody></table>
@@ -337,11 +337,11 @@ footer a{color:var(--rotary);text-decoration:none}
       <h3>Yeşil Skor</h3>
       <p>Ayak izin ne kadar düşükse skorun o kadar yüksek (0–1000). Türkiye kişi başı ortalaması ~5 ton, Paris hedefi ise ~2 tondur.</p>
       <h3>Üç sıralama</h3>
-      <p><b>Yeşil Skor:</b> en düşük ayak izi en üstte. <b>Azaltım + Eylem:</b> ilk ölçümüne göre yaptığın % azaltım + tamamladığın taahhüt ve rozet puanları. <b>Komiteler:</b> üyelerin ortalama skoruna göre komite sıralaması — en az 1 ölçüm yapan her komite listeye girer. Böylece hem düşük iz, hem <i>gelişim</i>, hem de <i>takım</i> ödüllendirilir.</p>
+      <p><b>Yeşil Skor:</b> en düşük ayak izi en üstte. <b>Azaltım + Eylem:</b> ilk ölçümüne göre yaptığın % azaltım + tamamladığın taahhüt ve rozet puanları. <b>Kulüpler:</b> üyelerin ortalama skoruna göre kulüp sıralaması — İzmir'deki Rotary ve Rotaract kulüplerinden en az 1 ölçüm yapan her kulüp listeye girer. Böylece hem düşük iz, hem <i>gelişim</i>, hem de <i>takım</i> ödüllendirilir.</p>
       <h3>Rütbeler</h3>
       <p>🌱 Fidan → 🌳 Ağaç → 🌲 Orman → ⚙️🏆 Altın Çark. Skorun yükseldikçe rütben yükselir.</p>
       <h3>Ağaç bağışı</h3>
-      <p>Bir ağacın yılda ortalama 21 kg CO₂ soğurduğu kabulüyle, ayak izini dengeleyecek ağaç sayısı hesaplanır. "Bağış talebi gönder" dediğinde talebin yöneticiye e-posta olarak iletilir; ödeme bu sayfada alınmaz.</p>
+      <p>Bir ağacın yılda ortalama 21 kg CO₂ soğurduğu ve ~40 yıl yaşadığı kabulüyle, <b>ömrü boyunca yaklaşık 840 kg CO₂</b> tuttuğu varsayılır. Gösterilen sayı, yıllık ayak izinin kaç ağacın ömür boyu tutacağı karbona denk geldiğidir — yıllık soğurumla hesaplanan sayıdan çok daha küçüktür ve dikim gerçeğine daha yakındır. "Bağış talebi gönder" dediğinde talebin yöneticiye e-posta olarak iletilir; ödeme bu sayfada alınmaz.</p>
       <div class="callout">Not: Bu araç farkındalık ve motivasyon amaçlıdır; bilimsel bir envanter/LCA değildir. Faktörler referans değerlerdir. Girdiğin veriler yalnızca skorboard için saklanır.</div>
     </div>
   </div>
@@ -372,7 +372,9 @@ const COL_DONATE   = "rotary_mavisehir_bagis";  // bağış talepleri koleksiyon
  const ADMIN_EMAIL   = "levent.koseoglu@commited.app"; // bagis talebi bu adrese gider
 const MAIL_ENDPOINT= "https://formsubmit.co/ajax/" + ADMIN_EMAIL; // ücretsiz form->e-posta servisi
 const PAGE_URL     = "https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs";
-const TREE_KG_YEAR = 21;                        // bir ağacın yılda soğurduğu kg CO2
+const TREE_KG_YEAR  = 21;   // bir agacin YILDA ortalama sogurdugu kg CO2 (referans deger)
+const TREE_LIFE_YRS = 40;   // ortalama agac omru (yil)
+const TREE_KG_LIFE  = TREE_KG_YEAR * TREE_LIFE_YRS; // ~840 kg: bir agacin OMRU BOYUNCA tuttugu CO2
 
 const firebaseConfig = {
   apiKey: "AIzaSyA908koeADcOLR2ROU6R7fARAqjC1v-inc",
@@ -383,21 +385,78 @@ const firebaseConfig = {
   appId: "1:148732593523:web:505abef73a48a29469b106"
 };
 
-const COMMITTEES = [
-  "Seçiniz…",
-  "Kulüp Yönetimi",
-  "Üyelik",
-  "Halkla İlişkiler",
-  "Hizmet Projeleri",
-  "Rotary Vakfı",
-  "Gençlik Hizmetleri",
-  "Meslek Hizmetleri",
-  "Toplum Hizmetleri",
-  "Uluslararası Hizmetler",
-  "Sürdürülebilir Dünya / Çevre",
-  "Rotaract / Interact Danışmanlığı",
-  "Diğer"
+/* Takimlar: Izmir bolgesindeki Rotary ve Rotaract kulupleri.
+   Kaynak: 2440. Bolge kulup dizini (rotary2440.org) ve Rotaract 2440 kulup listesi.
+   Yeni kulup eklemek icin ilgili diziye bir satir ekleyin; kayit "committee" alaninda tutulur. */
+const CLUBS = [
+  { group:"Rotary Kulüpleri (İzmir)", items:[
+    "Çeşme Rotary Kulübü",
+    "İzmir 100. Yıl Güzelbahçe Rotary Kulübü",
+    "İzmir Agora Rotary Kulübü",
+    "İzmir Alsancak Rotary Kulübü",
+    "İzmir Bornova Rotary Kulübü",
+    "İzmir Bostanlı Rotary Kulübü",
+    "İzmir Buca Rotary Kulübü",
+    "İzmir Çakabey Rotary Kulübü",
+    "İzmir Centennial Rotary Kulübü",
+    "İzmir Çiğli Rotary Kulübü",
+    "İzmir Denizyıldızı Rotary Kulübü",
+    "İzmir Dokuz Eylül Rotary Kulübü",
+    "İzmir Efes Rotary Kulübü",
+    "İzmir Ege Rotary Kulübü",
+    "İzmir Fikir Sanat Rotary Kulübü",
+    "İzmir Göztepe Rotary Kulübü",
+    "İzmir Gündoğdu Rotary Kulübü",
+    "İzmir Güzelyalı Rotary Kulübü",
+    "İzmir Karabağlar Çalıkuşu Rotary Kulübü",
+    "İzmir Karşıyaka Rotary Kulübü",
+    "İzmir Konak Rotary Kulübü",
+    "İzmir Kordon Rotary Kulübü",
+    "İzmir Kültürel Miras Rotary Kulübü",
+    "İzmir Kültürpark Rotary Kulübü",
+    "İzmir Kurumsal Rotary Kulübü",
+    "İzmir Longevity Sağlıklı Yaşam Rotary Kulübü",
+    "İzmir Mavişehir Rotary Kulübü",
+    "İzmir Naturel Rotary Kulübü",
+    "İzmir Rotary Kulübü",
+    "İzmir Sahilevleri Rotary Kulübü",
+    "İzmir Smyrna Rotary Kulübü",
+    "İzmir Terra Madre Rotary Kulübü",
+    "İzmir Varyant Rotary Kulübü",
+    "İzmir Wellbeing Rotary Kulübü",
+    "Phokaia Rotary Kulübü",
+    "Urla Rotary Kulübü"
+  ]},
+  { group:"Rotaract Kulüpleri (İzmir)", items:[
+    "Agora Rotaract Kulübü",
+    "Alsancak Rotaract Kulübü",
+    "Bornova Rotaract Kulübü",
+    "Bostanlı Rotaract Kulübü",
+    "Buca Rotaract Kulübü",
+    "Çalıkuşu Rotaract Kulübü",
+    "Çiğli Rotaract Kulübü",
+    "Dokuz Eylül Rotaract Kulübü",
+    "Efes Rotaract Kulübü",
+    "Ege Rotaract Kulübü",
+    "Göztepe Rotaract Kulübü",
+    "Gündoğdu Rotaract Kulübü",
+    "Güzelbahçe Rotaract Kulübü",
+    "Güzelyalı Rotaract Kulübü",
+    "İyonya Rotaract Kulübü",
+    "İzmir Ekonomi Rotaract Kulübü",
+    "İzmir Rotaract Kulübü",
+    "Karşıyaka Rotaract Kulübü",
+    "Konak Rotaract Kulübü",
+    "Kordon Rotaract Kulübü",
+    "Kültürpark Rotaract Kulübü",
+    "Mavişehir Rotaract Kulübü",
+    "Naturel Rotaract Kulübü",
+    "Smyrna Rotaract Kulübü",
+    "Urla Rotaract Kulübü"
+  ]},
+  { group:"Diğer", items:["Diğer kulüp / konuk"]}
 ];
+const CLUB_SET = new Set(CLUBS.flatMap(g=>g.items));
 
 /* =========================================================
    Firebase
@@ -491,7 +550,7 @@ function computeFrom(i, mod){
            recycle:i.recycle, carkm:carkmYear, flights:i.flyS+i.flyM+i.flyL,
            dietVal:dietV, elec:elecKwhYear, transitWeek:i.transit,
            green, flyS:i.flyS, flyM:i.flyM, flyL:i.flyL, shopVal:i.shop,
-           committee:(i.committee&&i.committee!=='Seçiniz…')?i.committee:'' };
+           committee:(i.committee&&CLUB_SET.has(i.committee))?i.committee:'' };
 }
 function compute(){ return computeFrom(readInputs()); }
 
@@ -519,7 +578,9 @@ function badgesOf(r){
     {icon:'🚌',t:'Toplu Taşımacı',on:r.transitWeek*52>2000}
   ];
 }
-function treesFor(tons){ return Math.max(0,Math.ceil(tons*1000/TREE_KG_YEAR)); }
+/* Bir agacin OMRU BOYUNCA (~40 yil) tuttugu karbona gore agac sayisi.
+   Yillik sogurumla hesaplamak kullaniciyi korkutan buyuk sayilar uretiyordu. */
+function treesFor(tons){ return Math.max(0,Math.ceil(tons*1000/TREE_KG_LIFE)); }
 
 /* =========================================================
    Sonuç ekranı
@@ -704,7 +765,7 @@ function drawShareCard(r){
 
   // trees
   x.fillStyle='rgba(255,255,255,.85)'; x.font='600 30px Inter, Arial, sans-serif';
-  x.fillText('Dengelemek için '+treesFor(r.total)+' ağaç gerekiyor 🌳', W/2, 950);
+  x.fillText('Dengelemek için '+treesFor(r.total)+' ağacın ömrü yeter 🌳', W/2, 950);
 
   x.fillStyle='rgba(255,255,255,.6)'; x.font='600 26px Inter, Arial, sans-serif';
   x.fillText('commitedevents.app · Sen de ölç', W/2, 1020);
@@ -791,7 +852,7 @@ document.getElementById('donateBtn').onclick=async()=>{
         name, email, telefon:phone||'-',
         'Bagis adedi':count,
         'Ayak izi (ton CO2e/yil)': rec.footprint!=null? rec.footprint : '-',
-        'Komite': rec.committee||'-',
+        'Kulüp': rec.committee||'-',
         'Not': note||'-',
         'Kaynak':'Mavisehir Rotary karbon hesaplayici'
       })
@@ -803,7 +864,7 @@ document.getElementById('donateBtn').onclick=async()=>{
   if(mailed||saved){
     msg.innerHTML='✅ Talebin alındı! <b>'+count+' ağaç</b> için en kısa sürede seninle iletişime geçeceğiz. Teşekkürler 🌳';
   }else{
-    const body=encodeURIComponent('Ad: '+name+'\nE-posta: '+email+'\nTelefon: '+(phone||'-')+'\nAğaç adedi: '+count+'\nAyak izi: '+(rec.footprint||'-')+' ton\nKomite: '+(rec.committee||'-')+'\nNot: '+(note||'-'));
+    const body=encodeURIComponent('Ad: '+name+'\nE-posta: '+email+'\nTelefon: '+(phone||'-')+'\nAğaç adedi: '+count+'\nAyak izi: '+(rec.footprint||'-')+' ton\nKulüp: '+(rec.committee||'-')+'\nNot: '+(note||'-'));
     msg.innerHTML='Otomatik gönderim yapılamadı. <a href="mailto:'+ADMIN_EMAIL+'?subject='+encodeURIComponent('Agac bagis talebi - '+name)+'&body='+body+'">Buraya tıklayarak e-posta ile gönderebilirsin.</a>';
   }
   postHeight();
@@ -828,7 +889,7 @@ document.getElementById('saveBtn').onclick=async()=>{
     try{ await signInWithPopup(auth,new GoogleAuthProvider()); await loadMyDoc(); }catch(e){ msg.textContent='Giriş yapılmadı.'; return; }
   }
   const r=lastResult;
-      if(!r.committee){ msg.textContent='Kaydetmeden önce komiteni seç.'; const sel=document.getElementById('f_committee'); if(sel){ sel.scrollIntoView({block:'center'}); sel.focus(); } return; }
+      if(!r.committee){ msg.textContent='Kaydetmeden önce kulübünü seç.'; const sel=document.getElementById('f_committee'); if(sel){ sel.scrollIntoView({block:'center'}); sel.focus(); } return; }
   const pledges=PLEDGES.filter(p=>{ const el=document.getElementById(p.id); return el&&el.checked; }).map(p=>p.id);
   const firstFootprint=(myDoc&&myDoc.firstFootprint)||r.total;
   const pts=pointsOf(r,firstFootprint,pledges);
@@ -865,7 +926,7 @@ function renderHistory(){
   const first=h[0].f, last=h[h.length-1].f;
   const note=document.getElementById('histNote');
   if(h.length===1){ note.innerHTML='İlk ölçümün kaydedildi. Birkaç ay sonra tekrar ölç — aradaki farkı burada göreceksin.'; }
-  else if(last<first){ note.innerHTML=`İlk ölçümüne göre <b>%${Math.round((first-last)/first*100)}</b> azaltım sağladın — bu yılda <b>${treesFor(first-last)} ağacın</b> soğurduğu karbona denk. 👏`; }
+  else if(last<first){ note.innerHTML=`İlk ölçümüne göre <b>%${Math.round((first-last)/first*100)}</b> azaltım sağladın — bu, <b>${treesFor(first-last)} ağacın ömrü boyunca</b> tuttuğu karbona denk. 👏`; }
   else if(last>first){ note.innerHTML='Ayak izin ilk ölçümüne göre yükselmiş. "Ne olurdu?" simülatöründe hangi adımın en çok kazandıracağını deneyebilirsin.'; }
   else { note.innerHTML='Ayak izin ilk ölçümünle aynı seviyede. Önerilen adımlardan birini denemeye ne dersin?'; }
 }
@@ -892,7 +953,7 @@ function renderStats(){
 function teamRows(){
   const map={};
   lbCache.forEach(d=>{
-    const k=(d.committee||'').trim(); if(!k) return;
+    const k=(d.committee||'').trim(); if(!k || !CLUB_SET.has(k)) return;  // eski komite kayitlarini disla
     (map[k]=map[k]||{name:k,n:0,score:0,fp:0,pts:0,badges:{}});
     const t=map[k]; t.n++; t.score+=(d.score||0); t.fp+=(d.footprint||0); t.pts+=(d.points||0);
   });
@@ -901,7 +962,7 @@ function teamRows(){
 }
 function renderBoard(){
   const body=document.getElementById('lbBody');
-  document.getElementById('lbcol0').textContent = lbMode==='team'?'Komite':'Üye';
+  document.getElementById('lbcol0').textContent = lbMode==='team'?'Kulüp':'Üye';
   document.getElementById('lbcol2').textContent = lbMode==='team'?'Ortalama iz':'Rozet';
   if(lbMode==='team'){
     document.getElementById('lbcol').textContent='Ortalama skor';
@@ -910,7 +971,7 @@ function renderBoard(){
       const rk=i+1, cls=rk===1?'top1':rk===2?'top2':rk===3?'top3':'';
       const me = myDoc && myDoc.committee===t.name ? 'me':'';
       return `<tr class="${me}"><td class="rk ${cls}">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk}</td><td><b>${esc(t.name)}</b><div class="mini">${t.n} üye · ${t.pts} puan</div></td><td><b>${t.avgScore}</b></td><td>${t.avgFp.toFixed(1)} t</td></tr>`;
-    }).join('') || '<tr><td colspan="4" class="mini">Henüz komite bilgisi girilmemiş. Hesapla sekmesinde komiteni seç ve kaydet.</td></tr>';
+    }).join('') || '<tr><td colspan="4" class="mini">Henüz kulüp bilgisi girilmemiş. Hesapla sekmesinde kulübünü seç ve kaydet.</td></tr>';
     postHeight(); return;
   }
   const rows=[...lbCache].sort((a,b)=> lbMode==='score' ? ((b.score||0)-(a.score||0)) : ((b.points||0)-(a.points||0)));
@@ -954,7 +1015,8 @@ setInterval(postHeight, 1200);
    ========================================================= */
 (function boot(){
   const sel=document.getElementById('f_committee');
-  sel.innerHTML=COMMITTEES.map(c=>`<option value="${c==='Seçiniz…'?'':c}">${c}</option>`).join('');
+  sel.innerHTML='<option value="">Seçiniz…</option>'+CLUBS.map(g=>
+    `<optgroup label="${g.group}">`+g.items.map(c=>`<option value="${c}">${c}</option>`).join('')+'</optgroup>').join('');
   initFirebase();
   postHeight();
 })();
