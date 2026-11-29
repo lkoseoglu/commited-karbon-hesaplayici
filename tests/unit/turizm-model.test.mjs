@@ -103,7 +103,11 @@ test('eski örnek kaydı eksiksiz aktarılır (fromLegacy)', () => {
   assert.deepEqual(h.market, []);
   assert.deepEqual(h.refrigerants, { mode: 'manual', items: [{ rfId: 'rf04', kg: 11 }] });
   assert.deepEqual(h.laundry, { outsourced: true, method: 'tonnage', tonnageKg: 128000, items: [] });
-  assert.deepEqual(h.extras, { waterM3: 19000, wasteLandfillT: 165, wasteRecycledT: 55 });
+  assert.deepEqual(h.extras, { waterM3: 19000 });
+  // eski "depolamaya giden / geri dönüşüme ayrılan atık" (ton) ayrıntılı atık tablosuna kg olarak taşınır
+  assert.deepEqual(h.inv.waste.H20, { kg: 165000, method: 'landfill' });
+  assert.deepEqual(h.inv.waste.HX1, { kg: 55000, method: 'recycle' });
+  assert.equal(Object.values(h.inv.waste).filter((w) => w.kg).length, 2);
   assert.deepEqual(h.pv, { kwp: 250, costTlPerKwp: 16000 });
   assert.deepEqual(h.prices, { waterTlPerM3: 48, laundryTlPerKg: 22, verTlPerT: 400 });
   assert.deepEqual(h.measures, ['led', 'water', 'pv']);
@@ -264,7 +268,12 @@ test('seçenek listeleri: birimler, türler, soğutucu gazlar, ülkeler', () => 
   assert.equal(all.length, D.energyTypes.length); assert.equal(new Set(all).size, all.length);
   assert.equal(groups[0].label, 'Elektrik');
   const rf = M.refrigerantOptions();
-  assert.equal(rf.length, D.refrigerants.length); assert.match(rf[0].label, /^R-410A · GWP 2100$/);
+  // HCMI listesinin tamamı, ardından HCMI'de olmayıp yalnız kurumsal envantere giren gazlar (AR5 GWP)
+  assert.equal(rf.filter((o) => !o.iso).length, D.refrigerants.length); assert.match(rf[0].label, /^R-410A · GWP 2100$/);
+  const iso = rf.filter((o) => o.iso);
+  assert.ok(iso.length >= 15 && iso.every((o) => !D.refrigerants.some((r) => r.id === o.value)));
+  assert.ok(rf.findIndex((o) => o.iso) > rf.findLastIndex((o) => !o.iso), 'yalnız envanter gazları sonda');
+  assert.equal(M.refrigerantLabel('x452a'), 'R-452A'); assert.match(iso.find((o) => o.value === 'x452a').label, /^R-452A · GWP 1945$/);
   assert.equal(M.refrigerantLabel('rf06'), 'R-32 (HFC-32)'); assert.match(M.refrigerantLabel('rf13'), /HFC-227ea/);
   const c = M.countryOptions();
   assert.equal(c[0].value, 'Turkey'); assert.equal(c[0].label, 'Türkiye'); assert.equal(c.length, 260);

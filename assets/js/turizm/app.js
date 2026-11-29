@@ -107,6 +107,7 @@
   // 'none': üyelik bilgisi henüz gelmedi · 'guest': giriş yok · 'user': giriş var · 'offline': üyelik modülü yok
   var GATE_SCOPE = '#panel-otel, #panel-acente';
   var EDIT_BTN = '[data-row-del],[data-quick],#add_market,[data-del-market],#add_ref,[data-del-ref],#add_laundry,[data-del-laundry],'
+    + '#add_dev,[data-del-dev],#add_sup,[data-del-sup],#add_trv,[data-del-trv],'
     + '#logo_pick,#logo_remove,[data-dash-act="add"],[data-dash-act="remove"]';
   var noticeKind = { otel: 'default', acente: 'default' };
   function gated() { return account === 'guest' || account === 'none'; }
@@ -428,7 +429,7 @@
     else if (path === 'hotel.mobileFuels') { target = doc.querySelector('input[name="mobmode"]:checked'); }
     else if (path === 'hotel.privateSpace.method' || path === 'hotel.privateSpace.sharePct') { var fp = U.el('fold-private'); if (fp) { fp.open = true; } target = doc.querySelector('[data-bind="' + path + '"]'); }
     else if (path === 'hotel.country') { var fc = U.el('fold-country'); if (fc) { fc.open = true; } target = U.el('h_country'); }
-    else { target = doc.querySelector('[data-bind="' + path + '"]'); }
+    else { target = doc.querySelector('[data-bind="' + path + '"]') || doc.querySelector('[data-bind^="' + path + '."]'); }
     if (!target) { return; }
     var fold = target.closest('details'); if (fold) { fold.open = true; }
     target.scrollIntoView({ block: 'center', behavior: root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -502,7 +503,7 @@
     }
     if (act === 'step') {
       setView('steps', { scroll: false });
-      var t = U.el(id); if (t) { t.scrollIntoView({ block: 'start' }); var hh = t.querySelector('h2'); if (hh) { hh.setAttribute('tabindex', '-1'); try { hh.focus({ preventScroll: true }); } catch (e3) { hh.focus(); } } }
+      var t = U.el(id); if (t) { t.scrollIntoView({ block: 'start' }); var hh = t.querySelector('h2, h3'); if (hh) { hh.setAttribute('tabindex', '-1'); try { hh.focus({ preventScroll: true }); } catch (e3) { hh.focus(); } } }
     }
   }
 

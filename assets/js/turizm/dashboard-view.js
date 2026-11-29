@@ -477,7 +477,7 @@
     var figs = [
       ['Enerji', pg.kwh, 1, 'kWh', 'hotel.energy'],
       ['Su', pg.waterL, 0, 'litre', 'hotel.extras.waterM3'],
-      ['Atık', pg.wasteKg, 2, 'kg', 'hotel.extras.wasteLandfillT'],
+      ['Atık', pg.wasteKg, 2, 'kg', 'hotel.inv.waste'],
       ['Kimyasal', pg.chemKg, 2, 'kg', 'hotel.esg.chemicalsKg']
     ];
     var noData = function (path) {
@@ -489,7 +489,7 @@
     }));
     var meters = [
       ['Yenilenebilir elektrik', P.renew, 'Yerinde üretim (GES) ve YEK-G / I-REC', 'hotel.market'],
-      ['Geri kazanılan atık', P.recycle, isNum(P.wasteT) ? n(P.wasteT, 0) + ' ton atığın geri dönüşüm ve kompost payı' : 'Geri dönüşüm ve kompost', 'hotel.extras.wasteRecycledT'],
+      ['Geri kazanılan atık', P.recycle, isNum(P.wasteT) ? n(P.wasteT, 0) + ' ton atığın geri dönüşüm ve kompost payı' : 'Geri dönüşüm ve kompost', 'hotel.inv.waste'],
       ['Yerel satın alma', P.local, isNum(P.totalTl) ? money(P.localTl) + ' / ' + money(P.totalTl) : 'Yerel tedarikçilerden yapılan alım', 'hotel.esg.purchaseTotalTl'],
       ['Çevre eğitimi alan çalışan', P.trained, isNum(P.staff) ? n(P.staffTrained, 0) + ' / ' + n(P.staff, 0) + ' çalışan' : 'Yıl içinde eğitim alanlar', 'hotel.esg.staff']
     ];
@@ -502,6 +502,29 @@
       ]);
     }));
     return card('d-people', 'dc-people', 'Kaynaklar, tedarik ve çalışanlar', 'Misafir gecelemesi başına; karbon hesabına girmez', [grid, mlist]);
+  }
+
+  // ------------------------------------------------------------------ kurumsal envanter (ISO 14064-1)
+  var ISO_SHORT = { 1: 'Doğrudan emisyonlar', 2: 'Dışarıdan alınan enerji', 3: 'Ulaşım', 4: 'Satın alınan ürün ve hizmetler' };
+  function isoCard(m) {
+    var I = m.iso;
+    if (!I) {
+      return card('d-iso', 'dc-iso', 'Kurumsal envanter', 'ISO 14064-1, Kategori 1–4', [h('div', { class: 'dc-empty' }, [h('p', { text: 'Enerji verisi girildiğinde kurumsal envanteriniz burada görünür.' })])]);
+    }
+    var mx = I.cats.reduce(function (a, c) { return Math.max(a, c.t); }, 0) || 1;
+    var bars = h('div', { class: 'dbars' }, I.cats.map(function (c) {
+      return h('div', { class: 'dbar' }, [
+        h('span', { class: 'lb', text: 'Kategori ' + c.id + ' · ' + ISO_SHORT[c.id] }),
+        h('span', { class: 'tr', 'aria-hidden': 'true' }, [h('span', { class: 'fl iso-c' + c.id, style: 'width:' + Math.max(c.t / mx * 100, 1.5).toFixed(1) + '%' })]),
+        h('span', { class: 'v', text: n1(c.t) + ' t, ' + pct(c.share * 100, c.share < 0.0995 ? 1 : 0) })
+      ]);
+    }));
+    var note = 'HCMI ayak izi ' + n1(I.hcmiT) + ' t; HCMI dışı kalemler (satın almalar, ulaşım, atık, su, gübre) ' + n1(I.extraT) + ' t.'
+      + (I.spend > 0.001 ? ' Harcama bazlı tahminlerin payı ' + pct(I.spend * 100, 0) + '.' : '')
+      + (isNum(I.market) ? ' YEK-G / I-REC ile piyasa bazlı toplam ' + n1(I.market) + ' t.' : '');
+    var kids = [h('p', { class: 'iso-big' }, [h('b', { text: n(I.total, 0) }), h('small', { text: 't CO₂e/yıl, elektrik konum bazlı' })]), bars, h('p', { class: 'dc-note', text: note })];
+    if (!ro) { kids.push(h('p', { class: 'dc-note' }, [h('button', { type: 'button', class: 'linkbtn', 'data-dash-act': 'step', 'data-id': 'iso_card', 'data-fkey': 'iso-link', text: 'Ayrıntılı tablo Adım 5\'te' })])); }
+    return card('d-iso', 'dc-iso', 'Kurumsal envanter', 'ISO 14064-1, Kategori 1–4', kids);
   }
 
   // ------------------------------------------------------------------ hazırlık ve paylaşım
@@ -598,7 +621,7 @@
     } else {
       root2.appendChild(hero(m));
       root2.appendChild(tiles(m));
-      root2.appendChild(h('div', { class: 'dash-grid' }, [trendCard(m, ctx), sourcesCard(m), pathCard(m), planCard(m), peopleCard(m), readyCard(m)]));
+      root2.appendChild(h('div', { class: 'dash-grid' }, [trendCard(m, ctx), sourcesCard(m), pathCard(m), planCard(m), peopleCard(m), readyCard(m), isoCard(m)]));
     }
     var intro = m.ok && !ui.introDone && !reduced();
     U().clear(host);

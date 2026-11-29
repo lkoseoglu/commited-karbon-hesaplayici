@@ -121,6 +121,7 @@
   function visibility(s) {
     var h = s.hotel;
     U.show('ref_box', h.refrigerants.mode === 'manual');
+    U.show('dev_box', h.refrigerants.mode === 'inventory');
     U.show('laundry_box', !!h.laundry.outsourced);
     U.show('laundry_tonnage', h.laundry.method === 'tonnage');
     U.show('laundry_share', h.laundry.method === 'share');
@@ -164,6 +165,136 @@
     if (R.started && !ul.children.length) { ul.appendChild(U.h('li', { class: 'msg ok' }, [U.h('span', { class: 'lvl', text: 'Tamam' }), U.h('span', { class: 'txt', text: 'Hesabı engelleyen bir sorun yok.' })])); }
   }
 
+  // ------------------------------------------------------------------ kurumsal envanter (ISO 14064-1)
+  function tco2(t) { return U.fmt.n(t, t < 10 ? 2 : 1); }
+  /** Pay: %10'un altında bir ondalık (küçük kalemler %0 görünmesin) */
+  function share(x) { var v = x * 100; return root.NUM.pct(root.NUM.format(v, v < 9.95 ? 1 : 0)); }
+  function secSum(n, t) { return n ? n + ' kalem · ' + tco2(t) + ' tCO₂e' : ''; }
+
+  /** 1. adımdaki satır çıktıları, bölüm alt toplamları ve özet tablo */
+  function isoStep1(s, R) {
+    var iso = R.iso, X = root.ISO_DATA, fm = U.fmt;
+    if (!iso || !X || !U.el('fs-iso')) { return; }
+    var d = iso.detail;
+    function outs(key, rows) {
+      var by = {}; rows.forEach(function (r) { by[r.id] = r; });
+      return by;
+    }
+    [['goods', X.GOODS, d.goods], ['capital', X.CAPITAL, d.capital], ['services', X.SERVICES, d.services]].forEach(function (g) {
+      var by = outs(g[0], g[2]);
+      g[1].forEach(function (def) { T('ivo-' + g[0] + '-' + def.id, by[def.id] ? tco2(by[def.id].t) : '—'); });
+    });
+    var wb = outs('waste', d.waste);
+    X.WASTE.forEach(function (w) { T('ivo-waste-' + w.id, wb[w.id] ? tco2(wb[w.id].t) : '—'); });
+    var fb = outs('fert', d.fert);
+    X.FERT.forEach(function (f) { T('ivo-fert-' + f.id, fb[f.id] ? tco2(fb[f.id].t) : '—'); });
+
+    // soğutucu cihazlar
+    var devOut = {};
+    d.gases.forEach(function (g) { if (g.device !== undefined) { devOut[g.device] = g; } });
+    var devKg = 0, devT = 0;
+    s.hotel.inv.devices.forEach(function (dv, i) {
+      var o = U.el('dvo-' + i); if (!o) { return; }
+      var g = devOut[i], miss = (dv.count > 0) && !(dv.chargeKg > 0) && !(dv.topupKg > 0);
+      o.textContent = g ? fm.n(g.kg, g.kg < 10 ? 2 : 1) + ' kg · ' + tco2(g.t) + ' t' : (miss ? 'şarj gerekli' : '—');
+      o.classList.toggle('bad', miss);
+      if (g) { devKg += g.kg; devT += g.t; }
+    });
+    T('dev_foot', d.gases.length && s.hotel.refrigerants.mode === 'inventory'
+      ? 'Toplam yıllık kaçak: ' + fm.n(devKg, 1) + ' kg · ' + tco2(devT) + ' tCO₂e (AR5 GWP)' : '');
+
+    // tedarikçiler ve seyahatler
+    d.suppliers.forEach(function (c) {
+      var o = U.el('spo-' + c.i); if (!o) { return; }
+      var txt = '—';
+      if (typeof c.t === 'number') { txt = tco2(c.t) + (c.method === 'trip' ? ' · tam sefer' : ''); }
+      else if (c.issue === 'noKm') { txt = 'km gerekli'; }
+      o.textContent = txt; o.classList.toggle('bad', c.issue === 'noKm'); o.classList.toggle('est', c.method === 'trip');
+    });
+    d.travel.forEach(function (c) {
+      var o = U.el('tro-' + c.i); if (!o) { return; }
+      var txt = typeof c.t === 'number' ? tco2(c.t) : (c.issue === 'noKm' ? 'km gerekli' : (c.issue === 'noNights' ? 'gece gerekli' : '—'));
+      o.textContent = txt; o.classList.toggle('bad', !!c.issue);
+    });
+
+    // bölüm alt toplamları (katlanır başlıklarda)
+    var inv = s.hotel.inv, f = inv.fuels;
+    var nFuel = d.fuels.length + (d.ev && !d.ev.inBill ? 1 : 0);
+    T('iso_s_fuels', secSum(nFuel, iso.sections.fuels));
+    T('iso_s_ext', d.co2ExtKg ? fm.n(d.co2ExtKg, 0) + ' kg · ' + tco2(d.co2ExtKg / 1000) + ' tCO₂e' : '');
+    T('iso_s_fert', secSum(d.fert.length, iso.sections.fert));
+    T('iso_s_sup', secSum(d.suppliers.filter(function (c) { return typeof c.t === 'number'; }).length, iso.sections.suppliers));
+    T('iso_s_travel', secSum(d.travel.filter(function (c) { return typeof c.t === 'number'; }).length, iso.sections.travel));
+    T('iso_s_goods', secSum(d.goods.length, iso.sections.goods));
+    T('iso_s_capital', secSum(d.capital.length, iso.sections.capital));
+    T('iso_s_services', secSum(d.services.length, iso.sections.services));
+    var ws = d.wasteSplit;
+    T('iso_s_waste', ws.any ? fm.n(ws.totalKg / 1000, ws.totalKg < 100000 ? 1 : 0) + ' ton · ' + tco2(d.waste.reduce(function (a, r) { return a + r.t; }, 0)) + ' tCO₂e' : '');
+    void f;
+
+    // kur
+    var rt = iso.rate, usd = U.el('iv_usd');
+    if (usd) { usd.placeholder = fm.n(rt.usdTryDefault, 2); }
+    T('iv_usd_hint', 'Boşsa ' + rt.yearUsed + ' TCMB ortalaması (' + fm.n(rt.usdTryDefault, 2) + ' TL/USD) kullanılır' + (rt.yearGiven && !rt.exact ? '; ' + rt.year + ' için henüz yayımlanmadı' : '') + '.');
+
+    // özet tablo
+    var tb = U.el('iso_sum_table') && U.el('iso_sum_table').tBodies[0];
+    var on = R.started && R.usable;
+    if (tb) {
+      var rows = [];
+      if (on) {
+        iso.cats.forEach(function (c) { rows.push([{ text: c.tr, th: true }, fm.n(c.t, 1), iso.total > 0 ? share(c.t / iso.total) : '—']); });
+        rows.push([{ text: 'Toplam (elektrik konum bazlı)', th: true, cls: 'strong' }, { text: fm.n(iso.total, 1), cls: 'strong' }, '']);
+        if (iso.recCreditT > 0) { rows.push([{ text: 'YEK-G / I-REC mahsubuyla piyasa bazlı toplam', th: true }, fm.n(iso.totalMarket, 1), '']); }
+      }
+      U.fillTable(tb, rows, R.started && !R.usable ? 'Hesap tamamlanamadı — veri kontrolüne bakın' : 'Verilerinizi girdikçe burada görünür.', 3);
+    }
+  }
+
+  var EXCLUDED_NOTE = 'Kapsam dışı: 3.2 çıktı taşıması, 3.3 çalışanların işe gidiş gelişi, 3.4 misafir ulaşımı, 4.4 kiralanan varlıklar, Kategori 5 (satılan ürünlerin kullanımı) ve Kategori 6 (diğer kaynaklar). Gerekçeleri PDF raporda.';
+  function isoMethod(s, R, sub) { return NS.texts.isoMethod(s, R, sub); }
+
+  /** 5. adım: ayrıntılı ISO 14064-1 tablosu ve notlar */
+  function isoStep5(s, R) {
+    var iso = R.iso, fm = U.fmt, on = R.started && R.usable;
+    if (!iso || !U.el('iso_card')) { return; }
+    T('iso_total', on ? fm.n(iso.total, 1) : '—');
+    var tb = U.el('iso_table') && U.el('iso_table').tBodies[0], rows = [];
+    if (on) {
+      iso.cats.forEach(function (c) {
+        rows.push({ cls: 'cat', cells: [{ text: c.tr, th: true, cls: 'strong' }, { text: fm.n(c.t, 1), cls: 'strong' }, { text: iso.total > 0 ? share(c.t / iso.total) : '—', cls: 'strong' }, ''] });
+        c.subs.forEach(function (sub) {
+          rows.push({ cls: sub.t > 1e-9 ? 'sub' : 'sub none', cells: [{ text: sub.id + ' ' + sub.tr, th: true }, sub.t > 1e-9 ? fm.n(sub.t, 1) : '—',
+            sub.t > 1e-9 && iso.total > 0 ? share(sub.t / iso.total) : '', { text: isoMethod(s, R, sub), cls: 'meth' }] });
+        });
+      });
+      rows.push({ cls: 'tot', cells: [{ text: 'Toplam (elektrik konum bazlı)', th: true, cls: 'strong' }, { text: fm.n(iso.total, 1), cls: 'strong' }, { text: share(1), cls: 'strong' }, ''] });
+      if (iso.recCreditT > 0) { rows.push({ cells: [{ text: 'Piyasa bazlı toplam (YEK-G / I-REC mahsubu −' + fm.n(iso.recCreditT, 1) + ' t)', th: true }, fm.n(iso.totalMarket, 1), '', ''] }); }
+    }
+    fillRows(tb, rows, R.started && !R.usable ? 'Hesap tamamlanamadı — Adım 1\'deki veri kontrolüne bakın' : 'Verilerinizi girdikçe burada görünür.', 4);
+    var ul = U.el('iso_notes');
+    if (ul) {
+      U.clear(ul);
+      var notes = [];
+      if (on) {
+        notes.push('Soğutucu gazlar IPCC AR5 GWP değerleriyle hesaplandı; HCMI ayak izi HCMI\'nin kendi GWP tablosunu ve piyasa bazlı elektriği kullanır. Bu yüzden iki toplam birebir toplanmaz.');
+        if (iso.shares.spend > 0.001) {
+          notes.push('Harcama bazlı kalemler toplamın ' + fm.pct01(iso.shares.spend) + ' kadarı. Bunlar tarama düzeyinde tahmindir: tutar ' + fm.n(iso.rate.usdTry, 2) + ' TL/USD kurla dolara ve ABD enflasyonuyla 2021 dolarına çevrilip EPA faktörüyle çarpıldı. Büyük kalemlerde miktar bazlı veri doğruluğu artırır.');
+        }
+        if (iso.shares.estimate > 0.001) { notes.push('Tahmine dayanan kalemler (cihaz şarjından kaçak, yükü bilinmeyen seferler, %80 atık su varsayımı, HCMI %1 tahmini) toplamın ' + fm.pct01(iso.shares.estimate) + ' kadarı.'); }
+        notes.push(EXCLUDED_NOTE);
+      }
+      notes.forEach(function (t) { ul.appendChild(U.h('li', { text: t })); });
+    }
+  }
+  /** U.fillTable gibi; satıra sınıf verilebilir */
+  function fillRows(tbody, rows, emptyText, cols) {
+    if (!tbody) { return; }
+    if (!rows.length) { U.fillTable(tbody, [], emptyText, cols); return; }
+    U.fillTable(tbody, rows.map(function (r) { return r.cells; }), emptyText, cols);
+    Array.prototype.forEach.call(tbody.rows, function (tr, i) { if (rows[i] && rows[i].cls) { tr.className = rows[i].cls; } });
+  }
+
   // ------------------------------------------------------------------ adım 2
   function step2(s, R) {
     var on = R.started && R.usable, fm = U.fmt, m = R.metrics, seg = R.bench.segment;
@@ -184,9 +315,9 @@
     var src = on ? R.sources : [];
     var emptyText = R.started && !R.usable ? 'Hesap tamamlanamadı — Adım 1\'deki "Veri kontrolü"ndeki hataları düzeltin.' : 'Verilerinizi girdikçe burada görünür.';
     U.bars(U.el('src_bars'), src.map(function (x) { return { label: x.label, value: x.t, tone: x.hcmi ? 's' + x.scope : 'x' }; }), { emptyText: emptyText });
-    var full = R.totals.fullT;
+    var srcSum = src.reduce(function (a, x) { return a + x.t; }, 0);
     U.fillTable(U.el('src_table') && U.el('src_table').tBodies[0], src.map(function (x) {
-      return [{ text: x.label, th: true }, fm.n(x.t, 1), isNum(full) && full > 0 ? fm.pct01(x.t / full) : '—', SCOPE_TR[x.scope] + (x.hcmi ? '' : ' · HCMI dışı')];
+      return [{ text: x.label, th: true }, fm.n(x.t, 1), srcSum > 0 ? fm.pct01(x.t / srcSum) : '—', SCOPE_TR[x.scope] + (x.hcmi ? '' : ' · HCMI dışı')];
     }), 'Veri bekleniyor', 4);
 
     var sc = R.scopes;
@@ -194,7 +325,7 @@
       { label: 'Kapsam 1 — yakıt, araç, soğutucu gaz', value: sc.s1All, tone: 's1' },
       { label: 'Kapsam 2 — elektrik ve ısı (piyasa bazlı)', value: sc.s2Market, tone: 's2' },
       { label: 'Kapsam 3 — dış çamaşırhane (HCMI)', value: sc.s3Laundry, tone: 's3' },
-      { label: 'Kapsam 3 — su ve atık (HCMI dışı)', value: sc.s3Other, tone: 'x' }
+      { label: 'HCMI dışı kalemler (kurumsal envanter)', value: sc.s3Other, tone: 'x' }
     ] : [], { emptyText: emptyText });
     var rows = [];
     if (on && sc) {
@@ -205,8 +336,10 @@
       rows.push([{ text: 'Kapsam 2 — piyasa bazlı (HCMI)', th: true }, fm.n(sc.s2Market, 1)]);
       rows.push([{ text: 'Kapsam 3 — dış çamaşırhane (HCMI)', th: true }, fm.n(sc.s3Laundry, 1)]);
       rows.push([{ text: 'HCMI ayak izi toplamı', th: true, cls: 'strong' }, { text: fm.n(R.totals.hcmiT, 1), cls: 'strong' }]);
-      rows.push([{ text: 'Kapsam 3 — su ve atık (HCMI dışı)', th: true }, fm.n(sc.s3Other, 1)]);
-      rows.push([{ text: 'Tam envanter (tarama)', th: true, cls: 'strong' }, { text: fm.n(R.totals.fullT, 1), cls: 'strong' }]);
+      rows.push([{ text: 'HCMI dışı kalemler (kurumsal envanter)', th: true }, fm.n(sc.s3Other, 1)]);
+      var diff = isNum(R.totals.fullT) ? R.totals.fullT - R.totals.hcmiT - sc.s3Other : 0;
+      if (Math.abs(diff) >= 0.05) { rows.push([{ text: 'Yöntem farkı (konum bazlı elektrik, AR5 GWP)', th: true }, (diff < 0 ? '−' : '+') + fm.n(Math.abs(diff), 1)]); }
+      rows.push([{ text: 'Kurumsal envanter (ISO 14064-1)', th: true, cls: 'strong' }, { text: fm.n(R.totals.fullT, 1), cls: 'strong' }]);
     }
     U.fillTable(U.el('scope_table') && U.el('scope_table').tBodies[0], rows, 'Veri bekleniyor', 2);
 
@@ -425,8 +558,13 @@
           return fm.n(e.perTonne, 0) + ' ' + (e.unit === 'L' ? 'L' : e.unit) + ' ' + (t ? t.tr.split(' (')[0].toLowerCase() : e.type);
         }).join(' + ') + '; miktar bilinmiyorsa dolu oda başına ' + fm.n(D.laundry.tonnePerOccupiedRoom * 1000, 2) + ' kg çamaşır', 'HCMI v2.0'],
         [{ text: 'Bilinmeyen soğutucu gaz / araç yakıtı', th: true }, 'Toplam emisyona %' + fm.n((D.uplift.one - 1) * 100, 0) + ' (ikisi birden %' + fm.n((D.uplift.both - 1) * 100, 0) + ')', 'HCMI v2.0'],
-        [{ text: 'Su temini + atıksu', th: true }, fm.n(root.MEASURES.extrasEf.waterKgPerM3, 2) + ' kgCO₂e/m³', 'DEFRA 2025'],
-        [{ text: 'Atık: depolama / geri dönüşüm', th: true }, fm.n(root.MEASURES.extrasEf.landfillKgPerT, 0) + ' / ' + fm.n(root.MEASURES.extrasEf.recycleKgPerT, 0) + ' kgCO₂e/ton', 'DEFRA 2025'],
+        [{ text: 'Su temini / atık su arıtma', th: true }, fm.n(root.ISO_DATA.WATER.supplyKgPerM3, 3) + ' / ' + fm.n(root.ISO_DATA.WATER.treatmentKgPerM3, 3) + ' kgCO₂e/m³ (atık su sayacı yoksa suyun %80\'i)', 'DESNZ 2025'],
+        [{ text: 'Atık: ticari atık depolama / geri dönüşüm', th: true }, fm.n(root.ISO_DATA.WASTE_MAT.mixed.landfill, 0) + ' / ' + fm.n(root.ISO_DATA.WASTE_MAT.mixed.recycle, 1) + ' kgCO₂e/ton; depolama faktörü malzemeye göre değişir (kağıt 1.164, yemek 700)', 'DESNZ 2025'],
+        [{ text: 'Satın alınan mal, demirbaş ve hizmet', th: true }, 'Kalem başına 0,07–1,28 kgCO₂e / 2021 USD (NAICS koduna göre, marjlar dahil)', 'US EPA SEF v1.2'],
+        [{ text: 'Tedarikçi taşıması', th: true }, 'Kamyon ' + fm.n(root.ISO_DATA.FREIGHT.ef.truck.tkm, 3) + ' · soğutmalı kamyon ' + fm.n(root.ISO_DATA.FREIGHT.ef.reefer.tkm, 3) + ' · kamyonet ' + fm.n(root.ISO_DATA.FREIGHT.ef.van.tkm.diesel, 3) + ' kgCO₂e/ton-km', 'DESNZ 2025'],
+        [{ text: 'İş seyahati konaklaması', th: true }, 'Türkiye ' + fm.n(root.ISO_DATA.hotelStay.TR.kg, 1) + ' · Almanya ' + fm.n(root.ISO_DATA.hotelStay.DE.kg, 1) + ' kgCO₂e/oda-gece (40 ülke)', 'DESNZ 2025'],
+        [{ text: 'Gübre', th: true }, 'Azot başına ' + fm.n((function (E) { return (E.ef1 + E.fracGasF * E.ef4 + E.fracLeach * E.ef5) * E.n2oPerN * root.ISO_DATA.GWP.N2O; })(root.ISO_DATA.FERT_EF), 2) + ' kgCO₂e (sentetik); üre başına ' + fm.n(root.ISO_DATA.FERT_EF.ureaCo2, 3) + ' kgCO₂', 'IPCC 2019, Tier 1'],
+        [{ text: 'Soğutucu gaz: cihaz envanteri', th: true }, 'Kurulu şarjın yılda %0,3 (minibar) ile %22,5 (soğuk oda) arası; kurumsal envanterde AR5 GWP', 'IPCC 2006, Tablo 7.9'],
         [{ text: 'Uçuş: iç hat / kısa dış / uzun dış', th: true }, [NS.agency.EF.icucus, NS.agency.EF.kisadis, NS.agency.EF.uzundis].map(function (x) { return fm.n(x, 3); }).join(' / ') + ' kgCO₂e/yolcu-km (ışınımsal etki dahil)', 'DEFRA 2025'],
         [{ text: 'Otobüs / transfer aracı', th: true }, fm.n(NS.agency.EF.otobus, 3) + ' kgCO₂e/yolcu-km · ' + fm.n(NS.agency.EF.transfer, 2) + ' kgCO₂e/araç-km', 'DEFRA 2025'],
         [{ text: 'GES üretimi', th: true }, fm.n(root.MEASURES.coef.pv.yieldKwhPerKwp, 0) + ' kWh/kWp/yıl', 'Türkiye ortalama güneşlenme varsayımı'],
@@ -462,10 +600,10 @@
   function all(s, R, A) {
     U = NS.ui; M = NS.model; F = NS.form;
     summary(s, R);
-    gridInfo(s, R); areaNote(s, R); ledger(s, R); visibility(s); check(s, R);
-    step2(s, R); step3(s, R); step4(s, R); step5(s, R);
+    gridInfo(s, R); areaNote(s, R); ledger(s, R); visibility(s); check(s, R); isoStep1(s, R);
+    step2(s, R); step3(s, R); step4(s, R); step5(s, R); isoStep5(s, R);
     agency(s, A);
   }
 
-  NS.render = { all: all, methodology: function () { U = NS.ui; M = NS.model; methodology(); } };
+  NS.render = { all: all, methodology: function () { U = NS.ui; M = NS.model; methodology(); }, isoMethod: function (s, R, sub) { U = NS.ui; return isoMethod(s, R, sub); } };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -14,20 +14,20 @@ function run(mut) { const st = M.exampleState(); if (mut) { mut(st.hotel, st); }
 function build(st, R, opts) { return T.report.build(st, R, Object.assign({ generatedAt: GEN }, opts || {})); }
 function clean(html) { assert.doesNotMatch(html, /NaN|undefined|Infinity|\[object |null kg|null t\b/); }
 
-test('örnek tesis: 11 sayfa, ana sayılar hesapla aynı, boş değer yok', () => {
+test('örnek tesis: 13 sayfa, ana sayılar hesapla aynı, boş değer yok', () => {
   const { st, R } = run();
   const html = build(st, R);
-  assert.equal(pages(html), 11);
+  assert.equal(pages(html), 13);
   clean(html);
   for (const v of [R.totals.hcmiT, R.scopes.s1, R.scopes.s2Market, R.scopes.s3Laundry, R.path.baseT, R.path.planT, R.scenario.savedT, R.offsets.remainingT]) {
     assert.ok(html.includes(f1(v)), 'eksik: ' + f1(v));
   }
   assert.ok(html.includes('>' + NUM.format(R.metrics.cpor, 1) + '<'), 'kapakta oda-gece başına karbon');
   assert.ok(html.includes('Kıyas notu ' + R.bench.grade.letter));
-  // içindekiler: 9 bölüm, sayfa numaraları 3'ten başlar ve artar; bölüm numaraları 1–9
+  // içindekiler: 10 bölüm, sayfa numaraları 3'ten başlar ve artar; kurumsal envanter (3) iki sayfa
   const toc = [...html.matchAll(/<span class="toc-p">(\d+)<\/span>/g)].map((m) => +m[1]);
-  assert.deepEqual(toc, [3, 4, 5, 6, 7, 8, 9, 10, 11]);
-  assert.deepEqual([...html.matchAll(/<span class="chap-n">(\d+)<\/span>/g)].map((m) => +m[1]), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(toc, [3, 4, 5, 7, 8, 9, 10, 11, 12, 13]);
+  assert.deepEqual([...html.matchAll(/<span class="chap-n">(\d+)<\/span>/g)].map((m) => +m[1]), [1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.match(html, /<title>Örnek Tatil Köyü - 2025 Sürdürülebilirlik Raporu<\/title>/);
   assert.doesNotMatch(html, /id="tb-print"/, 'araç çubuğu yalnız istenince');
   assert.doesNotMatch(html, /Örnek rapor: gerçek bir tesise/, 'örnek etiketi yalnız istenince');
@@ -88,7 +88,7 @@ test('eksik ya da farklı veriler raporu bozmaz', () => {
   const variants = {
     'önlem yok': (h) => { h.measures = []; },
     'çamaşırhane yok': (h) => { h.laundry.outsourced = false; },
-    'su ve atık yok': (h) => { h.extras = { waterM3: null, wasteLandfillT: null, wasteRecycledT: null }; },
+    'su ve atık yok': (h) => { h.extras = { waterM3: null }; h.inv.waste = M.emptyInv().waste; h.inv.wastewaterM3 = null; },
     'toplantı alanı yok': (h) => { h.area.meeting = 0; h.event = { m2: null, hours: null, guests: null, nights: null }; },
     'etkinlik yok': (h) => { h.event = { m2: null, hours: null, guests: null, nights: null }; },
     'üçüncü taraf doğrulama': (h) => { h.verify = 'third'; },
@@ -104,7 +104,7 @@ test('eksik ya da farklı veriler raporu bozmaz', () => {
   }
   const noM = run((h) => { h.measures = []; });
   assert.match(build(noM.st, noM.R), /Henüz önlem seçilmedi/);
-  const noW = run((h) => { h.extras = { waterM3: null, wasteLandfillT: null, wasteRecycledT: null }; });
+  const noW = run((h) => { h.extras = { waterM3: null }; h.inv.waste = M.emptyInv().waste; h.inv.wastewaterM3 = null; });
   const hw = build(noW.st, noW.R);
   assert.match(hw, /Kaynaklar, tedarik ve çalışanlar/, 'kimyasal, tedarik ve çalışan verisi varken bölüm kalır');
   assert.doesNotMatch(hw, /<div class="l">Su<\/div>|<td>Su<\/td>|Geri kazanılan atık/, 'girilmeyen su ve atık basılmaz');
@@ -171,13 +171,13 @@ test('kaynaklar bölümü: kişi başı göstergeler, oranlar ve tablo hesapla a
 });
 
 test('kaynaklar bölümü: veri yoksa çıkar, bölüm numaraları ve içindekiler kayar', () => {
-  const { st, R } = run((h) => { h.extras = { waterM3: null, wasteLandfillT: null, wasteRecycledT: null }; h.esg = M.emptyEsg(); h.guestNights = null; });
+  const { st, R } = run((h) => { h.extras = { waterM3: null }; h.inv.waste = M.emptyInv().waste; h.inv.wastewaterM3 = null; h.esg = M.emptyEsg(); h.guestNights = null; });
   const html = build(st, R);
   clean(html);
   assert.doesNotMatch(html, /Kaynaklar, tedarik ve çalışanlar/);
-  assert.equal(pages(html), 10);
-  assert.deepEqual([...html.matchAll(/<span class="chap-n">(\d+)<\/span>/g)].map((m) => +m[1]), [1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.deepEqual([...html.matchAll(/<span class="toc-p">(\d+)<\/span>/g)].map((m) => +m[1]), [3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(pages(html), 12);
+  assert.deepEqual([...html.matchAll(/<span class="chap-n">(\d+)<\/span>/g)].map((m) => +m[1]), [1, 2, 3, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual([...html.matchAll(/<span class="toc-p">(\d+)<\/span>/g)].map((m) => +m[1]), [3, 4, 5, 7, 8, 9, 10, 11, 12]);
   assert.doesNotMatch(html, /Kişi başı karbon/, 'misafir gecelemesi yoksa kişi başı satırı yok');
 });
 
@@ -227,4 +227,22 @@ test('AB 2024/825: raporda ve özette "karbon nötr" / "iklim nötr" yalnız tı
       assert.equal(m[1], '"', 'tırnaksız: ' + low.slice(Math.max(0, m.index - 40), m.index + 30));
     }
   }
+});
+
+test('kurumsal envanter (ISO 14064-1) bölümü: kategoriler hesapla aynı; HCMI dışı veri yoksa bölüm çıkar', () => {
+  const { st, R } = run();
+  const html = build(st, R);
+  clean(html);
+  assert.match(html, /Kurumsal karbon envanteri \(ISO 14064-1\)/);
+  assert.match(html, /Envanterin ayrıntısı/);
+  for (const c of R.iso.cats) { assert.ok(html.includes(f1(c.t)), 'kategori ' + c.id + ' ' + f1(c.t)); }
+  assert.ok(html.includes(f1(R.iso.total)), 'toplam');
+  assert.match(html, /3\.3 Çalışanların işe gidiş gelişi:/, 'kapsam dışı bırakılanlar gerekçesiyle');
+  assert.match(html, /311611/, 'en büyük satın alma kalemi NAICS koduyla');
+  assert.match(html, /kurumsal envanter \(ISO 14064-1\)/, 'özet sayfasında kurumsal envanter cümlesi');
+  // HCMI dışı hiçbir kalem yoksa bölüm tekrara düşmesin diye çıkar
+  const bare = run((h) => { h.inv = M.emptyInv(); h.extras = { waterM3: null }; });
+  const hb = build(bare.st, bare.R); clean(hb);
+  assert.doesNotMatch(hb, /Kurumsal karbon envanteri/);
+  assert.equal(pages(hb), 11);
 });

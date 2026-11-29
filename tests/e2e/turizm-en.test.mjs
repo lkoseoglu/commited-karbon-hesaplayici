@@ -46,7 +46,7 @@ function turkishLeft(scope) {
         for (; e && e.nodeType === 1; e = e.parentNode) { if (/^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) || e.getAttribute('translate') === 'no') { skip = true; break; } }
         if (!skip && bad(n.nodeValue)) out.add(n.nodeValue.trim().slice(0, 140));
       } else {
-        for (const a of ['placeholder', 'title', 'aria-label', 'alt']) { const v = n.getAttribute(a); if (v && bad(v)) out.add('[' + a + '] ' + v.slice(0, 140)); }
+        for (const a of ['placeholder', 'title', 'aria-label', 'alt', 'label']) { const v = n.getAttribute(a); if (v && bad(v)) out.add('[' + a + '] ' + v.slice(0, 140)); }
       }
     }
   };
@@ -97,7 +97,55 @@ const SCENARIOS = {
   'acente bölmesiz, lüks': (c) => { c.agency.split = false; c.agency.seg = 'lux'; },
   'acente tur yok, uzun uçuş': (c) => { c.agency.paket = null; c.agency.uzundis = 900000; c.agency.split = false; c.agency.seg = 'limited'; },
   'acente üç satır': (c) => { c.agency.split = true; Object.keys(c.agency.splitRows).forEach((k, i) => { c.agency.splitRows[k].n = i < 3 ? 1000 * (i + 1) : null; }); },
-  'acente konaklamasız': (c) => { c.agency.split = false; c.agency.gece = null; }
+  'acente konaklamasız': (c) => { c.agency.split = false; c.agency.gece = null; },
+  // v7.0: kurumsal envanter (ISO 14064-1)
+  'envanter: cihaz listesi (eksik şarj, HCMI dışı gaz)': (c) => {
+    c.hotel.refrigerants = { mode: 'inventory', items: [] };
+    c.hotel.inv.devices = [
+      { kind: 'vrf', gas: 'rf04', place: 'Lobby', count: 20, chargeKg: 11.5, topupKg: null },
+      { kind: 'coldroom', gas: 'rf03', place: '', count: 10, chargeKg: null, topupKg: null },
+      { kind: 'packaged', gas: 'x452a', place: '', count: 2, chargeKg: 1.2, topupKg: null },
+      { kind: 'chiller', gas: 'x1234ze', place: '', count: 1, chargeKg: 120, topupKg: null },
+      { kind: 'domestic', gas: 'rf38', place: '', count: 8, chargeKg: 0.07, topupKg: 0.2 }
+    ];
+  },
+  'envanter: cihaz listesi boş': (c) => { c.hotel.refrigerants = { mode: 'inventory', items: [] }; c.hotel.inv.devices = []; },
+  'envanter: eksik taşıma ve seyahat': (c) => {
+    c.hotel.inv.suppliers = [
+      { group: 'Meat', km: 42, vehicle: 'reefer', fuel: 'diesel', cold: true, trips: 52, loadT: null },
+      { group: 'Bread', km: null, vehicle: 'van', fuel: 'petrol', trips: 300, loadT: 0.2 },
+      { group: 'Fish', km: 60, vehicle: 'van', fuel: 'unknown', cold: true, trips: 100, loadT: null },
+      { group: 'Linen', km: 120, vehicle: 'unknown', fuel: 'unknown', trips: null, annualT: 14 }
+    ];
+    c.hotel.inv.travel = ['fl', 'fl_eco', 'fl_prem', 'fl_bus', 'fl_first', 'car_petrol', 'car_hybrid', 'taxi', 'bus', 'rail', 'ferry']
+      .map((kind, i) => ({ kind, from: 'A', to: 'B', n: 1 + (i % 3), km: [300, 900, 4200][i % 3], rt: i % 2 === 0 }))
+      .concat([{ kind: 'hotel', n: 1, nights: null, country: 'GB' }, { kind: 'hotel', n: 2, nights: 3, country: 'XX' }, { kind: 'fl', n: 1, km: null }]);
+  },
+  'envanter: birer eksik satır': (c) => {
+    c.hotel.refrigerants = { mode: 'inventory', items: [] };
+    c.hotel.inv.devices = [{ kind: 'split', gas: 'rf04', count: 4, chargeKg: null }];
+    c.hotel.inv.suppliers = [{ group: 'Bread', km: null, vehicle: 'van', fuel: 'diesel', trips: 10, loadT: 0.2 }, { group: 'Meat', km: 42, vehicle: 'reefer', fuel: 'diesel', cold: true, trips: 52 }];
+    c.hotel.inv.travel = [{ kind: 'hotel', n: 1, nights: null, country: 'DE' }];
+  },
+  'envanter: kur, su, yakıt, gübre, tüm atık yöntemleri': (c) => {
+    const v = c.hotel.inv;
+    v.usdTry = 41.2; v.wastewaterM3 = (c.hotel.extras.waterM3 || 30000) * 1.5;
+    Object.keys(v.goods).forEach((k, i) => { v.goods[k] = 10000 * (i + 1); });
+    Object.keys(v.services).forEach((k, i) => { v.services[k] = 5000 * (i + 1); });
+    v.goods.F02 = 48000; v.capital.G99 = 150000000;
+    v.fuels = { ligniteKg: 5000, coalKg: 1200, autogasL: 300, cngQty: 800, cngUnit: 'kg', evKwh: 12000, evInBill: false };
+    v.co2ExtKg = 40;
+    v.fert.D12 = { kg: 250, n: 46 }; v.fert.D01 = { kg: 100, n: null };
+    const methods = ['recycle', 'recovery', 'compost', 'ad', 'efw', 'incin', 'hazard', 'landfill', 'municipal', 'unknown'];
+    Object.keys(v.waste).forEach((k, i) => { v.waste[k] = { kg: 100 * (i + 1), method: methods[i % methods.length] }; });
+  },
+  'envanter: YEK-G, HCMI %1 tahmini, su verisi yok': (c) => {
+    c.hotel.refrigerants = { mode: 'default1pct', items: [] };
+    c.hotel.market = [{ description: 'YEK-G / I-REC', kwh: 400000 }];
+    c.hotel.extras.waterM3 = null; c.hotel.inv.goods.F02 = 6000;
+  },
+  'envanter boş': (c) => { c.hotel.inv = {}; },
+  'rapor yılı 2027': (c) => { c.hotel.year = 2027; }
 };
 
 test('İngilizce kapsam: veri durumlarında ekranda, panelde, raporda ve kopyalanan metinde Türkçe kalmıyor', async () => {

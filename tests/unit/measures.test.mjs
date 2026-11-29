@@ -336,9 +336,11 @@ test('evaluate: YEK-G piyasa bazlı Kapsam 2\'yi sıfırlar (kredi = 1.480.000 k
 test('evaluate: su ve atık önlemleri HCMI toplamını değiştirmez, tam envanter azaltımında görünür', () => {
   const w = M.evaluate(exampleBase(), ['waste'], H.calculate, undefined, OPTS);
   assert.equal(w.reductionTco2e, 0);
-  near(w.reductionFullTco2e, 165 * 0.55 * (446 - 21) / 1000);
+  const X = M.extrasEf;                                   // DESNZ 2025 (iso-data.js ile aynı)
+  near(w.reductionFullTco2e, 165 * 0.55 * (X.landfillKgPerT - X.recycleKgPerT) / 1000);
+  near(X.landfillKgPerT - X.recycleKgPerT, 520.5327 - 4.68568);
   const wa = M.evaluate(exampleBase(), ['water'], H.calculate, undefined, OPTS);
-  near(wa.reductionFullTco2e - wa.reductionTco2e, 19000 * 0.25 * 0.41 / 1000);
+  near(wa.reductionFullTco2e - wa.reductionTco2e, 19000 * 0.25 * X.waterKgPerM3 / 1000);
 });
 
 test('evaluate: her önlem örnek otelde azaltım üretir; yönü beklenen sırada (ısı pompası küçük, YEK-G büyük)', () => {
@@ -390,7 +392,8 @@ test('sıralama geçersiz girdide çökmez, maliyetler null olur', () => {
 });
 
 test('HCMI dışı kalemler: su ve atık emisyonu', () => {
-  near(M.extrasTco2e({ waterM3: 19000, wasteLandfillT: 165, wasteRecycledT: 55 }), (19000 * 0.41 + 165 * 446 + 55 * 21) / 1000);
+  // DESNZ 2025: su temini 0,1913 + atık su 0,17088 × %80; ticari atık depolama 520,5327; geri dönüşüm 4,68568 (kg/ton)
+  near(M.extrasTco2e({ waterM3: 19000, wasteLandfillT: 165, wasteRecycledT: 55 }), (19000 * (0.1913 + 0.8 * 0.17088) + 165 * 520.5327 + 55 * 4.68568) / 1000);
   assert.equal(M.extrasTco2e(), 0);
   assert.equal(M.extrasTco2e({ waterM3: NaN, wasteLandfillT: 'x' }), 0);
 });

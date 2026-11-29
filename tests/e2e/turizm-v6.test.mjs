@@ -283,7 +283,7 @@ test('üyelik: kayıt ol, kaydet (yeni şema), çıkış, giriş → son kayıt 
   assert.equal(rec.type, 'hotel'); assert.equal(rec.company, 'Örnek Tatil Köyü'); assert.equal(rec.year, 2025);
   assert.equal(rec.total, Math.round(ex.totals.hcmiT * 1000)); assert.equal(rec.grade, 'B');
   assert.equal(rec.inputs.schema, 'commited.turizm.state/2'); assert.equal(rec.inputs.options, undefined, 'yerel tercih buluta gitmez');
-  assert.equal(rec.hcmi.schema, 'commited.hotel.hcmi/2'); assert.equal(rec.appVersion, '6.4.0');
+  assert.equal(rec.hcmi.schema, 'commited.hotel.hcmi/2'); assert.equal(rec.appVersion, '7.0.0');
   assert.equal(rec.sector, 'Turizm — Otel (HCMI v2.0)');
   assert.ok(!JSON.stringify(rec).includes('gizli123'), 'şifre kayda girmez');
   // çıkış, formu temizle, giriş → son kayıt otomatik yüklenir
@@ -336,7 +336,7 @@ test('çıktılar: beyan / özet / JSON panoya, PDF için yalnız beyan basılı
   await p.context().close();
 });
 
-test('PDF raporu: eksik veride açılmaz; örnekte yeni sekmede 11 sayfa, yazdırma düğmesi, PDF 11 sayfa', async () => {
+test('PDF raporu: eksik veride açılmaz; örnekte yeni sekmede 13 sayfa, yazdırma düğmesi, PDF 13 sayfa', async () => {
   const p = await open();
   const ctx = p.context();
   assert.equal(await p.getAttribute('#btn-report', 'aria-disabled'), 'true');
@@ -350,7 +350,8 @@ test('PDF raporu: eksik veride açılmaz; örnekte yeni sekmede 11 sayfa, yazdı
   ctx.on('page', (pg) => { pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') { errs.push(m.text()); } }); });
   const [rp] = await Promise.all([ctx.waitForEvent('page'), p.click('#btn-report')]);
   await rp.waitForLoadState('load');
-  assert.equal(await rp.locator('section.page').count(), 11);
+  assert.equal(await rp.locator('section.page').count(), 13);
+  assert.equal(await rp.locator('h2', { hasText: 'Kurumsal karbon envanteri (ISO 14064-1)' }).count(), 1, 'v7: kurumsal envanter bölümü (2 sayfa)');
   assert.equal(await rp.title(), 'Örnek Tatil Köyü - 2025 Sürdürülebilirlik Raporu');
   assert.equal(await rp.locator('h2', { hasText: 'Kaynaklar, tedarik ve çalışanlar' }).count(), 1);
   assert.match(await rp.textContent('.cv-num'), /^34,4/);
@@ -363,7 +364,7 @@ test('PDF raporu: eksik veride açılmaz; örnekte yeni sekmede 11 sayfa, yazdı
   await rp.emulateMedia({ media: 'print' });
   assert.equal(await rp.isVisible('#tb-print'), false);
   const pdf = await rp.pdf({ preferCSSPageSize: true, printBackground: true });
-  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 11, 'PDF sayfa sayısı');
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 13, 'PDF sayfa sayısı');
   assert.match(await text(p, '#report_msg'), /yeni sekmede açıldı/);
   await p.fill('#h_name', 'Benim Otelim'); await settle(p);
   assert.match(await text(p, '#report_msg'), /düğmeye yeniden basın/, 'veri değişince açık rapor eskidi uyarısı');
@@ -407,7 +408,7 @@ test('tek sayfalık özet ve kapak logosu: logo yüklenir, rapora ve özete gire
   const [rp] = await Promise.all([ctx.waitForEvent('page'), p.click('#btn-report')]);
   await rp.waitForLoadState('load');
   assert.equal(await rp.locator('.cv-logo img').count(), 1);
-  assert.equal(await rp.locator('.run-logo').count(), 10);
+  assert.equal(await rp.locator('.run-logo').count(), 12);
   assert.ok(await rp.evaluate(() => document.querySelector('.cv-logo img').naturalWidth > 0), 'logo görüntüsü çözülür');
   // tek sayfalık özet
   const [sp] = await Promise.all([ctx.waitForEvent('page'), p.click('#btn-summary')]);

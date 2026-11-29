@@ -27,7 +27,7 @@
   var NS = root.TURIZM = root.TURIZM || {};
   var SCHEMA = 'commited.turizm.state/2';
   var SCHEMA_PREFIX = 'commited.turizm.state/';
-  var APP_VERSION = '6.4.0';
+  var APP_VERSION = '7.0.0';
 
   // ------------------------------------------------------------------ sabitler
   var SEGMENTS = ['resort5', 'lux', 's5', 's4', 's3', 'limited'];          // benchmarks.js kimlikleri
@@ -37,12 +37,15 @@
     third: 'Bağımsız üçüncü taraf doğrulandı'
   };
   var SUPP_MODES = ['manual', 'default1pct', 'none'];
+  // Soğutucu gaz için ek seçenek: cihaz envanteri (kurulu şarj × IPCC kaçak oranı; dolum biliniyorsa dolum)
+  var REF_MODES = SUPP_MODES.concat(['inventory']);
   var CONNECTIONS = ['distribution', 'transmission'];
   var LAUNDRY_METHODS = ['tonnage', 'estimate', 'share'];
   var PRIVATE_METHODS = ['actual', 'share'];
   var AGENCY_SEG_IDS = ['lux', 's5', 's4', 's3', 'limited'];
   var AGENCY_FIELDS = ['paket', 'yolcu', 'icucus', 'kisadis', 'uzundis', 'otobus', 'transfer', 'gece', 'ofis'];
-  var LIMITS = { energyRows: 24, marketRows: 2, laundryItems: 3, refrigerantRows: 12, text: 120 };
+  var LIMITS = { energyRows: 24, marketRows: 2, laundryItems: 3, refrigerantRows: 12, text: 120,
+                 devices: 120, suppliers: 60, travel: 60, shortText: 80 };
 
   // Boş formda hazır gelen enerji satırları (eski sayfadaki alanların karşılığı) ve gösterge fiyatlar.
   // Fiyat, satırın kendi birimi başına TL'dir; yalnız azaltım önlemlerinin TL tasarrufu için kullanılır.
@@ -182,6 +185,101 @@
     var o = {}; ESG_FIELDS.forEach(function (k) { o[k] = null; }); return o;
   }
 
+  // ------------------------------------------------------------------ ISO 14064-1 ek verileri (hotel.inv)
+  // Uzman veri talep formunun bölümleri: B/B2 (HCMI'de olmayan yakıtlar), C (cihaz envanteri, yangın tüpü),
+  // D (gübre), E1 (tedarikçi taşıması), E2 (iş seyahati), F/G/I (harcama), H (atık), atık su ve kur.
+  // Kodlu listeler (F, G, I, H, D) her kod için hazır anahtarla gelir; form alanı yolu buna bağlanır
+  // (setPath bilinmeyen anahtar yaratmaz). Liste tanımları: assets/js/iso-data.js
+  var CNG_UNITS = ['m3', 'kg'];
+  function isoData() { return root.ISO_DATA || null; }
+  function codeMap(list, make) { var o = {}; (list || []).forEach(function (x) { o[x.id] = make(); }); return o; }
+  function emptyInv() {
+    var X = isoData() || {};
+    return {
+      usdTry: null, wastewaterM3: null,
+      fuels: { ligniteKg: null, coalKg: null, autogasL: null, cngQty: null, cngUnit: 'm3', evKwh: null, evInBill: true },
+      co2ExtKg: null,
+      devices: [],
+      fert: codeMap(X.FERT, function () { return { kg: null, n: null }; }),
+      suppliers: [], travel: [],
+      goods: codeMap(X.GOODS, function () { return null; }),
+      capital: codeMap(X.CAPITAL, function () { return null; }),
+      services: codeMap(X.SERVICES, function () { return null; }),
+      waste: codeMap(X.WASTE, function () { return { kg: null, method: null }; })
+    };
+  }
+  function emptyDevice() { return { kind: 'split', gas: 'rf04', count: null, chargeKg: null, topupKg: null, place: '' }; }
+  function emptySupplier() { return { group: '', firm: '', km: null, vehicle: 'van', fuel: 'diesel', cold: false, trips: null, loadT: null, annualT: null }; }
+  function emptyTravel() { return { kind: 'fl_eco', desc: '', from: '', to: '', n: null, km: null, nights: null, rt: true, country: 'TR' }; }
+  function nonNeg(x) { var v = num(x); return v !== null && v >= 0 ? v : null; }
+  function shortText(x) { return text(x).slice(0, LIMITS.shortText); }
+  function gasOk(id) {
+    var X = isoData();
+    return !!((X && X.gas[id]) || index().rf[id]);
+  }
+
+  /**
+   * hotel.inv'i normalize et. legacyExtras: eski "su ve atık" alanları (extras.wasteLandfillT / wasteRecycledT);
+   * ayrıntılı atık tablosu boşsa bu değerler atık satırlarına taşınır (ton → kg).
+   */
+  function normalizeInv(raw, legacyExtras) {
+    var o = emptyInv(), X = isoData(), r = raw && typeof raw === 'object' ? raw : {};
+    o.usdTry = nonNeg(r.usdTry); if (o.usdTry === 0) { o.usdTry = null; }
+    o.wastewaterM3 = nonNeg(r.wastewaterM3);
+    var f = r.fuels || {};
+    o.fuels = { ligniteKg: nonNeg(f.ligniteKg), coalKg: nonNeg(f.coalKg), autogasL: nonNeg(f.autogasL), cngQty: nonNeg(f.cngQty),
+                cngUnit: oneOf(f.cngUnit, CNG_UNITS, 'm3'), evKwh: nonNeg(f.evKwh), evInBill: f.evInBill !== false };
+    o.co2ExtKg = nonNeg(r.co2ExtKg);
+    if (!X) { return o; }
+    if (Array.isArray(r.devices)) {
+      o.devices = r.devices.slice(0, LIMITS.devices).filter(function (d) { return d && typeof d === 'object'; }).map(function (d) {
+        return { kind: X.equipment[d.kind] ? d.kind : 'split', gas: gasOk(d.gas) ? d.gas : 'rf04',
+                 count: nonNeg(d.count), chargeKg: nonNeg(d.chargeKg), topupKg: nonNeg(d.topupKg), place: shortText(d.place) };
+      });
+    }
+    var fr = r.fert || {};
+    X.FERT.forEach(function (def) {
+      var x = fr[def.id] || {}, n = nonNeg(x.n);
+      o.fert[def.id] = { kg: nonNeg(x.kg), n: n !== null && n <= 100 ? n : null };
+    });
+    var vehicles = X.FREIGHT.vehicles.map(function (v) { return v.id; }), fuels = X.FREIGHT.fuels.map(function (v) { return v.id; });
+    if (Array.isArray(r.suppliers)) {
+      o.suppliers = r.suppliers.slice(0, LIMITS.suppliers).filter(function (s) { return s && typeof s === 'object'; }).map(function (s) {
+        return { group: shortText(s.group), firm: shortText(s.firm), km: nonNeg(s.km), vehicle: oneOf(s.vehicle, vehicles, 'unknown'),
+                 fuel: oneOf(s.fuel, fuels, 'unknown'), cold: s.cold === true, trips: nonNeg(s.trips), loadT: nonNeg(s.loadT), annualT: nonNeg(s.annualT) };
+      });
+    }
+    if (Array.isArray(r.travel)) {
+      o.travel = r.travel.slice(0, LIMITS.travel).filter(function (t) { return t && typeof t === 'object'; }).map(function (t) {
+        return { kind: X.travelKind[t.kind] ? t.kind : 'fl', desc: shortText(t.desc), from: shortText(t.from), to: shortText(t.to),
+                 n: nonNeg(t.n), km: nonNeg(t.km), nights: nonNeg(t.nights), rt: t.rt !== false, country: X.hotelStay[t.country] ? t.country : 'TR' };
+      });
+    }
+    [['goods', X.GOODS], ['capital', X.CAPITAL], ['services', X.SERVICES]].forEach(function (pair) {
+      var src = r[pair[0]] || {};
+      pair[1].forEach(function (def) { o[pair[0]][def.id] = nonNeg(src[def.id]); });
+    });
+    var ws = r.waste || {}, anyWaste = false;
+    X.WASTE.forEach(function (w) {
+      var x = ws[w.id] || {};
+      o.waste[w.id] = { kg: nonNeg(x.kg), method: X.wasteMethod[x.method] ? x.method : null };
+      if (o.waste[w.id].kg) { anyWaste = true; }
+    });
+    // eski sürüm: "düzenli depolamaya giden" ve "geri dönüşüm / komposta ayrılan" (ton)
+    var lx = legacyExtras || {}, lf = nonNeg(lx.wasteLandfillT), rc = nonNeg(lx.wasteRecycledT);
+    if (!anyWaste && (lf || rc)) {
+      if (lf) { o.waste.H20 = { kg: round(lf * 1000, 3), method: 'landfill' }; }
+      if (rc) { o.waste.HX1 = { kg: round(rc * 1000, 3), method: 'recycle' }; }
+    }
+    return o;
+  }
+
+  /** Atık tablosunun özeti (ton): depolama, geri kazanım (geri dönüşüm, kompost, AD) ve yakma */
+  function wasteTotals(h) {
+    var w = root.ISO_INV ? root.ISO_INV.wasteSplit(h.inv) : { totalKg: 0, landfillKg: 0, divertedKg: 0, burnedKg: 0, any: false };
+    return { any: w.any, totalT: w.totalKg / 1000, landfillT: w.landfillKg / 1000, divertedT: w.divertedKg / 1000, burnedT: w.burnedKg / 1000 };
+  }
+
   function emptyHotel() {
     return {
       name: '', city: '', segment: 'resort5', year: null, rooms: null, verify: 'none', logo: null,
@@ -194,7 +292,8 @@
       mobileFuels: 'manual',
       privateSpace: { has: false, method: 'actual', sharePct: null },
       laundry: { outsourced: false, method: 'tonnage', tonnageKg: null, items: [] },
-      extras: { waterM3: null, wasteLandfillT: null, wasteRecycledT: null },
+      extras: { waterM3: null },
+      inv: emptyInv(),
       esg: emptyEsg(),
       pv: { kwp: null, costTlPerKwp: DEFAULT_PV_COST },
       prices: { waterTlPerM3: DEFAULT_PRICES.waterTlPerM3, laundryTlPerKg: DEFAULT_PRICES.laundryTlPerKg, verTlPerT: DEFAULT_PRICES.verTlPerT },
@@ -286,10 +385,10 @@
         .map(function (m) { return { description: text(m.description), kwh: num(m.kwh) }; });
     }
     var rf = h.refrigerants || {};
-    o.refrigerants.mode = oneOf(rf.mode, SUPP_MODES, 'manual');
+    o.refrigerants.mode = oneOf(rf.mode, REF_MODES, 'manual');
     if (Array.isArray(rf.items)) {
       o.refrigerants.items = rf.items.slice(0, LIMITS.refrigerantRows)
-        .filter(function (it) { return it && I.rf[it.rfId]; })
+        .filter(function (it) { return it && gasOk(it.rfId); })
         .map(function (it) { return { rfId: it.rfId, kg: num(it.kg) }; });
     }
     o.mobileFuels = oneOf(h.mobileFuels, SUPP_MODES, 'manual');
@@ -301,7 +400,8 @@
       items: Array.isArray(L.items) ? L.items.slice(0, LIMITS.laundryItems).map(normLaundryItem).filter(Boolean) : []
     };
     var ex = h.extras || {};
-    o.extras = { waterM3: num(ex.waterM3), wasteLandfillT: num(ex.wasteLandfillT), wasteRecycledT: num(ex.wasteRecycledT) };
+    o.extras = { waterM3: num(ex.waterM3) };
+    o.inv = normalizeInv(h.inv, ex);
     var es = h.esg || {};
     ESG_FIELDS.forEach(function (k) { var v = num(es[k]); o.esg[k] = v !== null && v >= 0 ? v : null; });
     var pv = h.pv || {};
@@ -442,8 +542,10 @@
                   roomsArea: n0(h.area.rooms), meetingArea: n0(h.area.meeting), conditionedArea: n0(h.area.conditioned),
                   rooms: n0(h.rooms), occupiedRooms: n0(h.occupiedRooms) };
     var ps = h.privateSpace, actual = !!ps.has && ps.method === 'actual';
+    // cihaz envanteri modunda tahmini yıllık kaçak HCMI'ye "dolum" olarak gider
+    var refMode = h.refrigerants.mode === 'inventory' ? 'manual' : h.refrigerants.mode;
     inp.supplementary = {
-      refrigerants: h.refrigerants.mode, mobileFuels: h.mobileFuels,
+      refrigerants: refMode, mobileFuels: h.mobileFuels,
       privateSpace: { has: !!ps.has, actual: actual, shareKnown: !!ps.has && ps.method === 'share', sharePct: n0(ps.sharePct) / 100 }
     };
     var rowIndex = [];
@@ -471,6 +573,9 @@
       h.refrigerants.items.forEach(function (it) {
         if (I.rf[it.rfId] && isNum(it.kg) && it.kg !== 0) { amounts[it.rfId] = (amounts[it.rfId] || 0) + it.kg; }
       });
+    } else if (h.refrigerants.mode === 'inventory' && root.ISO_INV) {
+      var est = root.ISO_INV.hcmiRefrigerantKg(h.inv);
+      Object.keys(est).forEach(function (k) { if (I.rf[k]) { amounts[k] = round(est[k], 6); } });
     }
     inp.refrigerantAmountsKg = amounts;
     inp.client = null;
@@ -503,9 +608,11 @@
   function measuresBase(s, input) {
     var h = s.hotel;
     var area = n0(h.area.conditioned) > 0 ? n0(h.area.conditioned) : n0(h.area.rooms) + n0(h.area.meeting);
+    var wt = wasteTotals(h);
     return {
       input: input,
-      extras: { waterM3: n0(h.extras.waterM3), wasteLandfillT: n0(h.extras.wasteLandfillT), wasteRecycledT: n0(h.extras.wasteRecycledT) },
+      // azaltım simülatörü atığı iki parça bilir: depolamaya giden ve depolama dışı (geri kazanım + yakma)
+      extras: { waterM3: n0(h.extras.waterM3), wasteLandfillT: wt.landfillT, wasteRecycledT: wt.divertedT + wt.burnedT },
       facility: { rooms: n0(h.rooms), areaM2: area },
       pv: { kwp: n0(h.pv.kwp), costTlPerKwp: n0(h.pv.costTlPerKwp) },
       prices: { waterTlPerM3: n0(h.prices.waterTlPerM3), laundryTlPerKg: n0(h.prices.laundryTlPerKg) }
@@ -521,11 +628,24 @@
     if (h.market.some(function (m) { return isNum(m.kwh) && m.kwh !== 0; })) { return false; }
     if (h.refrigerants.items.some(function (it) { return isNum(it.kg) && it.kg !== 0; })) { return false; }
     if (h.laundry.outsourced) { return false; }
-    if (anyNum([h.extras.waterM3, h.extras.wasteLandfillT, h.extras.wasteRecycledT, h.pv.kwp])) { return false; }
+    if (anyNum([h.extras.waterM3, h.pv.kwp])) { return false; }
+    if (!invIsEmpty(h.inv)) { return false; }
     if (anyNum(ESG_FIELDS.map(function (k) { return h.esg[k]; }))) { return false; }
     if (anyNum([h.event.m2, h.event.hours, h.event.guests, h.event.nights])) { return false; }
     if (h.measures.length || Object.keys(h.taxonomy).length) { return false; }
     return true;
+  }
+  /** ISO ek verilerinde girilmiş bir sayı var mı? (kur tek başına veri sayılmaz) */
+  function invIsEmpty(v) {
+    if (!v) { return true; }
+    var f = v.fuels || {};
+    if (anyNum([v.wastewaterM3, v.co2ExtKg, f.ligniteKg, f.coalKg, f.autogasL, f.cngQty, f.evKwh])) { return false; }
+    if ((v.devices || []).some(function (d) { return anyNum([d.count, d.chargeKg, d.topupKg]); })) { return false; }
+    if ((v.suppliers || []).length || (v.travel || []).length) { return false; }
+    var maps = ['goods', 'capital', 'services'].some(function (k) { var m = v[k] || {}; return Object.keys(m).some(function (c) { return isNum(m[c]) && m[c] !== 0; }); });
+    if (maps) { return false; }
+    if (Object.keys(v.fert || {}).some(function (c) { return isNum(v.fert[c].kg) && v.fert[c].kg !== 0; })) { return false; }
+    return !Object.keys(v.waste || {}).some(function (c) { return isNum(v.waste[c].kg) && v.waste[c].kg !== 0; });
   }
   function agencyIsEmpty(a) {
     if (anyNum(AGENCY_FIELDS.map(function (k) { return a[k]; }))) { return false; }
@@ -555,9 +675,38 @@
     var n = String(name || '').trim();
     return n === SAMPLE_NAMES.tr || n === SAMPLE_NAMES.en;
   }
+  // Örnek tesisin ISO 14064-1 ek verileri (eski sayfada yoktu). Atık toplamı eski örnekle aynı (165 t depolama + 55 t geri kazanım).
+  var EXAMPLE_INV = {
+    wastewaterM3: 15200, co2ExtKg: 24,
+    fuels: { autogasL: 1800 },
+    fert: { D09: { kg: 250 }, D04: { kg: 400, n: 15 } },
+    suppliers: [
+      { group: 'Kırmızı et', km: 42, vehicle: 'reefer', fuel: 'diesel', cold: true, trips: 52, loadT: 0.6 },
+      { group: 'Taze sebze ve meyve', km: 18, vehicle: 'van', fuel: 'diesel', trips: 150, loadT: 0.8 },
+      { group: 'Süt ürünleri', km: 35, vehicle: 'reefer', fuel: 'diesel', cold: true, trips: 60, loadT: 0.5 },
+      { group: 'Buklet ürünleri', km: 690, vehicle: 'truck', fuel: 'diesel', trips: 6, loadT: 1.2 }
+    ],
+    travel: [
+      { kind: 'fl_eco', desc: 'Satış ekibi – ITB Berlin', from: 'Dalaman', to: 'Berlin', n: 2, km: 2280, rt: true },
+      { kind: 'hotel', desc: 'Satış ekibi – ITB Berlin', n: 2, nights: 4, country: 'DE' },
+      { kind: 'car_diesel', desc: 'Bölge toplantıları', from: 'Muğla', to: 'İzmir', km: 230, rt: true }
+    ],
+    goods: { F03: 650000, F05: 900000, F06: 1500000, F07: 2400000, F08: 700000, F11: 1100000, F14: 2000000, F16: 600000,
+             F19: 380000, F22: 420000, F24: 520000, F27: 260000 },
+    capital: { G20: 800000, G21: 450000, GX1: 600000 },
+    services: { I05: 500000, I13: 200000, I21: 120000, I14: 90000 },
+    waste: { H20: { kg: 165000, method: 'municipal' }, H03: { kg: 25000, method: 'recycle' }, H04: { kg: 12000, method: 'recycle' },
+             H08: { kg: 9000, method: 'recycle' }, H10: { kg: 4000, method: 'recycle' }, H21: { kg: 5000, method: 'compost' } }
+  };
+  // İngilizce ekranda örnekteki serbest metinler (ürün grubu, seyahat açıklaması)
+  var EXAMPLE_INV_EN = {
+    suppliers: ['Red meat', 'Fresh fruit and vegetables', 'Dairy products', 'Guest amenities'],
+    travel: ['Sales team – ITB Berlin', 'Sales team – ITB Berlin', 'Regional meetings']
+  };
   function exampleState() {
     var s = fromLegacy(LEGACY_EXAMPLE).state;
     s.hotel.esg = clone(EXAMPLE_ESG);                                   // eski sayfada bu alanlar yoktu
+    s.hotel.inv = normalizeInv(EXAMPLE_INV, null);
     return s;
   }
 
@@ -566,7 +715,11 @@
     var ex = exampleState();
     // İngilizce ekranda örnek tesisin adı da İngilizce (alan değeri çevrilmediği için burada)
     var I = NS.i18n;
-    if (I && I.lang() === 'en') { ex.hotel.name = SAMPLE_NAMES.en; }
+    if (I && I.lang() === 'en') {
+      ex.hotel.name = SAMPLE_NAMES.en;
+      ex.hotel.inv.suppliers.forEach(function (r, i) { if (EXAMPLE_INV_EN.suppliers[i]) { r.group = EXAMPLE_INV_EN.suppliers[i]; } });
+      ex.hotel.inv.travel.forEach(function (r, i) { if (EXAMPLE_INV_EN.travel[i]) { r.desc = EXAMPLE_INV_EN.travel[i]; } });
+    }
     if (which === 'acente') { s.agency = ex.agency; } else { s.hotel = ex.hotel; }
     return s;
   }
@@ -622,6 +775,21 @@
     var used = {}; items.forEach(function (it) { used[it.rfId] = true; });
     var id = rfId && index().rf[rfId] ? rfId : COMMON_REFRIGERANTS.filter(function (k) { return !used[k]; })[0] || 'rf04';
     var it = { rfId: id, kg: null }; items.push(it); return it;
+  }
+  // Yeni satır, bir önceki satırın seçimlerini (tür, gaz, araç vb.) devralır; sayılar boş gelir
+  var INV_ROWS = {
+    devices: { make: emptyDevice, keep: ['kind', 'gas'] },
+    suppliers: { make: emptySupplier, keep: ['vehicle', 'fuel', 'cold'] },
+    travel: { make: emptyTravel, keep: ['kind', 'rt', 'country'] }
+  };
+  /** ISO satırı ekle: which = 'devices' | 'suppliers' | 'travel'. Sınır doluysa null. */
+  function addInvRow(s, which) {
+    var spec = INV_ROWS[which], rows = s.hotel.inv[which];
+    if (!spec || !Array.isArray(rows) || rows.length >= LIMITS[which]) { return null; }
+    var r = spec.make(), prev = rows[rows.length - 1];
+    if (prev) { spec.keep.forEach(function (k) { r[k] = prev[k]; }); }
+    rows.push(r);
+    return r;
   }
   function addLaundryItem(s, typeId) {
     var items = s.hotel.laundry.items;
@@ -696,17 +864,30 @@
     return out;
   }
   function refrigerantLabel(id) {
-    var r = index().rf[id];
-    return REFRIGERANT_LABELS[id] || (r ? r.name : id);
+    var r = index().rf[id], X = isoData();
+    if (REFRIGERANT_LABELS[id]) { return REFRIGERANT_LABELS[id]; }
+    if (X && X.gas[id] && !r) { return X.gas[id].tr; }
+    return r ? r.name : id;
   }
+  /**
+   * Gaz seçenekleri: sık kullanılanlar, HCMI listesinin geri kalanı, sonra HCMI listesinde olmayıp
+   * yalnız kurumsal envantere giren gazlar (iso: true). Etikette HCMI gazları için HCMI GWP'si,
+   * ötekiler için AR5 GWP yazılır.
+   */
   function refrigerantOptions() {
-    var I = index();
+    var I = index(), X = isoData();
     var common = COMMON_REFRIGERANTS.filter(function (k) { return I.rf[k]; });
     var rest = I.D.refrigerants.map(function (r) { return r.id; }).filter(function (k) { return common.indexOf(k) < 0; });
-    return common.concat(rest).map(function (k) {
+    var out = common.concat(rest).map(function (k) {
       var r = I.rf[k];
-      return { value: k, label: (REFRIGERANT_LABELS[k] || r.name) + ' · GWP ' + r.gwp, gwp: r.gwp, common: common.indexOf(k) >= 0 };
+      return { value: k, label: (REFRIGERANT_LABELS[k] || r.name) + ' · GWP ' + r.gwp, gwp: r.gwp, common: common.indexOf(k) >= 0, iso: false };
     });
+    if (X) {
+      X.GASES.filter(function (g) { return !g.hcmi; }).forEach(function (g) {
+        out.push({ value: g.id, label: g.tr + ' · GWP ' + g.gwp, gwp: g.gwp, common: false, iso: true });
+      });
+    }
+    return out;
   }
   function countryOptions() {
     var names = Object.keys(index().regions);
@@ -718,7 +899,8 @@
 
   NS.model = {
     version: APP_VERSION,
-    SCHEMA: SCHEMA, APP_VERSION: APP_VERSION, LIMITS: LIMITS,
+    SCHEMA: SCHEMA, APP_VERSION: APP_VERSION, LIMITS: LIMITS, REF_MODES: REF_MODES, EXAMPLE_INV: EXAMPLE_INV,
+    emptyInv: emptyInv, normalizeInv: normalizeInv, invIsEmpty: invIsEmpty, wasteTotals: wasteTotals, addInvRow: addInvRow,
     SEGMENTS: SEGMENTS, VERIFY: VERIFY, TAXONOMY: TAXONOMY, CONNECTIONS: CONNECTIONS,
     AGENCY_SEG_IDS: AGENCY_SEG_IDS, AGENCY_FIELDS: AGENCY_FIELDS,
     DEFAULT_ROWS: DEFAULT_ROWS, DEFAULT_PRICES: DEFAULT_PRICES, DEFAULT_PV_COST: DEFAULT_PV_COST,

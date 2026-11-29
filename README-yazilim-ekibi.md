@@ -4,6 +4,79 @@ commitedevents.app (Squarespace) sitesine iframe ile gömülen, sunucu gerektirm
 tarayıcıda yapan) karbon hesaplama modülleri. GitHub Pages üzerinden yayınlanır:
 `https://lkoseoglu.github.io/commited-karbon-hesaplayici/<dosya>.html`
 
+## 2026-11-29 — Kurumsal karbon envanteri: ISO 14064-1 (v7.0)
+
+> **Durum:** `iso14064` dalında; canlıda DEĞİL. Levent Bey onaylayınca `main`'e alınacak (aşağıda "Canlıya alma").
+
+**İstek (Levent Bey):** Bir karbon ayak izi uzmanının konaklama tesislerine gönderdiği "ISO 14064 Karbon Ayak İzi – Veri
+Talep Formu" ve bir otelin bu formu doldurmuş hâli incelendi; hesaplayıcı formdaki her bölümü hesaplayacak şekilde
+genişletildi. Karar: yeni bir mod değil, **mevcut 5 adıma eklensin** (form herkes için biraz uzar). Otelin verileri
+depoya ve siteye konmadı; yalnız yerel denemede kullanıldı.
+
+**Kullanıcı gözünden:**
+- **Adım 1** — "Soğutucu gazlar ve araç yakıtı" bölümüne üçüncü yol: *Cihaz listem var — kurulu şarjdan tahmin et*
+  (cihaz türü, gaz, adet, bir cihazın şarjı; yıllık dolum biliniyorsa o kullanılır). "Su ve atık" bölümü
+  *Su, atık su ve atıklar* oldu: atık su sayacı ve **atık kodlu tablo** (MoTAT kodları, kg ve bertaraf yöntemi; eski
+  "depolama / geri dönüşüm ton" alanları kalktı). Yeni bölüm **Kurumsal karbon envanteri (ISO 14064-1) — ek veriler**,
+  veri talep formuyla aynı sırada katlanır alt bölümler: diğer yakıtlar ve elektrikli araç (B, B2), yangın söndürücü
+  CO₂ (C), gübre (D), tedarikçi taşıması (E1), iş seyahatleri ve konaklamalar (E2), satın alınan malzemeler (F),
+  demirbaş ve sermaye alımları (G), hizmet alımları (I), döviz kuru ve özet tablo. Her satırın tCO₂e'si yanında görünür.
+- **Adım 2** — "Kurumsal envanter (ISO 14064-1)" satırı ve kapsam tablosunda HCMI dışı kalemler ile yöntem farkı.
+- **Adım 5** — ayrıntılı tablo: kategori ve alt kategori, pay, yöntem ve kaynak, notlar (harcama bazlı pay, tahmini pay,
+  kapsam dışı bırakılanlar). Panelde "Kurumsal envanter" kartı.
+- **PDF raporu** — HCMI dışı veri girildiyse 2 yeni sayfa: kategori çubuğu ve tablo; ayrıntı (en büyük satın alma
+  kalemleri, atıklar, gazlar, taşıma ve seyahat, kapsam dışı ve gerekçeleri). Örnek otelin raporu 11 → 13 sayfa.
+  Tesis sayfasındaki sınır kutusu güncellendi ("Kurumsal envantere ayrıca giren" ve gerçek kapsam dışı kalemler).
+- **Veri kontrolü** — yükü bilinmeyen sefer, km'siz satır, gecesiz konaklama, şarjı girilmemiş cihaz, HCMI listesinde
+  olmayan gaz, büyük renovasyon (tek seferlik), kur yılı, litre girilmiş olabilecek ambalajlı su, sudan fazla atık su.
+
+**Hesap kuralları** (ayrıntı `assets/js/iso-data.js` ve `assets/js/iso-inventory.js` başlıklarında):
+- Sınır işletme kontrolü; ISO 14064-1:2018 kategorileri: 1.1 sabit yanma, 1.2 hareketli yanma, 1.4 kaçak emisyonlar,
+  1.6 gübre · 2.1 elektrik (konum bazlı), 2.2 ısı/buhar/soğutma · 3.1 girdi taşıması, 3.5 iş seyahati · 4.1 mal ve su,
+  4.2 sermaye malları, 4.3 atık ve atık su, 4.5 hizmetler (dış çamaşırhane dahil). Kapsam dışı (gerekçesiyle raporda):
+  3.2, 3.3, 3.4, 4.4, Kategori 5 ve 6.
+- **Çift sayım yok:** enerji, araç yakıtı, soğutucu gaz ve dış çamaşırhane HCMI satırlarından gelir; envanter yalnız
+  HCMI'nin kapsamadığı kalemleri ekler. Fark: envanterde elektrik **konum bazlı** (YEK-G / I-REC mahsubuyla piyasa
+  bazlı toplam ayrıca), gazlar **IPCC AR5 GWP** (HCMI kendi tablosunu kullanır) — Adım 2'de "Yöntem farkı" satırı.
+- Harcama bazlı (F, G, I): KDV hariç TL ÷ rapor yılının TCMB ortalama USD/TRY kuru (ya da girilen kur) ÷ ABD TÜFE
+  oranı (2021 dolarına) × US EPA Supply Chain GHG Emission Factors v1.2 (NAICS, marjlar dahil). Ambalajlı su (F02)
+  m³ ile (Fantin vd. 2014). Büyük renovasyon (G99) ayrı satır ve uyarı.
+- Taşıma ve seyahat: DESNZ 2025. Yük biliniyorsa ton-km; yoksa her sefer dolu bir araç seferi, gidiş-dönüş (ihtiyatlı,
+  uyarılı). Uçuş mesafe sınıfı <500 / ≤3.700 / >3.700 km, ×1,08 rota payı, ışınımsal etki dahil; otomobil ve taksi
+  araç-km; otel konaklaması ülke faktörü (40 ülke + ortanca).
+- Gübre IPCC 2019 Tier 1 (doğrudan ve dolaylı N₂O, üreden CO₂); azot oranı satırda değiştirilebilir.
+- Cihaz listesi: kurulu şarj × adet × IPCC 2006 Tablo 7.9 kaçak oranı orta değeri (klima %5,5, chiller %8,5, soğuk oda
+  %22,5, ticari dolap %8, minibar %0,3); dolum girilmişse o. HCMI listesindeki gazlar HCMI'ye "dolum" olarak da gider.
+- Su temini 0,1913, atık su arıtma 0,17088 kgCO₂e/m³ (sayaç yoksa suyun %80'i); atık DESNZ 2025 malzeme ve yönteme göre.
+
+**Mimari:**
+- `assets/js/iso-data.js` (`ISO_DATA`) — tüm listeler ve faktörler, kaynaklarıyla: 60 gaz (41'i HCMI listesinde),
+  10 cihaz türü, 19 gübre, F 28 / G 25 / I 30 kalem (NAICS ve faktör), 29 atık kodu, bertaraf yöntemleri, taşıma,
+  seyahat, 40 ülkenin otel konaklama faktörü, kur ve TÜFE tabloları, kategori adları (tr/en). Yılda bir güncellenir:
+  DESNZ yeni yıl faktörleri, TCMB yıllık ortalama kur, ABD TÜFE.
+- `assets/js/iso-inventory.js` (`ISO_INV.compute({hotel, hcmi, gridKgPerKwh})`) — saf hesap; kategoriler, alt
+  kategoriler ve her parçanın kaynağı ile veri kalitesi (`olcum` / `tahmin` / `harcama`), dökümler, notlar.
+- `model.js` — `hotel.inv` şeması (`emptyInv`, `normalizeInv`, `addInvRow`, `wasteTotals`, `EXAMPLE_INV`); eski kayıtların
+  "depolama / geri dönüşüm ton" değerleri açılışta H20 (depolama) ve HX1 (geri dönüşüm) satırlarına taşınır.
+- `compute.js` — `R.iso`; `totals.fullT` artık kurumsal envanter (`iso.total`), `extrasT` HCMI dışı kalemler; yeni
+  veri kontrolü mesajları. `form.js` (`renderIso` ve satır tabloları), `render.js` (`isoStep1`, `isoStep5`),
+  `report.js` (`isoPage`), `dashboard*.js` (`isoCard`), `texts.js` (`isoMethod`, JSON'da `fullInventory` = envanter).
+- İngilizce: liste adları `iso-data.js`'teki `en` alanlarından (`ISO_DATA.i18nPairs()`); diğer metinler ve 19 yeni
+  kalıp `i18n-en.js`'in sonunda ("kurumsal envanter" blokları). Sözlük artık yaklaşık 2.350 giriş, 98 kalıp.
+  `i18n.js` `<optgroup label>` özniteliğini de çevirir.
+
+**Testler:** 295 birim (yeni `tests/unit/iso-inventory.test.mjs`: 18 test) + 37 uçtan uca; İngilizce kapsam testine
+8 envanter durumu eklendi (cihaz listesi, eksik şarj, HCMI dışı gaz, eksik taşıma ve seyahat, tüm atık yöntemleri,
+özel kur, YEK-G, envanter boş, 2027). Örnek otel: HCMI 1.059,6 t (değişmedi), kurumsal envanter 1.354 t.
+
+**Canlıya alma:** `git checkout main && git merge iso14064 && git push` → GitHub Actions testleri → Pages (birkaç
+dakika). Sürüm `7.0.0` (betik bağlantıları `?v=7.0.0`). Geri dönüş: `main`'de birleştirme işlemini geri alan bir
+`git revert -m 1 <birleştirme>`; eski kayıtlar iki yönde de açılır (yeni alanlar eski sürümde yok sayılır).
+
+**Bilinen sınırlar:** harcama bazlı kalemler tarama düzeyindedir (ABD ortalama faktörleri); büyük kalemlerde tedarikçiden
+ürün karbon ayak izi istenmeli. Kategori 5 ve 6, çalışan ve misafir ulaşımı veri talep formunda olmadığı için kapsam
+dışı. 2025 resmî elektrik faktörü yayımlanınca `tr-reference.js` güncellenmeli.
+
 ## 2026-10-31 — İngilizce sürüm (v6.4): Turizm hesaplayıcısı Türkçe | English
 
 > **Durum:** 2026-11-01'de onaylandı ve canlıya alındı (`main` = `38d0dfa`; GitHub Actions testleri ve Pages yayını
@@ -538,6 +611,7 @@ Kapsam 3 1.418.888 kg); tema ve görünüm değişiklikleri bu sayıları deği�
 | `assets/js/hcmi-data.js`, `hcmi-engine.js` | Resmî HCMI v2.0 Excel'inin verisi ve hesap motoru. Veri `tools/build-hcmi-data.py` ile üretilir; motor `tests/golden/hcmi-oracle.json` (LibreOffice ile hesaplatılmış resmî Excel çıktıları, `tools/hcmi-oracle.py` + `tools/hcmi_scenarios.py`) ile doğrulanır. |
 | `assets/js/tr-reference.js`, `benchmarks.js`, `pathway.js`, `measures.js`, `num-input.js` | Türkiye faktörleri ve kaynakları · CHSB 2026 kıyası · NZMFH net sıfır · azaltım önlemleri · Türkçe sayı. Her birinin başında kaynak ve kurallar yazılı. |
 | `assets/js/turizm/*.js`, `assets/css/turizm-app.css` | v6 sayfasının uygulama katmanı (yukarıdaki "Mimari"). |
+| `assets/js/iso-data.js`, `assets/js/iso-inventory.js` | Kurumsal karbon envanteri (ISO 14064-1, v7.0): liste ve faktörler (kaynaklarıyla) ve saf hesap. En üstteki bölüm. |
 | `tools/deniz-dalga-uret.mjs`, `docs/squarespace-deniz-dalgalari.css` | Squarespace Özel CSS'ine eklenecek hareketli deniz zemini (8 numaralı blok) ve onu üreten betik. |
 | `tools/promote-v6.py` | v6 önizlemesini canlı adrese taşıdı (2026-10-21; v5 arşivlendi). Tekrar çalıştırılırsa hiçbir şey yapmaz. |
 | `tools/report-sample.mjs` | Örnek otel için sürdürülebilirlik raporu, tek sayfalık özet ve sayfa görüntüleri üretir; sayfa taşmalarını ölçer (en üstteki "Sürdürülebilirlik raporu v6.1" bölümü). `tests/fixtures/ornek-logo.*` kurgusal örnek logodur. |

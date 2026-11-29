@@ -27,8 +27,10 @@ test('örnek otel: toplam, motorun doğrudan sonucuyla aynı (Türkiye 2025 → 
   near(R.totals.buildingT, building);
   near(R.totals.buildingT, (1480000 * 0.469 + 92000 * H.toKwh('Natural Gas', 'CuM', 1) * 0.202543197
     + 5500 * H.toKwh('Liquefied Petroleum Gas (LPG)', 'kg', 1) * 0.227741181 + 3200 * H.toKwh('Diesel (Stationary)', 'L', 1) * 0.268318934) / 1000, 'elle', 1e-9);
-  near(R.totals.extrasT, (19000 * 0.41 + 165 * 446 + 55 * 21) / 1000);
-  near(R.totals.fullT, R.totals.hcmiT + R.totals.extrasT);
+  // Kurumsal envanter (ISO 14064-1): HCMI kalemleri + HCMI'nin kapsamadığı kalemler. Fark yalnız soğutucu gazın
+  // GWP sürümünden: HCMI R-410A için 2100, kurumsal envanter AR5 1924 kullanır (örnekte 11 kg dolum).
+  near(R.totals.fullT, R.iso.total); near(R.totals.extrasT, R.iso.extraT);
+  near(R.totals.fullT, R.totals.hcmiT + R.totals.extrasT - 11 * (2100 - 1924) / 1000, 'GWP farkı dışında toplam tutar', 1e-9);
   assert.equal(R.grid.value, 0.469); assert.equal(R.grid.basisYear, 2023);
 });
 
@@ -63,12 +65,14 @@ test('kaynak dökümü ve kapsamlar toplamı tutar', () => {
   const R = C(ex());
   const hcmiSum = R.sources.filter((x) => x.hcmi).reduce((a, x) => a + x.t, 0);
   near(hcmiSum, R.totals.hcmiT, 'HCMI kaynakları', 1e-9);
-  near(R.sources.reduce((a, x) => a + x.t, 0), R.totals.fullT, 'tam envanter', 1e-9);
+  near(R.sources.reduce((a, x) => a + x.t, 0), R.totals.hcmiT + R.totals.extrasT, 'HCMI + HCMI dışı kalemler', 1e-9);
   const sc = R.scopes;
   near(sc.s1 + sc.uplift + sc.s2Market + sc.s3Laundry, R.totals.hcmiT, 'kapsamlar', 1e-9);
   assert.equal(sc.s2Location, sc.s2Market, 'YEK-G yokken konum = piyasa');
   for (let i = 1; i < R.sources.length; i++) assert.ok(R.sources[i - 1].t >= R.sources[i].t, 'büyükten küçüğe');
-  assert.deepEqual(plain(R.sources.filter((x) => !x.hcmi).map((x) => x.id).sort()), ['waste', 'water']);
+  const other = R.sources.filter((x) => !x.hcmi);
+  assert.ok(other.every((x) => /^iso:/.test(x.id) && x.iso), 'HCMI dışı kalemler kurumsal envanterden gelir');
+  for (const id of ['iso:water', 'iso:waste', 'iso:wastewater', 'iso:spend:4.1', 'iso:fert', 'iso:co2ext']) assert.ok(other.some((x) => x.id === id), id);
 });
 
 test('YEK-G mahsubu: piyasa bazlı Kapsam 2 ve kaynak satırı düşer, konum bazlı değişmez', () => {

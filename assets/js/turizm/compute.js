@@ -108,7 +108,7 @@
       { w: 10, ok: rowHas(function (r) { var t = byId[r.typeId]; return t && FUEL_GROUPS[t.group] && t.stationary; }), name: 'yakıt tüketimi', path: 'hotel.energy' },
       { w: 5, ok: refOk, name: 'soğutucu gaz', path: 'hotel.refrigerants.mode' },
       { w: 5, ok: pos(h.extras.waterM3), name: 'su', path: 'hotel.extras.waterM3' },
-      { w: 5, ok: pos(h.extras.wasteLandfillT) || pos(h.extras.wasteRecycledT), name: 'atık', path: 'hotel.extras.wasteLandfillT' }
+      { w: 5, ok: NS.model.wasteTotals(h).any, name: 'atık', path: 'hotel.inv.waste' }
     ];
     var score = 0, missing = [];
     items.forEach(function (it) { if (it.ok) { score += it.w; } else { missing.push({ name: it.name, path: it.path, w: it.w }); } });
@@ -122,7 +122,8 @@
    */
   function esgOf(s, ownKwh, hcmiT) {
     var h = s.hotel, e = h.esg || {}, x = h.extras, gn = pos(h.guestNights) ? h.guestNights : null;
-    var wasteT = (pos(x.wasteLandfillT) || pos(x.wasteRecycledT)) ? n0(x.wasteLandfillT) + n0(x.wasteRecycledT) : null;
+    var wt = NS.model.wasteTotals(h);
+    var wasteT = wt.any && wt.totalT > 0 ? wt.totalT : null;
     var per = function (v) { return isNum(v) && v > 0 && gn ? v / gn : null; };
     var localOk = pos(e.purchaseTotalTl) && isNum(e.purchaseLocalTl) && e.purchaseLocalTl <= e.purchaseTotalTl * 1.000001;
     var trainOk = pos(e.staff) && isNum(e.staffTrained) && e.staffTrained <= e.staff * 1.000001;
@@ -130,7 +131,8 @@
       guestNights: gn,
       guestsPerRoom: gn && pos(h.occupiedRooms) ? gn / h.occupiedRooms : null,
       wasteT: wasteT,
-      recycleRate: wasteT ? n0(x.wasteRecycledT) / wasteT : null,
+      recycledT: wasteT ? wt.divertedT : null,
+      recycleRate: wasteT ? wt.divertedT / wasteT : null,
       chemicalsKg: pos(e.chemicalsKg) ? e.chemicalsKg : null,
       perGuest: {
         kwh: per(ownKwh), waterM3: per(x.waterM3), wasteKg: wasteT ? per(wasteT * 1000) : null,
@@ -158,7 +160,7 @@
   }
 
   // ------------------------------------------------------------------ mesajlar
-  function messages(s, res, rowIndex, grid, started) {
+  function messages(s, res, rowIndex, grid, started, iso) {
     var out = { errors: [], warnings: [], info: [] };
     if (!started) { return out; }
     function add(level, code, text, path, row) {
@@ -166,15 +168,22 @@
       if (row !== undefined && row !== null) { o.row = row; }
       out[level].push(o);
     }
+    var invMode = s.hotel.refrigerants.mode === 'inventory';
     [['errors', res.errors], ['warnings', res.warnings], ['info', res.info]].forEach(function (pair) {
       pair[1].forEach(function (m) {
         if (SUPPRESS[m.code]) { return; }
         var level = DOWNGRADE[m.code] || pair[0];
         var path = mapPath(m.path, rowIndex);
         var rm = /^hotel\.energy\.(\d+)\./.exec(path);
-        add(level, m.code, MSG_TEXT[m.code] || m.message, path, rm ? +rm[1] : null);
+        var text = MSG_TEXT[m.code] || m.message;
+        if (m.code === 'refNone' && invMode) {
+          text = 'Soğutucu gaz: cihaz envanteri seçili ama kurulu şarjı (kg) ya da dolumu girilmiş cihaz yok; kaçak 0 sayıldı.';
+          path = 'hotel.inv.devices';
+        }
+        add(level, m.code, text, path, rm ? +rm[1] : null);
       });
     });
+    isoMessages(s, iso, add);
     var h = s.hotel, sum = n0(h.area.rooms) + n0(h.area.meeting);
     if (pos(h.area.conditioned) && sum > h.area.conditioned * 1.001) {
       add('warnings', 'areaExceeds', 'Oda + toplantı alanı, toplam iklimlendirilen alanı aşıyor. Toplam alan oda ve toplantı alanlarını da içermelidir; ortak alanlar aradaki farktır.', 'hotel.area.conditioned');
@@ -210,8 +219,55 @@
     return out;
   }
 
+  /** Kurumsal envanter (ISO 14064-1) notları ve ek veri kontrolleri */
+  function isoMessages(s, iso, add) {
+    if (!iso) { return; }
+    var h = s.hotel, inv = h.inv, fm = function (x, d) { return root.NUM ? root.NUM.format(x, d) : String(x); };
+    var gasNames = [], d = iso.detail;
+    // "Alana git" ilk sorunlu satırın ilgili alanına gider
+    function firstRow(rows, issue, field) {
+      var r = rows.filter(function (x) { return x.issue === issue; })[0];
+      return r ? field + r.i + '.' + ({ noLoad: 'loadT', noKm: 'km', noNights: 'nights' }[issue] || 'km') : field.slice(0, -1);
+    }
+    iso.notes.forEach(function (n) {
+      if (n.code === 'supNoLoad') {
+        add('warnings', 'supNoLoad', 'Tedarikçi taşıması: ' + n.n + ' satırda sefer başına yük (ton) girilmedi; bu seferler tam araç seferi (gidiş-dönüş) sayıldı. Bu ihtiyatlı bir tahmindir; yükü girerseniz sonuç düşer.', firstRow(d.suppliers, 'noLoad', 'hotel.inv.suppliers.'));
+      } else if (n.code === 'supNoKm') {
+        add('warnings', 'supNoKm', 'Tedarikçi taşıması: ' + n.n + ' satırda tek yön mesafe (km) girilmedi; bu satırlar hesaba girmedi.', firstRow(d.suppliers, 'noKm', 'hotel.inv.suppliers.'));
+      } else if (n.code === 'travelIncomplete') {
+        var tr = d.travel.filter(function (x) { return x.issue; })[0];
+        add('warnings', 'travelIncomplete', 'İş seyahatleri: ' + n.n + ' satırda mesafe ya da gece sayısı girilmedi; bu satırlar hesaba girmedi.', tr ? firstRow(d.travel, tr.issue, 'hotel.inv.travel.') : 'hotel.inv.travel');
+      } else if (n.code === 'gasNotHcmi') {
+        gasNames.push(n.gas);
+      } else if (n.code === 'renovation') {
+        add('info', 'renovation', 'Büyük renovasyon projesi bu yılın envanterine ' + fm(n.t, 1) + ' tCO₂e ekledi. Tek seferlik bir yatırım olduğu için yıllar arası kıyasta ayrı değerlendirin.', 'hotel.inv.capital.G99');
+      } else if (n.code === 'rateYear') {
+        add('info', 'rateYear', 'Harcama kalemleri ' + n.year + ' yılı ortalama dolar kuru ve enflasyon katsayısıyla dolara çevrildi. Rapor yılınızın kurunu "Döviz kuru" alanına yazabilirsiniz.', 'hotel.inv.usdTry');
+      } else if (n.code === 'evNoGrid') {
+        add('info', 'evNoGrid', 'Elektrikli araç şarjı faturanın dışında seçildi ama şebeke elektriği faktörü bulunamadı; şarj hesaba girmedi.', 'hotel.inv.fuels.evInBill');
+      }
+    });
+    if (gasNames.length) {
+      add('info', 'gasNotHcmi', gasNames.join(', ') + ' HCMI listesinde yok: kaçağı yalnız kurumsal envantere (ISO 14064-1) girdi, HCMI ayak izine girmedi.', 'hotel.refrigerants.mode');
+    }
+    if (h.refrigerants.mode === 'inventory') {
+      var miss = [];
+      inv.devices.forEach(function (dv, i) { if (pos(dv.count) && !pos(dv.chargeKg) && !pos(dv.topupKg)) { miss.push(i); } });
+      if (miss.length) {
+        add('warnings', 'devNoCharge', 'Soğutucu cihaz envanteri: ' + miss.length + ' satırda kurulu şarj (kg) girilmedi; bu cihazların kaçağı hesaba girmedi. Şarj, cihazın etiketinde ya da servis formundadır.', 'hotel.inv.devices.' + miss[0] + '.chargeKg');
+      }
+    }
+    var water = h.extras.waterM3, bottled = inv.goods.F02;
+    if (pos(bottled) && ((pos(water) && bottled > water * 0.5) || bottled > 5000)) {
+      add('warnings', 'bottledHigh', 'Ambalajlı su ' + fm(bottled, 0) + ' m³ girildi; bu çok yüksek görünüyor (' + (pos(water) ? 'şebeke suyunuz ' + fm(water, 0) + ' m³' : 'litre ile karışmış olabilir') + '). Litre girdiyseniz ' + fm(1000, 0) + '\'e bölün: ' + fm(45000, 0) + ' litre = ' + fm(45, 0) + ' m³.', 'hotel.inv.goods.F02');
+    }
+    if (pos(inv.wastewaterM3) && pos(water) && inv.wastewaterM3 > water * 1.05) {
+      add('info', 'wastewaterHigh', 'Atık su, su tüketiminden fazla girildi. Kuyu suyu da kullanıyorsanız onu su tüketimine ekleyin.', 'hotel.inv.wastewaterM3');
+    }
+  }
+
   // ------------------------------------------------------------------ kaynak dökümü
-  function sources(s, res, extras) {
+  function sources(s, res, iso) {
     var list = [], H = root.HCMI_DATA, byName = {};
     H.energyTypes.forEach(function (t) { byName[t.name] = t; });
     res.rows.forEach(function (r) {
@@ -230,11 +286,15 @@
     if (res.scopes.scope3LaundryTco2e > 1e-9) {
       list.push({ id: 'laundry', label: 'Dış çamaşırhane', t: res.scopes.scope3LaundryTco2e, scope: 3, hcmi: true });
     }
-    var X = root.MEASURES.extrasEf;
-    var w = n0(extras.waterM3) * X.waterKgPerM3 / 1000;
-    var ws = (n0(extras.wasteLandfillT) * X.landfillKgPerT + n0(extras.wasteRecycledT) * X.recycleKgPerT) / 1000;
-    if (w > 0) { list.push({ id: 'water', label: 'Su (HCMI dışı)', t: w, scope: 3, hcmi: false }); }
-    if (ws > 0) { list.push({ id: 'waste', label: 'Atık (HCMI dışı)', t: ws, scope: 3, hcmi: false }); }
+    // HCMI'nin kapsamadığı kalemler (kurumsal envanter): kategori 1 → Kapsam 1, 2 → Kapsam 2, 3–4 → Kapsam 3
+    if (iso) {
+      Object.keys(iso.subs).forEach(function (k) {
+        iso.subs[k].parts.forEach(function (p) {
+          if (p.hcmi || !(p.t > 1e-9)) { return; }
+          list.push({ id: 'iso:' + p.key, label: p.label, t: p.t, scope: k.charAt(0) === '1' ? 1 : (k.charAt(0) === '2' ? 2 : 3), hcmi: false, iso: k });
+        });
+      });
+    }
     list.sort(function (a, b) { return b.t - a.t; });
     return list;
   }
@@ -249,17 +309,20 @@
     var started = !M.hotelIsEmpty(h);
     var usable = totalUsable(res);
 
+    // ---- kurumsal envanter (ISO 14064-1): HCMI enerji satırları + HCMI'nin kapsamadığı kalemler
+    var iso = root.ISO_INV ? root.ISO_INV.compute({ hotel: h, hcmi: res, gridKgPerKwh: grid.value }) : null;
+
     // ---- toplamlar
     var base = M.measuresBase(s, input);
-    var extrasT = MS.extrasTco2e(base.extras);
     var hcmiT = usable ? res.total.tco2e : null;
     var totals = {
       hcmiT: hcmiT,
       buildingT: buildingOf(res),
       laundryT: usable ? res.scopes.scope3LaundryTco2e : null,
       upliftT: usable ? res.breakdown.upliftTco2e : null,
-      extrasT: extrasT,
-      fullT: usable ? hcmiT + extrasT : null
+      extrasT: iso ? iso.extraT : 0,                                   // HCMI'nin kapsamadığı kalemler
+      fullT: usable && iso ? iso.total : null,                          // kurumsal envanter (konum bazlı, AR5)
+      fullMarketT: usable && iso ? iso.totalMarket : null
     };
 
     // ---- metrikler
@@ -276,14 +339,14 @@
       meetingsT: usable ? res.total.meetingsTco2e : null
     };
     var ownKwh = res.energy.totalKwh - res.energy.laundryKwh;
+    var wasteTot = M.wasteTotals(h);
     var intensity = {
       areaM2: area,
       areaBasis: n0(h.area.conditioned) > 0 ? 'conditioned' : (hcmiArea > 0 ? 'hcmi' : null),
       co2m2: usable && area > 0 ? hcmiT * 1000 / area : null,
       kwhm2: area > 0 && ownKwh > 0 ? ownKwh / area : null,
       waterL: pos(h.extras.waterM3) && pos(h.occupiedRooms) ? h.extras.waterM3 * 1000 / h.occupiedRooms : null,
-      wasteKg: (pos(h.extras.wasteLandfillT) || pos(h.extras.wasteRecycledT)) && pos(h.occupiedRooms)
-        ? (n0(h.extras.wasteLandfillT) + n0(h.extras.wasteRecycledT)) * 1000 / h.occupiedRooms : null,
+      wasteKg: wasteTot.totalT > 0 && pos(h.occupiedRooms) ? wasteTot.totalT * 1000 / h.occupiedRooms : null,
       ownKwh: ownKwh
     };
 
@@ -303,11 +366,11 @@
     };
 
     // ---- kaynaklar ve kapsamlar
-    var src = usable ? sources(s, res, base.extras) : [];
+    var src = usable ? sources(s, res, iso) : [];
     var scopes = usable ? {
       s1: res.scopes.scope1Tco2e, uplift: res.breakdown.upliftTco2e, s1All: res.scopes.scope1Tco2e + res.breakdown.upliftTco2e,
       s2Location: res.scopes.scope2LocationTco2e, s2Market: res.scopes.scope2MarketTco2e, s3Laundry: res.scopes.scope3LaundryTco2e,
-      s3Other: extrasT, recCreditT: res.market.creditTco2e, recAppliedKwh: res.market.appliedKwh
+      s3Other: totals.extrasT, recCreditT: res.market.creditTco2e, recAppliedKwh: res.market.appliedKwh
     } : null;
     var renewable = {
       elecPct: res.renewable.pctOfElectricity, energyPct: res.renewable.pctOfEnergy,
@@ -333,7 +396,7 @@
       savedT: scenOk ? scen.reductionTco2e : null,
       savedFullT: scenOk ? scen.reductionFullTco2e : null,
       afterT: scenOk ? scen.afterTco2e : hcmiT,
-      afterFullT: scenOk ? scen.afterTco2e + MS.extrasTco2e(scen.extras) : totals.fullT,
+      afterFullT: scenOk && isNum(totals.fullT) ? Math.max(totals.fullT - scen.reductionFullTco2e, 0) : totals.fullT,
       afterBuildingT: scenOk ? buildingOf(afterRes) : totals.buildingT,
       afterCpor: afterCpor,
       afterGrade: B.gradeFor(afterCpor, h.segment, h.benchRef).grade,
@@ -396,9 +459,10 @@
       totals: totals, metrics: metrics, intensity: intensity, bench: bench,
       sources: src, scopes: scopes, renewable: renewable, rows: rowResults,
       scenario: scenario, ranking: ranking, path: path, offsets: offsets, event: event,
+      iso: iso,
       esg: esgOf(s, ownKwh, hcmiT),
       completeness: completeness(s), taxonomy: taxonomy(s),
-      messages: messages(s, res, built.rowIndex, grid, started)
+      messages: messages(s, res, built.rowIndex, grid, started, iso)
     };
   }
 

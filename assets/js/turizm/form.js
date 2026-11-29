@@ -176,6 +176,8 @@
     else if (type === 'select') { val = t.value; }
     else { return; }                       // metin alanları "input" olayında işlenir
     M.setPath(s, path, val);
+    // satırın alanlarını değiştiren seçim (ör. seyahat türü konaklama olunca gece ve ülke alanı)
+    if (t.getAttribute('data-rerender') === 'travel') { var fid = t.id; renderTravel(); focusId(fid); api.changed(path, 'structure'); return; }
     api.changed(path, 'change');
   }
 
@@ -212,7 +214,26 @@
     if (b.id === 'add_ref') { if (M.addRefrigerant(s)) { renderRefs(); focusId('rk-' + (s.hotel.refrigerants.items.length - 1)); api.changed('hotel.refrigerants', 'structure'); } return; }
     if (b.hasAttribute('data-del-ref')) { s.hotel.refrigerants.items.splice(+b.getAttribute('data-del-ref'), 1); renderRefs(); focusId('add_ref'); api.changed('hotel.refrigerants', 'structure'); return; }
     if (b.id === 'add_laundry') { if (M.addLaundryItem(s, 'grid')) { renderLaundry(); focusId('lk-' + (s.hotel.laundry.items.length - 1)); api.changed('hotel.laundry.items', 'structure'); } return; }
-    if (b.hasAttribute('data-del-laundry')) { s.hotel.laundry.items.splice(+b.getAttribute('data-del-laundry'), 1); renderLaundry(); focusId('add_laundry'); api.changed('hotel.laundry.items', 'structure'); }
+    if (b.hasAttribute('data-del-laundry')) { s.hotel.laundry.items.splice(+b.getAttribute('data-del-laundry'), 1); renderLaundry(); focusId('add_laundry'); api.changed('hotel.laundry.items', 'structure'); return; }
+    // kurumsal envanter satır listeleri
+    var INV = { add_dev: ['devices', renderDevices, 'dv-k-'], add_sup: ['suppliers', renderSuppliers, 'sp-g-'], add_trv: ['travel', renderTravel, 'tr-k-'] };
+    if (INV[b.id]) {
+      var spec = INV[b.id];
+      if (M.addInvRow(s, spec[0])) { spec[1](); focusId(spec[2] + (s.hotel.inv[spec[0]].length - 1)); api.changed('hotel.inv.' + spec[0], 'structure'); }
+      return;
+    }
+    var DEL = [['data-del-dev', 'devices', renderDevices, 'add_dev', 'dv-del-'], ['data-del-sup', 'suppliers', renderSuppliers, 'add_sup', 'sp-del-'], ['data-del-trv', 'travel', renderTravel, 'add_trv', 'tr-del-']];
+    for (var k = 0; k < DEL.length; k++) {
+      if (b.hasAttribute(DEL[k][0])) {
+        i = +b.getAttribute(DEL[k][0]);
+        var list = s.hotel.inv[DEL[k][1]];
+        list.splice(i, 1); DEL[k][2]();
+        var del = U.el('app').querySelector('[' + DEL[k][0] + '="' + Math.min(i, list.length - 1) + '"]');
+        if (del) { del.focus(); } else { focusId(DEL[k][3]); }
+        api.changed('hotel.inv.' + DEL[k][1], 'structure');
+        return;
+      }
+    }
   }
 
   function focusId(id) {
@@ -355,14 +376,27 @@
     U.el('add_market').hidden = s.hotel.market.length >= M.LIMITS.marketRows;
   }
 
+  /**
+   * Gaz seçimi: sık kullanılanlar, HCMI listesinin geri kalanı, HCMI'de olmayıp yalnız kurumsal envantere girenler.
+   * ar5: etikette AR5 GWP yazılır (cihaz envanteri kurumsal envantere AR5 ile girer); yoksa HCMI'nin GWP'si.
+   */
+  function gasSelect(attrs, value, ar5) {
+    var sel = U.h('select', attrs), G = ar5 && X() ? X().gas : null;
+    var groups = [U.h('optgroup', { label: 'Sık kullanılanlar' }), U.h('optgroup', { label: 'Diğer (HCMI listesi)' }),
+                  U.h('optgroup', { label: 'Yalnız kurumsal envanter (HCMI listesinde yok)' })];
+    M.refrigerantOptions().forEach(function (o) {
+      var label = G && G[o.value] ? M.refrigerantLabel(o.value) + ' · GWP ' + root.NUM.format(G[o.value].gwp, 2) : o.label;
+      groups[o.iso ? 2 : (o.common ? 0 : 1)].appendChild(U.h('option', { value: o.value, text: label, selected: o.value === value }));
+    });
+    groups.forEach(function (g) { if (g.children.length) { sel.appendChild(g); } });
+    sel.value = value;
+    return sel;
+  }
+
   function renderRefs() {
     var s = st(), host = U.el('ref_rows'); U.clear(host);
-    var opts = M.refrigerantOptions();
     s.hotel.refrigerants.items.forEach(function (it, i) {
-      var sel = U.h('select', { id: 'rg-' + i, 'data-bind': 'hotel.refrigerants.items.' + i + '.rfId', 'data-type': 'select' });
-      var common = U.h('optgroup', { label: 'Sık kullanılanlar' }), rest = U.h('optgroup', { label: 'Diğer (HCMI listesi)' });
-      opts.forEach(function (o) { (o.common ? common : rest).appendChild(U.h('option', { value: o.value, text: o.label, selected: o.value === it.rfId })); });
-      sel.appendChild(common); sel.appendChild(rest); sel.value = it.rfId;
+      var sel = gasSelect({ id: 'rg-' + i, 'data-bind': 'hotel.refrigerants.items.' + i + '.rfId', 'data-type': 'select' }, it.rfId);
       host.appendChild(U.h('div', { class: 'lrow2' }, [
         field('Gaz', 'rg-' + i, sel),
         field('Yıllık dolum', 'rk-' + i, input({ id: 'rk-' + i, 'data-bind': 'hotel.refrigerants.items.' + i + '.kg', 'data-type': 'num', 'data-min': '0', placeholder: 'ör. 11' }, it.kg), 'kg'),
@@ -393,6 +427,159 @@
       ]));
     });
     U.el('add_laundry').hidden = s.hotel.laundry.items.length >= M.LIMITS.laundryItems;
+  }
+
+  // ------------------------------------------------------------------ kurumsal envanter (ISO 14064-1)
+  // Kodlu listeler (F, G, I, H, D) her kod için sabit satırdır; satır listeleri (cihaz, tedarikçi, seyahat)
+  // satır ekle/sil ile değişir. Satır çıktıları (tCO₂e) render.js'te yazılır: kimlikler "ivo-…", "dvo-…", "spo-…", "tro-…".
+  function X() { return root.ISO_DATA; }
+  function tin(attrs, value, wide) {
+    var a = Object.assign({ class: 'tin' + (wide ? ' tx' : '') }, attrs);
+    return input(a, value);
+  }
+  function tsel(attrs, list, value) {
+    var sel = U.h('select', Object.assign({ class: 'tsel' }, attrs));
+    options(sel, list, value);
+    return sel;
+  }
+  function outCell(id) { return U.h('td', { class: 'tout' }, [U.h('output', { id: id, text: '—' })]); }
+  function delCell(attr, i, label) { return U.h('td', { class: 'tact' }, [delBtn(attr, i, label)]); }
+
+  /** F, G, I: her kod için bir tutar alanı */
+  function renderCoded(key, list, hostId) {
+    var host = U.el(hostId); if (!host || !X()) { return; }
+    U.clear(host);
+    var v = st().hotel.inv[key] || {};
+    list.forEach(function (d) {
+      var m3 = d.unit === 'm3';
+      host.appendChild(U.h('tr', { class: d.extra ? 'extra' : null }, [
+        U.h('td', { class: 'code', text: d.id }),
+        U.h('th', { scope: 'row', class: 'nm', text: d.tr }),
+        U.h('td', {}, [U.h('div', { class: 'tin-u' }, [
+          tin({ id: 'iv-' + key + '-' + d.id, 'data-bind': 'hotel.inv.' + key + '.' + d.id, 'data-type': 'num', 'data-min': '0', 'aria-label': d.id + ' ' + d.tr + (m3 ? ' — m³/yıl' : ' — yıllık tutar, TL'), placeholder: '0' }, v[d.id]),
+          U.h('span', { class: 'unit', text: m3 ? 'm³' : 'TL' })
+        ])]),
+        outCell('ivo-' + key + '-' + d.id)
+      ]));
+    });
+  }
+
+  function methodOptions() { return X().WASTE_METHODS.map(function (m) { return { value: m.id, label: m.tr }; }); }
+  function renderWaste() {
+    var host = U.el('waste_rows'); if (!host || !X()) { return; }
+    U.clear(host);
+    var v = st().hotel.inv.waste || {}, opts = methodOptions();
+    X().WASTE.forEach(function (w) {
+      var r = v[w.id] || {};
+      var sel = tsel({ id: 'ivm-waste-' + w.id, 'data-bind': 'hotel.inv.waste.' + w.id + '.method', 'data-type': 'select', 'data-default': w.def, 'aria-label': w.ewc + ' ' + w.tr + ' — bertaraf yöntemi' }, opts, r.method || w.def);
+      host.appendChild(U.h('tr', { class: w.extra ? 'extra' : null }, [
+        U.h('td', { class: 'code', text: w.ewc }),
+        U.h('th', { scope: 'row', class: 'nm', text: w.tr }),
+        U.h('td', {}, [tin({ id: 'iv-waste-' + w.id, 'data-bind': 'hotel.inv.waste.' + w.id + '.kg', 'data-type': 'num', 'data-min': '0', 'aria-label': w.ewc + ' ' + w.tr + ' — kg/yıl', placeholder: '0' }, r.kg)]),
+        U.h('td', { class: 'l' }, [sel]),
+        outCell('ivo-waste-' + w.id)
+      ]));
+    });
+  }
+
+  function renderFert() {
+    var host = U.el('fert_rows'); if (!host || !X()) { return; }
+    U.clear(host);
+    var v = st().hotel.inv.fert || {};
+    X().FERT.forEach(function (d) {
+      var r = v[d.id] || {};
+      host.appendChild(U.h('tr', {}, [
+        U.h('td', { class: 'code', text: d.id }),
+        U.h('th', { scope: 'row', class: 'nm', text: d.tr }),
+        U.h('td', {}, [tin({ id: 'iv-fert-' + d.id, 'data-bind': 'hotel.inv.fert.' + d.id + '.kg', 'data-type': 'num', 'data-min': '0', 'aria-label': d.id + ' ' + d.tr + ' — kg/yıl', placeholder: '0' }, r.kg)]),
+        U.h('td', {}, [tin({ id: 'ivn-fert-' + d.id, class: 'tin sm', 'data-bind': 'hotel.inv.fert.' + d.id + '.n', 'data-type': 'num', 'data-min': '0', 'data-max': '100', 'aria-label': d.id + ' ' + d.tr + ' — azot oranı, %', placeholder: root.NUM.format(d.n * 100, 1) }, r.n)]),
+        outCell('ivo-fert-' + d.id)
+      ]));
+    });
+  }
+
+  function renderDevices() {
+    var host = U.el('dev_rows'); if (!host || !X()) { return; }
+    U.clear(host);
+    var rows = st().hotel.inv.devices, kinds = X().EQUIPMENT.map(function (e) { return { value: e.id, label: e.tr }; });
+    rows.forEach(function (d, i) {
+      var p = 'hotel.inv.devices.' + i + '.', n = 'Cihaz ' + (i + 1);
+      host.appendChild(U.h('tr', {}, [
+        U.h('td', { class: 'l' }, [tsel({ id: 'dv-k-' + i, 'data-bind': p + 'kind', 'data-type': 'select', 'aria-label': n + ': cihaz türü' }, kinds, d.kind)]),
+        U.h('td', { class: 'l' }, [gasSelect({ id: 'dv-g-' + i, class: 'tsel', 'data-bind': p + 'gas', 'data-type': 'select', 'aria-label': n + ': gaz' }, d.gas, true)]),
+        U.h('td', { class: 'l' }, [tin({ id: 'dv-p-' + i, 'data-bind': p + 'place', 'data-type': 'text', maxlength: '80', 'aria-label': n + ': yer', placeholder: 'ör. ana mutfak' }, d.place, true)]),
+        U.h('td', {}, [tin({ id: 'dv-c-' + i, class: 'tin sm', 'data-bind': p + 'count', 'data-type': 'int', 'data-min': '0', 'aria-label': n + ': adet', placeholder: '1' }, d.count)]),
+        U.h('td', {}, [tin({ id: 'dv-q-' + i, class: 'tin sm', 'data-bind': p + 'chargeKg', 'data-type': 'num', 'data-min': '0', 'data-digits': '3', 'aria-label': n + ': kurulu şarj, kg/adet', placeholder: '—' }, d.chargeKg)]),
+        U.h('td', {}, [tin({ id: 'dv-t-' + i, class: 'tin sm', 'data-bind': p + 'topupKg', 'data-type': 'num', 'data-min': '0', 'data-digits': '3', 'aria-label': n + ': yıllık dolum, kg', placeholder: '—' }, d.topupKg)]),
+        outCell('dvo-' + i),
+        delCell('data-del-dev', i, n + ' satırını sil')
+      ]));
+    });
+    U.show('dev_empty', !rows.length);
+    var add = U.el('add_dev'); if (add) { add.hidden = rows.length >= M.LIMITS.devices; }
+  }
+
+  function freightOptions(list) { return list.map(function (x) { return { value: x.id, label: x.tr }; }); }
+  function renderSuppliers() {
+    var host = U.el('sup_rows'); if (!host || !X()) { return; }
+    U.clear(host);
+    var rows = st().hotel.inv.suppliers, F = X().FREIGHT, veh = freightOptions(F.vehicles), fu = freightOptions(F.fuels);
+    rows.forEach(function (r, i) {
+      var p = 'hotel.inv.suppliers.' + i + '.', n = 'Tedarikçi ' + (i + 1);
+      host.appendChild(U.h('tr', {}, [
+        U.h('td', { class: 'l' }, [tin({ id: 'sp-g-' + i, 'data-bind': p + 'group', 'data-type': 'text', maxlength: '80', 'aria-label': n + ': ürün grubu', placeholder: 'ör. kırmızı et' }, r.group, true)]),
+        U.h('td', { class: 'l' }, [tin({ id: 'sp-f-' + i, 'data-bind': p + 'firm', 'data-type': 'text', maxlength: '80', 'aria-label': n + ': firma', placeholder: '—' }, r.firm, true)]),
+        U.h('td', {}, [tin({ id: 'sp-km-' + i, class: 'tin sm', 'data-bind': p + 'km', 'data-type': 'num', 'data-min': '0', 'aria-label': n + ': tek yön mesafe, km', placeholder: '0' }, r.km)]),
+        U.h('td', { class: 'l' }, [tsel({ id: 'sp-v-' + i, 'data-bind': p + 'vehicle', 'data-type': 'select', 'aria-label': n + ': araç' }, veh, r.vehicle)]),
+        U.h('td', { class: 'l' }, [tsel({ id: 'sp-fu-' + i, 'data-bind': p + 'fuel', 'data-type': 'select', 'aria-label': n + ': yakıt' }, fu, r.fuel)]),
+        U.h('td', { class: 'ck' }, [U.h('input', { type: 'checkbox', id: 'sp-c-' + i, 'data-bind': p + 'cold', 'data-type': 'bool', 'aria-label': n + ': soğuk zincir', checked: !!r.cold })]),
+        U.h('td', {}, [tin({ id: 'sp-n-' + i, class: 'tin sm', 'data-bind': p + 'trips', 'data-type': 'int', 'data-min': '0', 'aria-label': n + ': yıllık sefer', placeholder: '0' }, r.trips)]),
+        U.h('td', {}, [tin({ id: 'sp-l-' + i, class: 'tin sm', 'data-bind': p + 'loadT', 'data-type': 'num', 'data-min': '0', 'data-digits': '3', 'aria-label': n + ': sefer başına yük, ton', placeholder: '—' }, r.loadT)]),
+        U.h('td', {}, [tin({ id: 'sp-a-' + i, class: 'tin sm', 'data-bind': p + 'annualT', 'data-type': 'num', 'data-min': '0', 'aria-label': n + ': yıllık toplam, ton', placeholder: '—' }, r.annualT)]),
+        outCell('spo-' + i),
+        delCell('data-del-sup', i, n + ' satırını sil')
+      ]));
+    });
+    U.show('sup_empty', !rows.length);
+    var add = U.el('add_sup'); if (add) { add.hidden = rows.length >= M.LIMITS.suppliers; }
+  }
+
+  function renderTravel() {
+    var host = U.el('trv_rows'); if (!host || !X()) { return; }
+    U.clear(host);
+    var rows = st().hotel.inv.travel, D = X();
+    var kinds = D.TRAVEL.kinds.map(function (k) { return { value: k.id, label: k.tr }; });
+    var countries = D.HOTEL_STAY.map(function (c) { return { value: c.id, label: c.tr }; });
+    rows.forEach(function (r, i) {
+      var p = 'hotel.inv.travel.' + i + '.', n = 'Seyahat ' + (i + 1), hotel = (D.travelKind[r.kind] || {}).mode === 'hotel';
+      var kindSel = tsel({ id: 'tr-k-' + i, 'data-bind': p + 'kind', 'data-type': 'select', 'data-rerender': 'travel', 'aria-label': n + ': tür' }, kinds, r.kind);
+      host.appendChild(U.h('tr', { class: hotel ? 'stay' : null }, [
+        U.h('td', {}, [kindSel]),
+        U.h('td', { class: 'l' }, [tin({ id: 'tr-d-' + i, 'data-bind': p + 'desc', 'data-type': 'text', maxlength: '80', 'aria-label': n + ': açıklama', placeholder: 'kim / neden' }, r.desc, true)]),
+        U.h('td', { class: 'l' }, [hotel ? U.h('span', { class: 'mini', text: '—' })
+          : tin({ id: 'tr-f-' + i, 'data-bind': p + 'from', 'data-type': 'text', maxlength: '80', 'aria-label': n + ': nereden', placeholder: 'ör. Antalya' }, r.from, true)]),
+        U.h('td', { class: 'l' }, [hotel ? tsel({ id: 'tr-c-' + i, 'data-bind': p + 'country', 'data-type': 'select', 'aria-label': n + ': konaklanan ülke' }, countries, r.country)
+          : tin({ id: 'tr-t-' + i, 'data-bind': p + 'to', 'data-type': 'text', maxlength: '80', 'aria-label': n + ': nereye', placeholder: 'ör. Berlin' }, r.to, true)]),
+        U.h('td', {}, [tin({ id: 'tr-n-' + i, class: 'tin sm', 'data-bind': p + 'n', 'data-type': 'int', 'data-min': '0', 'aria-label': n + (hotel ? ': oda sayısı' : ': kişi sayısı'), placeholder: '1' }, r.n)]),
+        U.h('td', {}, [hotel
+          ? tin({ id: 'tr-ng-' + i, class: 'tin sm', 'data-bind': p + 'nights', 'data-type': 'int', 'data-min': '0', 'aria-label': n + ': gece', placeholder: 'gece' }, r.nights)
+          : tin({ id: 'tr-km-' + i, class: 'tin sm', 'data-bind': p + 'km', 'data-type': 'num', 'data-min': '0', 'aria-label': n + ': tek yön mesafe, km', placeholder: 'km' }, r.km)]),
+        U.h('td', { class: 'ck' }, [hotel ? U.h('span', { class: 'mini', text: '—' })
+          : U.h('input', { type: 'checkbox', id: 'tr-rt-' + i, 'data-bind': p + 'rt', 'data-type': 'bool', 'aria-label': n + ': gidiş-dönüş', checked: r.rt !== false })]),
+        outCell('tro-' + i),
+        delCell('data-del-trv', i, n + ' satırını sil')
+      ]));
+    });
+    U.show('trv_empty', !rows.length);
+    var add = U.el('add_trv'); if (add) { add.hidden = rows.length >= M.LIMITS.travel; }
+  }
+
+  function renderIso() {
+    if (!X() || !U.el('fs-iso')) { return; }
+    renderCoded('goods', X().GOODS, 'goods_rows');
+    renderCoded('capital', X().CAPITAL, 'capital_rows');
+    renderCoded('services', X().SERVICES, 'services_rows');
+    renderWaste(); renderFert(); renderDevices(); renderSuppliers(); renderTravel();
   }
 
   function renderSplit() {
@@ -473,7 +660,11 @@
       var path = e.getAttribute('data-bind'), type = e.getAttribute('data-type'), v = M.getPath(s, path);
       if (type === 'bool') { e.checked = !!v; return; }
       if (type === 'radio') { e.checked = (e.value === v); return; }
-      if (e.tagName === 'SELECT') { if (v !== undefined && v !== null) { e.value = String(v); } return; }
+      if (e.tagName === 'SELECT') {
+        if (v !== undefined && v !== null) { e.value = String(v); }
+        else if (e.hasAttribute('data-default')) { e.value = e.getAttribute('data-default'); }   // boş seçim: formdaki varsayılan
+        return;
+      }
       if (e === active) { return; }                                   // yazılan alana dokunma
       e.value = display(type, v, e);
       markInvalid(e, null);
@@ -484,7 +675,7 @@
 
   /** Tüm dinamik listeleri çiz ve değerleri doldur (yükleme, örnek, kayıt açma) */
   function renderAll() {
-    renderLedger(); renderMarket(); renderRefs(); renderLaundry(); renderSplit();
+    renderLedger(); renderMarket(); renderRefs(); renderLaundry(); renderSplit(); renderIso();
     fill();
   }
 

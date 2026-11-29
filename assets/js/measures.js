@@ -49,8 +49,10 @@
     lifetimeYears: 10                // karbon maliyetini yıllıklandırma ömrü (MACC)
   };
 
-  // HCMI dışı kalemler (su, atık) — eski sayfadaki DEFRA tabanlı katsayılar (kgCO2e)
-  var EXTRAS_EF = { waterKgPerM3: 0.41, landfillKgPerT: 446, recycleKgPerT: 21 };
+  // HCMI dışı kalemler (su, atık) — DESNZ 2025 (kgCO2e). Kurumsal envanterle (iso-data.js) aynı değerler:
+  // su temini 0,1913 + atık su arıtma 0,17088 × %80; ticari atık depolama 520,53; geri dönüşüm 4,69 kg/ton.
+  // tests/unit/iso-inventory.test.mjs iki dosyanın uyumunu denetler.
+  var EXTRAS_EF = { waterKgPerM3: 0.1913 + 0.8 * 0.17088, landfillKgPerT: 520.5327, recycleKgPerT: 4.68568 };
 
   // Isıtma / sıcak su önlemlerinin etkilediği yakıtlar (varsayılan). Satırda heating:true|false ile değişir.
   var HEATING_DEFAULT = ['natural_gas', 'lng', 'fuel_oil_1', 'fuel_oil_2', 'fuel_oil_4', 'fuel_oil_5', 'fuel_oil_6', 'kerosene'];

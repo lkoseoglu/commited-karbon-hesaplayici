@@ -136,7 +136,9 @@
       if (isNum(h.occupiedRooms)) { h.occupiedRooms = Math.round(h.occupiedRooms * k.occ); }
       if (isNum(h.guestNights)) { h.guestNights = Math.round(h.guestNights * k.occ); }
       if (isNum(h.extras.waterM3)) { h.extras.waterM3 = Math.round(h.extras.waterM3 * k.water); }
-      if (isNum(h.extras.wasteLandfillT)) { h.extras.wasteLandfillT = Math.round(h.extras.wasteLandfillT * k.waste); }
+      if (h.inv && h.inv.waste) {
+        Object.keys(h.inv.waste).forEach(function (c) { var w = h.inv.waste[c]; if (isNum(w.kg)) { w.kg = Math.round(w.kg * k.waste); } });
+      }
       return { id: 'ornek-' + h.year, year: h.year, company: h.name, createdAt: i + 1, inputs: st };
     });
   }
@@ -378,7 +380,13 @@
         taxonomy: R.taxonomy ? R.taxonomy.score : null, taxonomyRec: R.taxonomy && R.taxonomy.recs.length ? R.taxonomy.recs[0] : null,
         verify: verify, verifyId: h.verify
       },
-      offsets: R.offsets ? { remainingT: R.offsets.remainingT, costTl: R.offsets.costTl } : null
+      offsets: R.offsets ? { remainingT: R.offsets.remainingT, costTl: R.offsets.costTl } : null,
+      // kurumsal envanter (ISO 14064-1): HCMI kalemleri + satın almalar, ulaşım, atık, su, gübre
+      iso: R.iso && R.usable && R.iso.total > 0 ? {
+        total: R.iso.total, extraT: R.iso.extraT, hcmiT: R.totals ? R.totals.hcmiT : null,
+        market: R.iso.recCreditT > 0 ? R.iso.totalMarket : null, spend: R.iso.shares.spend,
+        cats: R.iso.cats.map(function (c) { return { id: c.id, label: c.tr, t: c.t, share: c.t / R.iso.total }; })
+      } : null
     };
   }
 

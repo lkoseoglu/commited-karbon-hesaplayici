@@ -415,7 +415,8 @@
     var top = hcmiSources[0];
     var segN = SEG_NICE[h.segment] || 'segment', ref = hasRef(b);
     var take = 'Tesisin ' + (yearOf(h) ? yearOf(h) + ' ' : '') + 'karbon ayak izi ' + tn(T.hcmiT) + ' ton ' + CO2E + '. Satılan oda-gece başına ' + fx(m.cpor, 1) + ' kg'
-      + (ref ? ' ile Türkiye ' + segN + ' ortalamasının ' + diffText(b.ratio) + '; kıyas notu ' + b.grade.letter + '.' : '.');
+      + (ref ? ' ile Türkiye ' + segN + ' ortalamasının ' + diffText(b.ratio) + '; kıyas notu ' + b.grade.letter + '.' : '.')
+      + (isoData(c) ? ' Satın almalar, ulaşım ve atık dahil kurumsal envanter (ISO 14064-1) ' + tn(R.iso.total) + ' t.' : '');
     var cmp = function (x, pre) { return x && isNum(x.ratio) ? pre + diffText(x.ratio) : ''; };
     var kpis = '<div class="kpis">'
       + kpi('HCMI karbon ayak izi', tn(T.hcmiT), 't ' + CO2E, 'Kapsam 1, 2 ve dış çamaşırhane')
@@ -504,15 +505,20 @@
       + '<div class="mut sm">Satılan oda-gece başına ' + fx(m.cpor, 1) + ' kg ' + CO2E + '</div></div>'
       + '<div>' + sw(COLORS.soft) + '<b>Toplantı alanları</b> ' + tn(m.meetingsT) + ' t <span class="mut">' + pc(m.shareMeet * 100, 1) + '</span>'
       + '<div class="mut sm">' + fx(m.meetH, 4) + ' kg / m²·saat (yılda 365 gün × 10 saat)</div></div></div></div>';
-    var ex = R.sources.filter(function (x) { return !x.hcmi; });
-    var exT = function (id) { var x = ex.filter(function (y) { return y.id === id; })[0]; return x ? ' (' + tn(x.t) + ' t)' : ''; };
+    // sınır: HCMI ayak izi · kurumsal envantere (ISO 14064-1) ayrıca girenler · kapsam dışı
+    var iso = R.iso && R.usable ? R.iso : null, sec = iso ? iso.sections : {};
+    var n0 = function (x) { return isNum(x) ? x : 0; };
+    var exT = function (t) { return iso && t > 0.0005 ? ' (' + tn(t) + ' t)' : ''; };
+    var wT = n0(sec.water) + n0(sec.waste), bT = n0(sec.goods) + n0(sec.capital) + n0(sec.services), mT = n0(sec.suppliers) + n0(sec.travel);
+    var oT = iso ? Math.max(iso.extraT - wT - bT - mT, 0) : 0;     // gübre, ek yakıtlar, HCMI dışı gazlar, yangın söndürücü CO₂
     var bound = '<div class="cols3 bound">'
       + '<div><h4>HCMI ayak izine dahil</h4><ul><li>Sabit yakıtlar: doğal gaz, LPG, jeneratör ve kazan motorini</li><li>Araç ve iş makinesi yakıtları</li><li>Soğutucu gaz kaçakları</li>'
       + '<li>Satın alınan elektrik (piyasa bazlı Kapsam 2)</li><li>Dış çamaşırhane (Kapsam 3)</li></ul></div>'
-      + '<div><h4>Ayrıca raporlanan</h4><ul><li>Su temini ve atıksu' + exT('water') + '</li><li>Atık: depolama ve geri dönüşüm' + exT('waste') + '</li></ul>'
-      + '<p class="mut sm">Bu kalemler HCMI metriklerine katılmaz; tam envanter toplamında gösterilir: ' + tn(R.totals.fullT) + ' t ' + CO2E + '.</p></div>'
-      + '<div><h4>Kapsam dışı</h4><ul><li>Misafir ve çalışan ulaşımı</li><li>Satın alınan gıda, malzeme ve hizmetler</li><li>Bina ve donanımın üretim ve inşaat emisyonları</li></ul>'
-      + '<p class="mut sm">Tedarik zinciri emisyonları Commited Kapsam 3 Karbon Hesaplayıcısı ile ayrıca hesaplanabilir.</p></div></div>';
+      + '<div><h4>Kurumsal envantere ayrıca giren</h4><ul><li>Su temini, atık su ve atıklar' + exT(wT) + '</li><li>Satın alınan mal, demirbaş ve hizmetler' + exT(bT) + '</li>'
+      + '<li>Tedarikçi taşıması ve iş seyahatleri' + exT(mT) + '</li><li>Gübre, ek yakıtlar ve HCMI dışı gazlar' + exT(oT) + '</li></ul>'
+      + '<p class="mut sm">Bu kalemler HCMI metriklerine katılmaz; kurumsal envanter (ISO 14064-1) toplamında gösterilir: ' + tn(R.totals.fullT) + ' t ' + CO2E + '.</p></div>'
+      + '<div><h4>Kapsam dışı</h4><ul><li>Misafir ve çalışan ulaşımı</li><li>Çıktı taşıması ve kiralanan varlıklar</li><li>Satılan ürünlerin kullanımı</li></ul>'
+      + '<p class="mut sm">Acente ve tur operatörü paketleri Commited Kapsam 3 Karbon Hesaplayıcısı ile ayrıca hesaplanabilir.</p></div></div>';
     // tesis içi enerji kullanımı (dış çamaşırhane hariç)
     var en = [];
     (R.input.energy || []).forEach(function (row, k) {
@@ -586,6 +592,85 @@
     // 12 satıra kadar defter aynı sayfaya sığar; fazlası kendi sayfasına geçer
     if (rows.length <= 12) { return first + '<div class="blk"><h3>Enerji ve emisyon defteri</h3>' + tbl + ledgerNote + '</div>'; }
     return [first, chapter(c.n, 'Enerji ve emisyon defteri', '') + '<div class="blk">' + tbl + ledgerNote + '</div>'];
+  }
+
+  // ------------------------------------------------------------------ kurumsal envanter (ISO 14064-1)
+  var ISO_COLOR = { 1: COLORS.s1, 2: COLORS.s2, 3: COLORS.s3, 4: '#B8973A' };
+  var ISO_SHORT = { 1: 'Doğrudan emisyonlar', 2: 'Dışarıdan alınan enerji', 3: 'Ulaşım', 4: 'Satın alınan ürün ve hizmetler' };
+  var WASTE_TR = null;
+  /** Rapora ISO bölümü girsin mi? HCMI dışı bir kalem girilmişse (yoksa bölüm HCMI'yi tekrar eder) */
+  function isoData(c) { var R = c.R; return !!(R.iso && R.usable && R.iso.total > 0 && R.iso.extraT > 0.0005); }
+  function isoPage(c) {
+    var s = c.s, R = c.R, iso = R.iso, d = iso.detail, tot = iso.total, X = root.ISO_DATA;
+    var byT = iso.cats.slice().sort(function (a, b) { return b.t - a.t; }), big = byT[0];
+    var take = 'Otelin kurumsal karbon envanteri ' + tn(tot) + ' t ' + CO2E + '. En büyük kategori ' + lc(ISO_SHORT[big.id]) + ' (' + pcf(big.t / tot * 100) + '). '
+      + 'HCMI ayak izine girmeyen satın almalar, ulaşım, atık, su ve gübre ' + tn(iso.extraT) + ' t ekliyor.';
+    var parts = iso.cats.filter(function (x) { return x.t > 0.0005; }).map(function (x) { return { name: 'Kategori ' + x.id, t: x.t, color: ISO_COLOR[x.id], desc: ISO_SHORT[x.id] }; });
+    var rows = [];
+    iso.cats.forEach(function (cat) {
+      rows.push({ cls: 'cat', cells: ['<b>' + esc(cat.tr) + '</b>', '', '<b>' + tn(cat.t) + '</b>', '<b>' + pcf(cat.t / tot * 100) + '</b>'] });
+      cat.subs.forEach(function (sub) {
+        var has = sub.t > 1e-9;
+        rows.push({ cls: has ? 'sub' : 'sub none', cells: [esc(sub.id + ' ' + sub.tr), '<span class="mut">' + esc(NS.texts.isoMethod(s, R, sub)) + '</span>', has ? tn(sub.t) : '—', has ? pcf(sub.t / tot * 100) : ''] });
+      });
+    });
+    rows.push({ cls: 'total', cells: ['Toplam (elektrik konum bazlı)', '', tn(tot), pcf(100)] });
+    if (iso.recCreditT > 0.0005) { rows.push({ cells: ['Piyasa bazlı toplam (YEK-G / I-REC mahsubu −' + tn(iso.recCreditT) + ' t)', '', tn(iso.totalMarket), ''] }); }
+    var tbl = table([{ t: 'Kategori', w: '36%' }, { t: 'Yöntem ve kaynak', w: '40%' }, { t: 't ' + CO2E, num: 1 }, { t: 'Pay', num: 1 }], rows, { cls: 'iso' });
+    var excl = '<ul class="plain sm">' + X.EXCLUDED.map(function (e) { return '<li><b>' + esc(e.id.indexOf('.') > 0 ? e.id + ' ' + e.tr : e.tr) + ':</b> ' + esc(e.why) + '</li>'; }).join('') + '</ul>';
+    var notes = '<p class="note">Sınır: işletme kontrolü. Elektrik konum bazlıdır; soğutucu gazlar IPCC AR5 GWP değerleriyle hesaplanır. HCMI ayak izi ise HCMI\'nin kendi GWP tablosunu ve piyasa bazlı elektriği kullandığından iki toplam birebir toplanmaz. '
+      + (iso.shares.spend > 0.001 ? 'Harcama bazlı kalemler toplamın ' + pcf(iso.shares.spend * 100) + ' kadarı: tutarlar ' + fx(iso.rate.usdTry, 2) + ' TL/USD kurla (' + iso.rate.yearUsed + (iso.rate.custom ? ', tesisin bildirdiği' : ', TCMB yıllık ortalaması') + ') dolara, ABD enflasyonuyla 2021 dolarına çevrilip US EPA faktörleriyle çarpıldı; tarama düzeyinde tahmindir. ' : '')
+      + (iso.shares.estimate > 0.001 ? 'Tahmine dayanan kalemlerin payı ' + pcf(iso.shares.estimate * 100) + '.' : '') + '</p>';
+    var first = chapter(c.n, 'Kurumsal karbon envanteri (ISO 14064-1)', take)
+      + '<div class="blk"><h3>Kategorilere göre</h3>' + scopeBar(parts) + '</div>'
+      + '<div class="blk"><h3>Kategori ve alt kategoriler</h3>' + tbl + notes + '</div>';
+
+    // ayrıntı sayfası: en büyük satın alma kalemleri, atıklar, soğutucu gazlar, taşıma ve seyahat
+    var spend = d.goods.concat(d.capital, d.services).sort(function (a, b) { return b.t - a.t; });
+    var blocks = [];
+    if (spend.length) {
+      var top = spend.slice(0, 8), rest = spend.slice(8);
+      var srows = top.map(function (r) {
+        return { cells: [esc(r.id + ' ' + r.label), r.unit === 'm³' ? fx(r.value, 1) + ' m³' : tl(r.value) + ' TL', r.naics ? r.naics : '—', fx(r.ef, 3, true), tn(r.t)] };
+      });
+      if (rest.length) { srows.push({ cells: ['Diğer ' + rest.length + ' kalem', '', '', '', tn(rest.reduce(function (a, r) { return a + r.t; }, 0))] }); }
+      blocks.push('<div class="blk"><h3>Satın alma, demirbaş ve hizmetlerde en büyük kalemler</h3>'
+        + table([{ t: 'Kalem', w: '42%' }, { t: 'Yıllık', num: 1 }, { t: 'NAICS', num: 1 }, { t: 'kg ' + CO2E + ' / 2021 USD', num: 1 }, { t: 't ' + CO2E, num: 1 }], srows, { cls: 'iso-d' }) + '</div>');
+    }
+    if (d.waste.length) {
+      if (!WASTE_TR) { WASTE_TR = {}; X.WASTE_METHODS.forEach(function (m) { WASTE_TR[m.id] = m.tr; }); }
+      var wl = d.waste.slice().sort(function (a, b) { return b.t - a.t; });
+      var wrows = wl.slice(0, 8).map(function (r) { return { cells: [esc(r.ewc + ' ' + r.label), fx(r.kg, 0) + ' kg', esc(WASTE_TR[r.method] || r.method), tn(r.t)] }; });
+      if (wl.length > 8) { wrows.push({ cells: ['Diğer ' + (wl.length - 8) + ' atık kodu', fx(wl.slice(8).reduce(function (a, r) { return a + r.kg; }, 0), 0) + ' kg', '', tn(wl.slice(8).reduce(function (a, r) { return a + r.t; }, 0))] }); }
+      if (d.wastewater.t > 0.0005) { wrows.push({ cells: ['Atık su' + (d.wastewater.given ? '' : ' (suyun %80\'i)'), fx(d.wastewater.m3, 0) + ' m³', 'Arıtma', tn(d.wastewater.t)] }); }
+      blocks.push('<div class="blk"><h3>Atıklar ve atık su</h3>' + table([{ t: 'Atık', w: '46%' }, { t: 'Miktar', num: 1 }, { t: 'Bertaraf' }, { t: 't ' + CO2E, num: 1 }], wrows, { cls: 'iso-d' }) + '</div>');
+    }
+    var side = [];
+    if (d.gasByType.length) {
+      side.push('<h3>Soğutucu gazlar (AR5)</h3>' + table([{ t: 'Gaz' }, { t: 'Kaçak, kg', num: 1 }, { t: 'GWP', num: 1 }, { t: 't ' + CO2E, num: 1 }],
+        d.gasByType.sort(function (a, b) { return b.t - a.t; }).slice(0, 8).map(function (g) { return { cells: [esc(g.label) + (g.est ? ' <span class="mut">(tahmin)</span>' : ''), fx(g.kg, 1), fx(g.gwp, 0), tn(g.t)] }; }), { cls: 'iso-d' }));
+    }
+    var tr = [];
+    var sup = d.suppliers.filter(function (x) { return isNum(x.t); });
+    if (sup.length) { tr.push({ cells: ['Tedarikçi teslimatları (' + sup.length + ' tedarikçi)', tn(iso.sections.suppliers)] }); }
+    var trv = d.travel.filter(function (x) { return isNum(x.t); });
+    if (trv.length) { tr.push({ cells: ['İş seyahatleri ve konaklama (' + trv.length + ' kayıt)', tn(iso.sections.travel)] }); }
+    if (d.fert.length) { tr.push({ cells: ['Gübre (' + fx(d.fert.reduce(function (a, r) { return a + r.nKg; }, 0), 0) + ' kg azot)', tn(iso.sections.fert)] }); }
+    if (d.co2ExtKg) { tr.push({ cells: ['Yangın söndürücü CO₂ dolumu (' + fx(d.co2ExtKg, 0) + ' kg)', tn(d.co2ExtKg / 1000)] }); }
+    d.fuels.forEach(function (f) { var def = X.FUELS[f.key === 'cng' ? (f.unit === 'kg' ? 'cngKg' : 'cngM3') : f.key]; tr.push({ cells: [esc(def ? def.tr : f.key) + ' (' + fx(f.qty, 0) + ' ' + esc(f.unit) + ')', tn(f.t)] }); });
+    if (tr.length) { side.push('<h3>Diğer HCMI dışı kalemler</h3>' + table([{ t: 'Kalem' }, { t: 't ' + CO2E, num: 1 }], tr, { cls: 'iso-d' })); }
+    if (side.length) { blocks.push('<div class="cols2 blk">' + side.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div>'); }
+    // bu bölümde kullanılan faktörler (HCMI faktörleri "Yöntem" bölümünde)
+    var fs = [];
+    if (spend.length) { fs.push('satın almalar US EPA SEF v1.2 (NAICS koduna göre, marjlar dahil)'); }
+    if (sup.length || trv.length) { fs.push('taşıma ve iş seyahati DESNZ 2025 (uçuşta ışınımsal etki dahil)'); }
+    if (d.waste.length || d.water.t > 0) { fs.push('su ve atık DESNZ 2025'); }
+    if (d.fert.length) { fs.push('gübre IPCC 2019, Tier 1'); }
+    if (d.refMethod === 'inventory') { fs.push('cihaz kaçak oranları IPCC 2006, Tablo 7.9'); }
+    var fnote = fs.length ? '<p class="note">Faktörler: ' + fs.join('; ') + '. GWP: IPCC AR5.</p>' : '';
+    var second = blocks.length ? chapter(c.n, 'Envanterin ayrıntısı', '') + blocks.join('') + fnote
+      + '<div class="blk"><h3>Kapsam dışı bırakılanlar</h3>' + excl + '</div>' : '';
+    return second ? [first, second] : first;
   }
 
   function benchmarkPage(c) {
@@ -711,7 +796,7 @@
   /** "Kaynaklar, tedarik ve çalışanlar" bölümü için yeterli veri var mı? (yoksa bölüm rapora girmez) */
   function peopleData(c) {
     var R = c.R, E = R.esg || {}, X = c.s.hotel.extras || {};
-    return !!E.any || pos(X.waterM3) || pos(X.wasteLandfillT) || pos(X.wasteRecycledT);
+    return !!E.any || pos(X.waterM3) || isNum(E.wasteT);
   }
 
   function peoplePage(c) {
@@ -738,7 +823,8 @@
       rings.push({ f: R.renewable.elecPct / 100, h: 'Yenilenebilir elektrik', t: 'Yerinde üretim (GES), ikili anlaşma ve YEK-G / I-REC belgeleriyle karşılanan elektrik payı.' });
     }
     if (isNum(E.recycleRate)) {
-      rings.push({ f: E.recycleRate, h: 'Geri kazanılan atık', t: fx(wasteT, wasteT < 100 ? 1 : 0) + ' ton atığın ' + fx(X.wasteRecycledT || 0, (X.wasteRecycledT || 0) < 100 ? 1 : 0) + ' tonu geri dönüşüme ya da komposta ayrıldı.' });
+      var rec = E.recycledT || 0;
+      rings.push({ f: E.recycleRate, h: 'Geri kazanılan atık', t: fx(wasteT, wasteT < 100 ? 1 : 0) + ' ton atığın ' + fx(rec, rec < 100 ? 1 : 0) + ' tonu geri dönüşüme ya da komposta ayrıldı.' });
     }
     if (isNum(E.localPct)) {
       rings.push({ f: E.localPct / 100, h: 'Yerel satın alma', t: tlShort(E.purchaseTotalTl) + ' satın almanın ' + tlShort(E.purchaseLocalTl) + ' kadarı tesisle aynı il ya da bölgedeki tedarikçilerden.' });
@@ -756,7 +842,7 @@
     function row(name, year, room, guest) { rows.push({ cells: [name, year, room].concat(gn ? [guest] : []) }); }
     if (ownKwh) { row('Enerji (tesis içi)', fx(ownKwh / 1000, 0) + ' MWh', fx(perRoom(ownKwh), 1) + ' kWh', fx(pg.kwh, 1) + ' kWh'); }
     if (pos(X.waterM3)) { row('Su', fx(X.waterM3, 0) + ' m³', fx(I.waterL, 0) + ' litre', isNum(pg.waterM3) ? fx(pg.waterM3 * 1000, 0) + ' litre' : '—'); }
-    if (isNum(wasteT)) { row('Atık (depolama ve geri dönüşüm)', fx(wasteT, wasteT < 100 ? 1 : 0) + ' ton', fx(I.wasteKg, 1) + ' kg', fx(pg.wasteKg, 2) + ' kg'); }
+    if (isNum(wasteT)) { row('Atık (tüm atık kodları)', fx(wasteT, wasteT < 100 ? 1 : 0) + ' ton', fx(I.wasteKg, 1) + ' kg', fx(pg.wasteKg, 2) + ' kg'); }
     if (isNum(E.chemicalsKg)) { row('Kimyasal', fx(E.chemicalsKg, 0) + ' kg', fx(E.chemPerRoomKg, 2) + ' kg', fx(pg.chemKg, 2) + ' kg'); }
     if (isNum(R.totals.hcmiT)) { row('Karbon (HCMI ayak izi)', tn(R.totals.hcmiT) + ' t ' + CO2E, fx(R.metrics.cpor, 1) + ' kg <span class="mut">konaklama payı</span>', fx(pg.co2Kg, 1) + ' kg'); }
     var head = [{ t: 'Gösterge', w: '34%' }, { t: 'Yıllık', num: 1 }, { t: 'Satılan oda-gece başına', num: 1 }].concat(gn ? [{ t: 'Misafir gecelemesi başına', num: 1 }] : []);
@@ -856,8 +942,12 @@
     if (h.laundry.outsourced) {
       rows.push({ cells: ['Dış çamaşırhane', 'Ton başına ' + D.laundry.estimate.map(function (e) { return fx(e.perTonne, 0) + ' ' + (e.unit === 'L' ? 'L' : e.unit); }).join(' + '), '—', 'HCMI v2.0'] });
     }
-    rows.push({ cells: ['Su temini ve atıksu', fx(root.MEASURES.extrasEf.waterKgPerM3, 2, true) + ' kg/m³', '—', 'DEFRA 2025'] });
-    rows.push({ cells: ['Atık: depolama / geri dönüşüm', fx(root.MEASURES.extrasEf.landfillKgPerT, 0) + ' / ' + fx(root.MEASURES.extrasEf.recycleKgPerT, 0) + ' kg/ton', '—', 'DEFRA 2025'] });
+    var W = root.ISO_DATA ? root.ISO_DATA.WATER : null;
+    if (W) {
+      rows.push({ cells: ['Su temini / atık su arıtma', fx(W.supplyKgPerM3, 3, true) + ' / ' + fx(W.treatmentKgPerM3, 3, true) + ' kg/m³', '—', 'DESNZ 2025'] });
+      rows.push({ cells: ['Atık: ticari atık depolama / geri dönüşüm', fx(root.ISO_DATA.WASTE_MAT.mixed.landfill, 0) + ' / ' + fx(root.ISO_DATA.WASTE_MAT.mixed.recycle, 1) + ' kg/ton', '—', 'DESNZ 2025 (malzemeye göre)'] });
+    }
+
     var tbl = table([{ t: 'Kalem', w: '40%' }, { t: 'Birim başına', num: 1 }, { t: 'kg ' + CO2E + ' / kWh', num: 1 }, { t: 'Kaynak', w: '30%' }], rows, { cls: 'factors' });
     var msgs = [].concat(R.messages.warnings || [], R.messages.info || []).map(function (x) { return '<li>' + esc(x.message) + '</li>'; }).join('');
     var gl = [
@@ -879,7 +969,7 @@
     var factors = '<div class="blk"><h3>Kullanılan emisyon faktörleri</h3>' + tbl + '</div>';
     var bottom = '<div class="blk"><h3>Terimler</h3><dl class="gloss">' + gl.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + g[1] + '</dd></div>'; }).join('') + '</dl></div>'
       + '<p class="note">Yöntem kaynakları: HCMI v2.0 (Sustainable Hospitality Alliance, Ekim 2022); GHG Protocol Kurumsal Standart ve Kapsam 2 Kılavuzu; Net Zero Methodology for Hotels 2. baskı (2023); '
-      + 'CHSB 2026 (Cornell); ETKB Elektrik Tüketim Noktası Emisyon Faktörleri; DEFRA 2025 dönüşüm faktörleri.</p>';
+      + 'CHSB 2026 (Cornell); ETKB Elektrik Tüketim Noktası Emisyon Faktörleri; DESNZ (DEFRA) 2025 dönüşüm faktörleri; ISO 14064-1:2018; US EPA Supply Chain GHG Emission Factors v1.2; IPCC 2006 ve 2019 kılavuzları.</p>';
     // 11 faktör satırına kadar her şey bir sayfaya sığar; fazlasında faktör tablosu kendi sayfasına geçer
     return rows.length <= 11 ? top + factors + bottom : [top + bottom, chapter(c.n, 'Kullanılan emisyon faktörleri', '') + '<div class="blk">' + tbl + '</div>'];
   }
@@ -982,6 +1072,11 @@
       'table.t th.num{text-align:right}',
       'table.t td:last-child,table.t th:last-child{padding-right:0}',
       'table.t tr.total td{border-top:0.35mm solid #0E2233;border-bottom:none;font-weight:600}',
+      'table.t.iso tr.cat td{background:#EBF5FA;padding-top:1.6mm;padding-bottom:1.6mm}',
+      'table.t.iso tr.sub td:first-child{padding-left:4mm}',
+      'table.t.iso tr.none td{color:#7D93A3}',
+      'table.t.iso td .mut{font-size:7.4pt}',
+      'table.t.iso-d{font-size:7.9pt}',
       'table.grades td{padding-top:1.1mm;padding-bottom:1.1mm}',
       'table.factors td{padding-top:1.15mm;padding-bottom:1.15mm}',
       'table.gp td{padding-top:1.2mm;padding-bottom:1.2mm}',
@@ -1292,6 +1387,7 @@
       var sections = [
         { title: 'Tesis ve raporlama sınırları', fn: profilePage },
         { title: 'Karbon ayak izi', fn: footprintPage },
+        { title: 'Kurumsal karbon envanteri', fn: isoPage, skip: !isoData(c) },
         { title: 'Kıyas: CHSB 2026 Türkiye', fn: benchmarkPage },
         { title: 'Kaynaklar, tedarik ve çalışanlar', fn: peoplePage, skip: !peopleData(c) },
         { title: 'Azaltım planı', fn: reductionPage },

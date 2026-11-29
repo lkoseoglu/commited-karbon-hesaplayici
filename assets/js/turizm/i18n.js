@@ -31,7 +31,7 @@
   var KEY = 'turizm.lang';
   var DICT = Object.create(null);
   var PATS = [];
-  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'aria-roledescription'];
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'aria-roledescription', 'label'];   // label: <optgroup>
   var NUMRE = /%?[-−+]?\d+(?:[.,]\d+)*%?/g;
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 0 };
   var lang = initial();

@@ -455,7 +455,7 @@
     "Raporla — kurumsal talep ve RFP yanıtı": "Report — corporate requests and RFP responses",
     "Kurumsal müşteriler, tur operatörleri ve toplantı planlayıcıları Kapsam {#} envanterleri için otelden tam olarak bu satırları ister. Beyanı kopyalayıp teklifinize ekleyin ya da PDF olarak kaydedin.": "Corporate clients, tour operators and meeting planners ask hotels for exactly these lines for their Scope {#} inventories. Copy the statement into your proposal or save it as a PDF.",
     "Sürdürülebilirlik raporu (PDF)": "Sustainability report (PDF)",
-    "Kapaklı, {#}–{#} sayfalık rapor: karbon ayak izi, Türkiye kıyası, kaynak kullanımı, yerel tedarik ve çalışan göstergeleri, azaltım planı, net sıfır yol haritası ve imza alanı olan beyan. Tek sayfalık özeti tur operatörlerine ve kurumsal müşterilere hızlıca gönderebilirsiniz.": "A {#}–{#} page report with a cover: carbon footprint, Türkiye benchmark, resource use, local procurement and employee indicators, reduction plan, net zero roadmap and a statement with a signature block. You can quickly send the one-page summary to tour operators and corporate clients.",
+    "Kapaklı, {#}–{#} sayfalık rapor: karbon ayak izi, kurumsal karbon envanteri (ISO {#}{#}), Türkiye kıyası, kaynak kullanımı, yerel tedarik ve çalışan göstergeleri, azaltım planı, net sıfır yol haritası ve imza alanı olan beyan. Tek sayfalık özeti tur operatörlerine ve kurumsal müşterilere hızlıca gönderebilirsiniz.": "A {#}–{#} page report with a cover: carbon footprint, corporate carbon inventory (ISO 14064-1), Türkiye benchmark, resource use, local procurement and employee indicators, reduction plan, net zero roadmap and a statement with a signature block. You can quickly send the one-page summary to tour operators and corporate clients.",
     "Kapak için yüklenen logo": "Logo uploaded for the cover",
     "Kapak için logo ekle": "Add a logo for the cover",
     "Logoyu kaldır": "Remove logo",
@@ -568,7 +568,7 @@
     "Metodoloji, emisyon faktörleri ve kaynaklar": "Methodology, emission factors and sources",
     "Otel hesabı — HCMI v{#}": "Hotel calculation — HCMI v{#}",
     "Otel hesabı, Sustainable Hospitality Alliance'ın resmî": "The hotel calculation is a one-to-one JavaScript implementation of the Sustainable Hospitality Alliance's official",
-    "(Hotel Carbon Measurement Initiative) Excel aracının birebir JavaScript karşılığıyla yapılır; hesap motoru resmî aracın {#} farklı senaryodaki sonuçlarıyla karşılaştırılarak doğrulanmıştır. HCMI ayak izi Kapsam {#} (yakıtlar, araçlar, soğutucu gaz kaçağı), Kapsam {#} (satın alınan elektrik, ısı ve soğutma) ve varsa dış çamaşırhaneyi (Kapsam {#}) kapsar. Su, atık, yiyecek-içecek ve misafir ulaşımı HCMI metriklerine girmez; su ve atık ayrı gösterilir. Satın alımların tedarik zinciri emisyonu için": "(Hotel Carbon Measurement Initiative) Excel tool; the engine has been validated against the official tool's results in {#} different scenarios. The HCMI footprint covers Scope {#} (fuels, vehicles, refrigerant leakage), Scope {#} (purchased electricity, heat and cooling) and outsourced laundry where applicable (Scope {#}). Water, waste, food and beverage and guest travel are not part of the HCMI metrics; water and waste are shown separately. For the supply chain emissions of purchases, use the",
+    "(Hotel Carbon Measurement Initiative) Excel aracının birebir JavaScript karşılığıyla yapılır; hesap motoru resmî aracın {#} farklı senaryodaki sonuçlarıyla karşılaştırılarak doğrulanmıştır. HCMI ayak izi Kapsam {#} (yakıtlar, araçlar, soğutucu gaz kaçağı), Kapsam {#} (satın alınan elektrik, ısı ve soğutma) ve varsa dış çamaşırhaneyi (Kapsam {#}) kapsar. Su, atık, satın almalar ve ulaşım HCMI metriklerine girmez; bunlar aşağıdaki kurumsal envanterde ayrı gösterilir. Acente ve tur operatörü paketleri için": "(Hotel Carbon Measurement Initiative) Excel tool; the engine has been validated against the official tool's results in {#} different scenarios. The HCMI footprint covers Scope {#} (fuels, vehicles, refrigerant leakage), Scope {#} (purchased electricity, heat and cooling) and outsourced laundry where applicable (Scope {#}). Water, waste, purchases and transport are not part of the HCMI metrics; they are shown separately in the corporate inventory below. For agency and tour operator packages, use the",
     "'yı kullanın.": ".",
     "Emisyon, konuk odaları ile toplantı alanı arasında bu iki alanın oranında paylaştırılır; ortak alanlar aynı oranda dağılır. Oda-gece metriği (CPOR) oda payını satılan oda-geceye, toplantı metriği toplantı payını toplantı alanına ve yılda {#} gün × {#} saate böler. Kapsam {#} hem konum hem piyasa bazlı verilir; HCMI metrikleri piyasa bazlıdır: YEK-G / I-REC belgeleri şebeke elektriğinden düşülür ve şebeke tüketimini aşamaz. Soğutucu gaz ya da araç yakıtı bilinmiyorsa HCMI'nın varsayılanı uygulanır: toplam emisyona {#} (ikisi birden bilinmiyorsa {#}). Karbon kredileri brüt emisyondan düşülmez.": "Emissions are split between guest rooms and meeting space in proportion to these two areas; common areas are allocated in the same proportion. The room metric (CPOR) divides the rooms' share by occupied room nights, and the meeting metric divides the meeting share by meeting area and {#} days × {#} hours a year. Scope {#} is given both location- and market-based; the HCMI metrics are market-based: YEK-G / I-REC certificates are deducted from grid electricity and cannot exceed grid consumption. If refrigerants or vehicle fuel are unknown, the HCMI default applies: {#} added to total emissions ({#} if both are unknown). Carbon credits are not deducted from gross emissions.",
     "Emisyon faktörleri": "Emission factors",
@@ -1660,6 +1660,316 @@
     I.add(cd);
   }
 
+  // ------------------------------------------------------------------ kurumsal envanter (ISO 14064-1) — v7.0
+  // Liste adları (gazlar, cihaz türleri, gübreler, satın alma ve hizmet kalemleri, atık kodları, yöntemler,
+  // ülkeler, kategori adları) assets/js/iso-data.js'teki tr / en alanlarından gelir; burada yazılmaz.
+  var ISO = root.ISO_DATA;
+  if (ISO && ISO.i18nPairs) {
+    var isoD = {};
+    ISO.i18nPairs().forEach(function (p) { isoD[p[0]] = p[1]; });
+    ISO.CATEGORIES.forEach(function (c) { c.subs.forEach(function (s) { isoD['{#} ' + s.tr] = '{#} ' + s.en; }); });
+    ISO.EXCLUDED.forEach(function (e) { var p = e.id.indexOf('.') > 0 ? e.id + ' ' : ''; isoD[p + e.tr + ':'] = p + e.en + ':'; });
+    I.add(isoD);
+  }
+  I.add({
+    // 1. adım: soğutucu cihaz envanteri
+    "Cihaz listem var — kurulu şarjdan tahmin et": "I have an equipment list — estimate from installed charge",
+    "Cihaz etiketindeki gaz ve kg; yıllık kaçak IPCC oranlarıyla bulunur": "Refrigerant and kg from the nameplate; annual leakage from IPCC rates",
+    "Her cihaz grubu için gazı, adedi ve bir cihazın kurulu şarjını (kg) yazın; bilgi cihaz etiketinde ya da servis formundadır. Yıl içindeki dolumu biliyorsanız \"dolum\" sütununa yazın, tahmin yerine o kullanılır. Kaçak oranları IPCC {#} aralıklarının orta değeridir (klima {#}, chiller {#}, soğuk oda {#}, ticari dolap {#}).": "For each equipment group, enter the refrigerant, the number of units and the installed charge of one unit (kg); you will find it on the nameplate or the service form. If you know the top-ups during the year, enter them in the \"top-up\" column; they are used instead of the estimate. Leakage rates are the midpoints of the IPCC {#} ranges (air conditioning {#}, chillers {#}, cold rooms {#}, stand-alone cabinets {#}).",
+    "Cihaz türü": "Equipment type",
+    "Yer": "Location",
+    "Adet": "Units",
+    "Şarj, kg/adet": "Charge, kg/unit",
+    "Yıllık dolum, kg": "Annual top-up, kg",
+    "Yıllık kaçak": "Annual leakage",
+    "Sil": "Delete",
+    "Henüz cihaz yok.": "No equipment yet.",
+    "Cihaz ekle": "Add equipment",
+    "Cihaz {#}: cihaz türü": "Equipment {#}: type",
+    "Cihaz {#}: gaz": "Equipment {#}: refrigerant",
+    "Cihaz {#}: yer": "Equipment {#}: location",
+    "Cihaz {#}: adet": "Equipment {#}: units",
+    "Cihaz {#}: kurulu şarj, kg/adet": "Equipment {#}: installed charge, kg/unit",
+    "Cihaz {#}: yıllık dolum, kg": "Equipment {#}: annual top-up, kg",
+    "Cihaz {#} satırını sil": "Delete equipment row {#}",
+    "ör. ana mutfak": "e.g. main kitchen",
+    "Yalnız kurumsal envanter (HCMI listesinde yok)": "Corporate inventory only (not in the HCMI list)",
+    "Elektrik": "Electricity",
+    "şarj gerekli": "charge needed",
+    "Toplam yıllık kaçak: {#} kg · {#} tCO₂e (AR{#} GWP)": "Total annual leakage: {#} kg · {#} tCO₂e (AR{#} GWP)",
+    "{#} kg · {#} t": "{#} kg · {#} t",
+    // su, atık su ve atıklar
+    "Su, atık su ve atıklar — HCMI dışı, kurumsal envanter için": "Water, wastewater and waste — outside HCMI, for the corporate inventory",
+    "HCMI metriklerine girmez. Kurumsal envanterinizde (Kategori {#}) ve Yeşil Taksonomi raporlamasında gerekir.": "Not part of the HCMI metrics. Needed for your corporate inventory (Category {#}) and Green Taxonomy reporting.",
+    "Tüm sayaçlar (şebeke ve kuyu)": "All meters (mains and well)",
+    "Atık su": "Wastewater",
+    "boşsa suyun {#}'i": "if empty, {#} of water",
+    "Deşarj sayacı varsa girin": "Enter if you have a discharge meter",
+    "Atıklar — atık koduna göre (H)": "Waste — by waste code (H)",
+    "Atık beyan sistemindeki (MoTAT) kodlarla aynı. Teslim belgesindeki miktarı kilogram olarak ve bertaraf yöntemini girin; üretmediğiniz atığı boş bırakın. Atık yoğunluğu ve geri kazanım oranı bu tablodan hesaplanır.": "Same codes as the waste declaration system (MoTAT). Enter the quantity on the delivery document in kilograms and the disposal method; leave waste you do not produce empty. Waste intensity and the recovery rate are calculated from this table.",
+    "Atık kodu": "Waste code",
+    "Miktar, kg/yıl": "Quantity, kg/yr",
+    "Bertaraf yöntemi": "Disposal method",
+    "tCO₂e": "tCO₂e",
+    "{#} ton · {#} tCO₂e": "{#} t · {#} tCO₂e",
+    // ek veriler
+    "Kurumsal karbon envanteri (ISO {#}{#}) — ek veriler": "Corporate carbon inventory (ISO 14064-1) — additional data",
+    "Karbon ayak izi veri talep formundaki bölümlerle aynı sıradadır. Bu veriler HCMI metriklerini (oda-gece, toplantı) değiştirmez; kurumsal envanterinize (Kategori {#}–{#}) ve PDF rapora girer. Boş bıraktığınız bölüm hesaba girmez.": "Follows the same order as the carbon footprint data request form. These data do not change the HCMI metrics (room nights, meetings); they go into your corporate inventory (Categories 1–4) and the PDF report. Sections you leave empty are not counted.",
+    "Diğer yakıtlar ve araçlar (B, B{#})": "Other fuels and vehicles (B, B2)",
+    "Araç motorini ve benzini yukarıdaki enerji tablosunda \"Araç motorini\" ve \"Araç benzini\" satırlarına, jeneratör mazotu \"Jeneratör / kazan motorini\" satırına girilir. Burada yalnız enerji tablosunda olmayan yakıtlar var.": "Vehicle diesel and petrol go into the \"Vehicle diesel\" and \"Vehicle petrol\" rows of the energy table above, generator diesel into the \"Generator / boiler diesel\" row. Only fuels that are not in the energy table are here.",
+    "Otogaz (LPG) — araçlar": "Autogas (LPG) — vehicles",
+    "Mutfak LPG'si enerji tablosunda (kg)": "Kitchen LPG goes into the energy table (kg)",
+    "CNG — araçlar": "CNG — vehicles",
+    "CNG birimi": "CNG unit",
+    "litre/yıl": "litres/yr",
+    "Şarj elektriği elektrik faturamın içinde": "Charging electricity is included in my electricity bill",
+    "İşaretliyse ayrıca hesaplanmaz (çift sayım olmasın). Ayrı sayaçtan ya da dışarıdan şarj ediliyorsa işareti kaldırın.": "If ticked, it is not counted separately (no double counting). Untick it if charging is metered separately or done elsewhere.",
+    "Yangın söndürücüler (C)": "Fire extinguishers (C)",
+    "Soğutucu gazlar yukarıdaki \"Soğutucu gazlar ve araç yakıtı\" bölümündedir. Burada yalnız yangın söndürücülere yıl içinde yapılan CO₂ dolumu girilir.": "Refrigerants are in the \"Refrigerants and vehicle fuel\" section above. Only CO₂ refilled into fire extinguishers during the year is entered here.",
+    "Yangın söndürücü CO₂ dolumu": "Fire extinguisher CO₂ refills",
+    "Gübre kullanımı (D)": "Fertiliser use (D)",
+    "Bahçe ve peyzajda kullanılan gübrenin ambalajdaki adıyla eşleşen satırına yıllık miktarı yazın. Azot oranı ambalajda yazar (ör. {#}{#}{#} için {#}); boş bırakırsanız sütundaki varsayılan kullanılır.": "Enter the annual quantity of fertiliser used in the gardens and grounds in the row matching the product name on the bag. The nitrogen content is on the bag (e.g. {#4} for {#1}{#2}{#3}); if left empty, the default in the column is used.",
+    "Kod": "Code",
+    "Gübre": "Fertiliser",
+    "Azot oranı, %": "Nitrogen content, %",
+    "Tedarikçi taşıması (E{#})": "Supplier transport (E1)",
+    "Her ürün grubunun ana tedarikçisi için tek yön mesafeyi, araç türünü, yıllık sefer sayısını ve sefer başına ortalama yükü girin. Yük bilinmiyorsa her sefer dolu bir araç seferi (gidiş-dönüş) sayılır; bu ihtiyatlı bir tahmindir.": "For the main supplier of each product group, enter the one-way distance, vehicle type, annual number of deliveries and average load per delivery. If the load is unknown, each delivery counts as a full vehicle trip (there and back); this is a conservative estimate.",
+    "Ürün grubu": "Product group",
+    "Tedarikçi": "Supplier",
+    "Tek yön, km": "One way, km",
+    "Araç": "Vehicle",
+    "Yakıt": "Fuel",
+    "Soğuk zincir": "Cold chain",
+    "Sefer/yıl": "Trips/yr",
+    "Yük, ton/sefer": "Load, t/trip",
+    "Toplam, ton/yıl": "Total, t/yr",
+    "Henüz tedarikçi yok.": "No suppliers yet.",
+    "Tedarikçi ekle": "Add supplier",
+    "Tedarikçi {#}: ürün grubu": "Supplier {#}: product group",
+    "Tedarikçi {#}: firma": "Supplier {#}: company",
+    "Tedarikçi {#}: tek yön mesafe, km": "Supplier {#}: one-way distance, km",
+    "Tedarikçi {#}: araç": "Supplier {#}: vehicle",
+    "Tedarikçi {#}: yakıt": "Supplier {#}: fuel",
+    "Tedarikçi {#}: soğuk zincir": "Supplier {#}: cold chain",
+    "Tedarikçi {#}: yıllık sefer": "Supplier {#}: annual trips",
+    "Tedarikçi {#}: sefer başına yük, ton": "Supplier {#}: load per trip, t",
+    "Tedarikçi {#}: yıllık toplam, ton": "Supplier {#}: annual total, t",
+    "Tedarikçi {#} satırını sil": "Delete supplier row {#}",
+    "ör. kırmızı et": "e.g. red meat",
+    "{#} · tam sefer": "{#} · full trip",
+    "km gerekli": "km needed",
+    "gece gerekli": "nights needed",
+    "İş seyahatleri ve konaklamalar (E{#})": "Business travel and hotel stays (E2)",
+    "Çalışanların iş için yaptığı yolculuklar ve kaldıkları oteller. Uçuşta mesafe tek yön kilometredir (sınıfı da seçin); otomobil ve taksi araç başına sayılır, aynı araçta giden kişi sayısı sonucu değiştirmez. Konaklamada oda sayısını ve gece sayısını girin.": "Journeys staff make for work and the hotels they stay in. For flights the distance is one-way kilometres (choose the class too); cars and taxis count per vehicle, so the number of people in the same vehicle does not change the result. For hotel stays enter the number of rooms and nights.",
+    "Tür": "Type",
+    "Nereden": "From",
+    "Nereye / ülke": "To / country",
+    "Kişi / oda": "People / rooms",
+    "Mesafe km / gece": "Distance km / nights",
+    "Gidiş-dönüş": "Return trip",
+    "Henüz seyahat yok.": "No trips yet.",
+    "Seyahat ekle": "Add trip",
+    "Seyahat {#}: tür": "Trip {#}: type",
+    "Seyahat {#}: açıklama": "Trip {#}: description",
+    "Seyahat {#}: nereden": "Trip {#}: from",
+    "Seyahat {#}: nereye": "Trip {#}: to",
+    "Seyahat {#}: konaklanan ülke": "Trip {#}: country of stay",
+    "Seyahat {#}: oda sayısı": "Trip {#}: rooms",
+    "Seyahat {#}: kişi sayısı": "Trip {#}: people",
+    "Seyahat {#}: gece": "Trip {#}: nights",
+    "Seyahat {#}: tek yön mesafe, km": "Trip {#}: one-way distance, km",
+    "Seyahat {#}: gidiş-dönüş": "Trip {#}: return trip",
+    "Seyahat {#} satırını sil": "Delete trip row {#}",
+    "kim / neden": "who / why",
+    "ör. Antalya": "e.g. Antalya",
+    "ör. Berlin": "e.g. Berlin",
+    "gece": "nights",
+    "Satın alınan malzemeler (F)": "Purchased goods (F)",
+    "Yıllık tutarları KDV hariç TL olarak girin (muhasebe hesap kırılımından). Ambalajlı su litre değil metreküp girilir: {#} litrelik damacana × adet + pet şişe litre toplamı, {#}'e bölünür.": "Enter annual amounts in TRY excluding VAT (from the accounting ledger). Bottled water is entered in cubic metres, not litres: {#}-litre carboys × number + litres of PET bottles, divided by {#}.",
+    "Malzeme": "Goods",
+    "Yıllık tutar": "Annual amount",
+    "Demirbaş ve sermaye alımları (G)": "Capital goods (G)",
+    "Yıl içinde aktifleşen alımlar, KDV hariç TL (sabit kıymet listesinden). Bakım ve onarım değil, yeni alımlar. Büyük renovasyon tek seferlik olduğu için ayrı satırdadır.": "Purchases capitalised during the year, TRY excluding VAT (from the fixed asset register). New purchases, not maintenance and repairs. A major renovation has its own row because it is a one-off.",
+    "Demirbaş": "Capital good",
+    "Hizmet alımları (I)": "Purchased services (I)",
+    "Yıllık tutarlar, KDV hariç TL. Dış çamaşırhane burada değil, yukarıdaki \"Çamaşırhane\" bölümünde hesaplanır.": "Annual amounts, TRY excluding VAT. Outsourced laundry is not entered here; it is calculated in the \"Laundry\" section above.",
+    "Hizmet": "Service",
+    "Döviz kuru (harcama kalemleri için)": "Exchange rate (for spend items)",
+    "Boşsa rapor yılının TCMB ortalaması kullanılır": "If empty, the CBRT average of the reporting year is used",
+    "Boşsa {#} TCMB ortalaması ({#} TL/USD) kullanılır.": "If empty, the {#} CBRT average ({#} TRY/USD) is used.",
+    "Boşsa {#} TCMB ortalaması ({#} TL/USD) kullanılır; {#} için henüz yayımlanmadı.": "If empty, the {#} CBRT average ({#} TRY/USD) is used; {#} has not been published yet.",
+    "Kurumsal envanter özeti": "Corporate inventory summary",
+    "Kategori": "Category",
+    "Ayrıntılı tablo ve yöntem notları {#}. adımda.": "Detailed table and method notes in Step {#}.",
+    "{#} kg · {#} tCO₂e": "{#} kg · {#} tCO₂e",
+    "Toplam (elektrik konum bazlı)": "Total (location-based electricity)",
+    "YEK-G / I-REC mahsubuyla piyasa bazlı toplam": "Market-based total after YEK-G / I-REC",
+    "Hesap tamamlanamadı — veri kontrolüne bakın": "The calculation could not be completed — see the data check",
+    // 2. adım
+    "Kurumsal envanter (ISO {#}{#}):": "Corporate inventory (ISO 14064-1):",
+    "— HCMI kalemleri ile su, atık, satın almalar, ulaşım ve gübre. Yeşil Taksonomi ve kurumsal ESG raporlaması bu rakamı ister; HCMI metriklerine girmez.": "— HCMI items plus water, waste, purchases, transport and fertiliser. Green Taxonomy and corporate ESG reporting ask for this figure; it is not part of the HCMI metrics.",
+    "Ayrıntılı tablo": "Detailed table",
+    "HCMI dışı kalemler (kurumsal envanter)": "Items outside HCMI (corporate inventory)",
+    "Yöntem farkı (konum bazlı elektrik, AR{#} GWP)": "Method difference (location-based electricity, AR5 GWP)",
+    "Kurumsal envanter (ISO {#}{#})": "Corporate inventory (ISO 14064-1)",
+    "Su temini": "Water supply",
+    "Atık su arıtma": "Wastewater treatment",
+    "Atık su arıtma (suyun {#}'i varsayıldı)": "Wastewater treatment ({#} of water assumed)",
+    "Atıklar (atık koduna ve bertaraf yöntemine göre)": "Waste (by waste code and disposal method)",
+    "Satın alınan malzemeler (harcama bazlı)": "Purchased goods (spend-based)",
+    "Demirbaş ve sermaye alımları (harcama bazlı)": "Capital goods (spend-based)",
+    "Hizmet alımları (harcama bazlı)": "Purchased services (spend-based)",
+    "Gübre (N₂O ve üre CO₂)": "Fertiliser (N₂O and urea CO₂)",
+    "Tedarikçi teslimatları (ton-km)": "Supplier deliveries (tonne-km)",
+    "Tedarikçi teslimatları (yük bilinmiyor, tam sefer)": "Supplier deliveries (load unknown, full trip)",
+    "İş seyahati: uçuşlar": "Business travel: flights",
+    "İş seyahati: karayolu": "Business travel: road",
+    "İş seyahati: tren ve feribot": "Business travel: rail and ferry",
+    "İş seyahati: konaklama": "Business travel: hotel stays",
+    "Elektrikli araç şarjı (fatura dışı)": "Electric vehicle charging (outside the bill)",
+    "HCMI tahmini (+{#}, araç yakıtı bilinmiyor)": "HCMI estimate (+{#}, vehicle fuel unknown)",
+    "HCMI tahmini (+{#}, soğutucu gaz bilinmiyor)": "HCMI estimate (+{#}, refrigerant unknown)",
+    // 5. adım
+    "Kurumsal karbon envanteri — ISO {#}{#}": "Corporate carbon inventory — ISO 14064-1",
+    "tCO₂e/yıl, elektrik konum bazlı": "tCO₂e/yr, location-based electricity",
+    "Otelin tüm doğrudan ve dolaylı emisyonları, ISO {#}{#}:{#} kategorilerine göre. Enerji ve dış çamaşırhane HCMI hesabından gelir; satın almalar, ulaşım, atık ve gübre {#}. adımdaki ek verilerden.": "All direct and indirect emissions of the property, by ISO 14064-1:2018 category. Energy and outsourced laundry come from the HCMI calculation; purchases, transport, waste and fertiliser from the additional data in Step 1.",
+    "Yöntem ve kaynak": "Method and source",
+    "Veri girilmedi": "No data entered",
+    "EPA SEF v{#} ({#} TL/USD)": "EPA SEF v{#} ({#} TRY/USD)",
+    "Yakıt faturaları": "Fuel invoices",
+    "linyit ve kömür: IPCC {#}, DESNZ {#}": "lignite and coal: IPCC {#}, DESNZ {#}",
+    "Yakıt kayıtları": "Fuel records",
+    "otogaz ve CNG: DESNZ {#}": "autogas and CNG: DESNZ {#}",
+    "HCMI tahmini (+{#})": "HCMI estimate (+{#})",
+    "Servis dolum kayıtları": "Service top-up records",
+    "Kurulu şarj × IPCC {#} kaçak oranı": "Installed charge × IPCC {#} leakage rate",
+    "AR{#} GWP (tahmin)": "AR{#} GWP (estimate)",
+    "yangın söndürücü CO₂ dolumu": "fire extinguisher CO₂ refills",
+    "Gübre miktarı ve azot oranı": "Fertiliser quantity and nitrogen content",
+    "Elektrik faturaları": "Electricity bills",
+    "ETKB {#} tüketim noktası faktörü": "ETKB {#} point-of-consumption factor",
+    "HCMI v{#} ülke faktörü": "HCMI v{#} country factor",
+    "Faturalar": "Invoices",
+    "yükü bilinmeyen seferler tam sefer sayıldı": "deliveries with unknown load counted as full trips",
+    "Seyahat kayıtları": "Travel records",
+    "DESNZ {#} (uçuşta ışınımsal etki dahil)": "DESNZ {#} (radiative forcing included for flights)",
+    "Harcama bazlı": "Spend-based",
+    "su: DESNZ {#}": "water: DESNZ {#}",
+    "ambalajlı su: Fantin vd. {#}": "bottled water: Fantin et al. {#}",
+    "Atık kodu ve bertaraf yöntemi": "Waste code and disposal method",
+    "atık su: DESNZ {#}": "wastewater: DESNZ {#}",
+    "dış çamaşırhane: HCMI v{#}": "outsourced laundry: HCMI v{#}",
+    "Piyasa bazlı toplam (YEK-G / I-REC mahsubu {#} t)": "Market-based total (YEK-G / I-REC deduction {#} t)",
+    "Soğutucu gazlar IPCC AR{#} GWP değerleriyle hesaplandı; HCMI ayak izi HCMI'nin kendi GWP tablosunu ve piyasa bazlı elektriği kullanır. Bu yüzden iki toplam birebir toplanmaz.": "Refrigerants are calculated with IPCC AR5 GWP values; the HCMI footprint uses HCMI's own GWP table and market-based electricity, so the two totals do not add up one-to-one.",
+    "Harcama bazlı kalemler toplamın {#} kadarı. Bunlar tarama düzeyinde tahmindir: tutar {#} TL/USD kurla dolara ve ABD enflasyonuyla {#} dolarına çevrilip EPA faktörüyle çarpıldı. Büyük kalemlerde miktar bazlı veri doğruluğu artırır.": "Spend-based items make up {#} of the total. They are screening-level estimates: amounts were converted to dollars at {#} TRY/USD, to {#} dollars with US inflation, and multiplied by the EPA factor. Quantity-based data for the large items improves accuracy.",
+    "Tahmine dayanan kalemler (cihaz şarjından kaçak, yükü bilinmeyen seferler, {#} atık su varsayımı, HCMI {#} tahmini) toplamın {#} kadarı.": "Estimated items (leakage from installed charge, deliveries with unknown load, the {#} wastewater assumption, the HCMI {#} estimate) make up {#} of the total.",
+    "Kapsam dışı: {#} çıktı taşıması, {#} çalışanların işe gidiş gelişi, {#} misafir ulaşımı, {#} kiralanan varlıklar, Kategori {#} (satılan ürünlerin kullanımı) ve Kategori {#} (diğer kaynaklar). Gerekçeleri PDF raporda.": "Excluded: {#} downstream transport, {#} employee commuting, {#} guest transport, {#} leased assets, Category {#} (use of products sold) and Category {#} (other sources). The reasons are given in the PDF report.",
+    // veri kontrolü
+    "Soğutucu gaz: cihaz envanteri seçili ama kurulu şarjı (kg) ya da dolumu girilmiş cihaz yok; kaçak {#} sayıldı.": "Refrigerants: the equipment list is selected but no unit has an installed charge (kg) or top-up; leakage was counted as {#}.",
+    "Büyük renovasyon projesi bu yılın envanterine {#} tCO₂e ekledi. Tek seferlik bir yatırım olduğu için yıllar arası kıyasta ayrı değerlendirin.": "The major renovation project added {#} tCO₂e to this year's inventory. As it is a one-off investment, consider it separately when comparing years.",
+    "Harcama kalemleri {#} yılı ortalama dolar kuru ve enflasyon katsayısıyla dolara çevrildi. Rapor yılınızın kurunu \"Döviz kuru\" alanına yazabilirsiniz.": "Spend items were converted to dollars with the {#} average dollar rate and inflation factor. You can enter your reporting year's rate in the \"Exchange rate\" field.",
+    "Elektrikli araç şarjı faturanın dışında seçildi ama şebeke elektriği faktörü bulunamadı; şarj hesaba girmedi.": "Electric vehicle charging is marked as outside the bill but no grid factor was found; charging was not counted.",
+    "Ambalajlı su {#} m³ girildi; bu çok yüksek görünüyor (şebeke suyunuz {#} m³). Litre girdiyseniz {#}'e bölün: {#} litre = {#} m³.": "Bottled water: {#} m³ was entered, which looks very high (your mains water is {#} m³). If you entered litres, divide by {#}: {#} litres = {#} m³.",
+    "Ambalajlı su {#} m³ girildi; bu çok yüksek görünüyor (litre ile karışmış olabilir). Litre girdiyseniz {#}'e bölün: {#} litre = {#} m³.": "Bottled water: {#} m³ was entered, which looks very high (litres may have been entered). If you entered litres, divide by {#}: {#} litres = {#} m³.",
+    "Atık su, su tüketiminden fazla girildi. Kuyu suyu da kullanıyorsanız onu su tüketimine ekleyin.": "Wastewater is higher than water consumption. If you also use well water, add it to water consumption.",
+    // panel
+    "Kurumsal envanter": "Corporate inventory",
+    "ISO {#}{#}, Kategori {#}–{#}": "ISO 14064-1, Categories 1–4",
+    "Enerji verisi girildiğinde kurumsal envanteriniz burada görünür.": "Your corporate inventory appears here once energy data is entered.",
+    "Kategori {#}": "Category {#}",
+    "Doğrudan emisyonlar": "Direct emissions",
+    "Dışarıdan alınan enerji": "Imported energy",
+    "Ulaşım": "Transport",
+    "Satın alınan ürün ve hizmetler": "Purchased products and services",
+    "t CO₂e/yıl, elektrik konum bazlı": "t CO₂e/yr, location-based electricity",
+    "HCMI ayak izi {#} t; HCMI dışı kalemler (satın almalar, ulaşım, atık, su, gübre) {#} t.": "HCMI footprint {#} t; items outside HCMI (purchases, transport, waste, water, fertiliser) {#} t.",
+    "Harcama bazlı tahminlerin payı {#}.": "Share of spend-based estimates: {#}.",
+    "YEK-G / I-REC ile piyasa bazlı toplam {#} t.": "Market-based total with YEK-G / I-REC: {#} t.",
+    "Ayrıntılı tablo Adım {#}'te": "Detailed table in Step {#}",
+    // yöntem
+    "Kurumsal karbon envanteri — ISO {#}{#} ": "Corporate carbon inventory — ISO 14064-1",
+    "Su temini / atık su arıtma": "Water supply / wastewater treatment",
+    "{#} / {#} kgCO₂e/m³ (atık su sayacı yoksa suyun {#}'i)": "{#} / {#} kgCO₂e/m³ ({#} of water if there is no wastewater meter)",
+    "Atık: ticari atık depolama / geri dönüşüm": "Waste: commercial waste landfill / recycling",
+    "{#} / {#} kgCO₂e/ton; depolama faktörü malzemeye göre değişir (kağıt {#}, yemek {#})": "{#} / {#} kgCO₂e/t; the landfill factor varies by material (paper {#}, food {#})",
+    "Satın alınan mal, demirbaş ve hizmet": "Purchased goods, capital goods and services",
+    "Kalem başına {#}–{#} kgCO₂e / {#} USD (NAICS koduna göre, marjlar dahil)": "{#}–{#} kgCO₂e per {#} USD by item (by NAICS code, margins included)",
+    "Tedarikçi taşıması": "Supplier transport",
+    "Kamyon {#} · soğutmalı kamyon {#} · kamyonet {#} kgCO₂e/ton-km": "Truck {#} · refrigerated truck {#} · van {#} kgCO₂e/tonne-km",
+    "İş seyahati konaklaması": "Business travel hotel stays",
+    "Türkiye {#} · Almanya {#} kgCO₂e/oda-gece ({#} ülke)": "Türkiye {#} · Germany {#} kgCO₂e/room night ({#} countries)",
+    "Azot başına {#} kgCO₂e (sentetik); üre başına {#} kgCO₂": "{#} kgCO₂e per kg nitrogen (synthetic); {#} kgCO₂ per kg urea",
+    "IPCC {#}, Tier {#}": "IPCC {#}, Tier {#}",
+    "Soğutucu gaz: cihaz envanteri": "Refrigerants: equipment list",
+    "Kurulu şarjın yılda {#} (minibar) ile {#} (soğuk oda) arası; kurumsal envanterde AR{#} GWP": "Between {#} (minibar) and {#} (cold room) of the installed charge per year; AR{#} GWP in the corporate inventory",
+    "IPCC {#}, Tablo {#}": "IPCC {#}, Table {#}",
+    "HCMI'nin kapsadığı enerji, araç yakıtı, soğutucu gaz ve dış çamaşırhane kalemleri aynı faturalardan alınır; envanter bunlara HCMI'nin kapsamadığı kalemleri ekleyerek ISO {#}{#}:{#}'in {#}–{#}. kategorilerine göre düzenlenir. Veri girişi, karbon ayak izi uzmanlarının konaklama tesislerine gönderdiği veri talep formuyla aynı sıradadır (B, B{#}, C, D, E{#}, E{#}, F, G, H, I). Elektrik konum bazlıdır; YEK-G / I-REC mahsubuyla piyasa bazlı toplam ayrıca verilir. Soğutucu gazlar IPCC AR{#} GWP değerleriyle hesaplanır. Satın alınan mal, demirbaş ve hizmetler harcama bazlıdır: KDV hariç TL tutar, rapor yılının TCMB ortalama dolar kuruyla (ya da girdiğiniz kurla) dolara, ABD tüketici fiyat endeksiyle {#} dolarına çevrilir ve US EPA Supply Chain GHG Emission Factors v{#}'nin NAICS faktörüyle (marjlar dahil) çarpılır. Bu tarama düzeyinde bir tahmindir; büyük kalemlerde tedarikçiden ürün karbon ayak izi istemek doğruluğu artırır. Tedarikçi taşıması ton-km ile (yük bilinmiyorsa her sefer dolu bir gidiş-dönüş sayılır), iş seyahatleri ve konaklamalar, su, atık su ve atıklar DESNZ {#} faktörleriyle; gübre IPCC {#} Tier {#} yöntemiyle (doğrudan ve dolaylı N₂O, üreden CO₂); dolum miktarı bilinmeyen soğutma cihazlarının kaçağı kurulu şarj × IPCC {#} kaçak oranıyla hesaplanır. Çıktı taşıması, çalışan ve misafir ulaşımı, kiralanan varlıklar ile {#}. ve {#}. kategoriler veri talep formunda olmadığı için kapsam dışıdır.": "Energy, vehicle fuel, refrigerant and outsourced laundry items covered by HCMI are taken from the same bills; the inventory adds the items HCMI does not cover and arranges everything by ISO 14064-1:2018 Categories 1–4. Data entry follows the same order as the data request form that carbon footprint experts send to accommodation providers (B, B2, C, D, E1, E2, F, G, H, I). Electricity is location-based; the market-based total after YEK-G / I-REC is given separately. Refrigerants are calculated with IPCC AR5 GWP values. Purchased goods, capital goods and services are spend-based: the amount in TRY excluding VAT is converted to dollars at the CBRT average rate of the reporting year (or the rate you enter), to 2021 dollars with the US consumer price index, and multiplied by the NAICS factor of the US EPA Supply Chain GHG Emission Factors v1.2 (margins included). This is a screening-level estimate; asking suppliers for product carbon footprints for the large items improves accuracy. Supplier transport is calculated in tonne-km (if the load is unknown, each delivery counts as a full return trip), business travel and hotel stays, water, wastewater and waste with DESNZ 2025 factors; fertiliser with the IPCC 2019 Tier 1 method (direct and indirect N₂O, CO₂ from urea); leakage from refrigeration equipment with unknown top-ups as installed charge × IPCC 2006 leakage rate. Downstream transport, employee and guest transport, leased assets and Categories 5 and 6 are excluded because they are not in the data request form.",
+    // rapor
+    "Kurumsal karbon envanteri": "Corporate carbon inventory",
+    "Kurumsal karbon envanteri (ISO {#}{#})": "Corporate carbon inventory (ISO 14064-1)",
+    "Otelin kurumsal karbon envanteri {#} t CO": "The property's corporate carbon inventory is {#} t CO",
+    "HCMI ayak izine girmeyen satın almalar, ulaşım, atık, su ve gübre {#} t ekliyor.": "Purchases, transport, waste, water and fertiliser outside the HCMI footprint add {#} t.",
+    "Kategorilere göre": "By category",
+    "Kategori ve alt kategoriler": "Categories and subcategories",
+    "Sınır: işletme kontrolü.": "Boundary: operational control.",
+    "Elektrik konum bazlıdır; soğutucu gazlar IPCC AR{#} GWP değerleriyle hesaplanır.": "Electricity is location-based; refrigerants are calculated with IPCC AR5 GWP values.",
+    "HCMI ayak izi ise HCMI'nin kendi GWP tablosunu ve piyasa bazlı elektriği kullandığından iki toplam birebir toplanmaz.": "The HCMI footprint uses HCMI's own GWP table and market-based electricity, so the two totals do not add up one-to-one.",
+    "Sınır: işletme kontrolü. Elektrik konum bazlıdır; soğutucu gazlar IPCC AR{#} GWP değerleriyle hesaplanır. HCMI ayak izi ise HCMI'nin kendi GWP tablosunu ve piyasa bazlı elektriği kullandığından iki toplam birebir toplanmaz.": "Boundary: operational control. Electricity is location-based; refrigerants are calculated with IPCC AR5 GWP values. The HCMI footprint uses HCMI's own GWP table and market-based electricity, so the two totals do not add up one-to-one.",
+    "Harcama bazlı kalemler toplamın {#} kadarı: tutarlar {#} TL/USD kurla ({#}, TCMB yıllık ortalaması) dolara, ABD enflasyonuyla {#} dolarına çevrilip US EPA faktörleriyle çarpıldı; tarama düzeyinde tahmindir.": "Spend-based items make up {#} of the total: amounts were converted to dollars at {#} TRY/USD ({#}, CBRT annual average), to {#} dollars with US inflation and multiplied by US EPA factors; they are screening-level estimates.",
+    "Harcama bazlı kalemler toplamın {#} kadarı: tutarlar {#} TL/USD kurla ({#}, tesisin bildirdiği) dolara, ABD enflasyonuyla {#} dolarına çevrilip US EPA faktörleriyle çarpıldı; tarama düzeyinde tahmindir.": "Spend-based items make up {#} of the total: amounts were converted to dollars at {#} TRY/USD ({#}, reported by the property), to {#} dollars with US inflation and multiplied by US EPA factors; they are screening-level estimates.",
+    "Tahmine dayanan kalemlerin payı {#}.": "Share of estimated items: {#}.",
+    "Envanterin ayrıntısı": "Inventory details",
+    "Satın alma, demirbaş ve hizmetlerde en büyük kalemler": "Largest items in purchases, capital goods and services",
+    "Yıllık": "Annual",
+    "Atıklar ve atık su": "Waste and wastewater",
+    "Bertaraf": "Disposal",
+    "Atık su (suyun {#}'i)": "Wastewater ({#} of water)",
+    "Arıtma": "Treatment",
+    "Soğutucu gazlar (AR{#})": "Refrigerants (AR5)",
+    "Kaçak, kg": "Leakage, kg",
+    "(tahmin)": "(estimate)",
+    "Diğer HCMI dışı kalemler": "Other items outside HCMI",
+    "Gübre ({#} kg azot)": "Fertiliser ({#} kg nitrogen)",
+    "Yangın söndürücü CO₂ dolumu ({#} kg)": "Fire extinguisher CO₂ refills ({#} kg)",
+    "Kapsam dışı bırakılanlar": "Excluded",
+    "Satın almalar, ulaşım ve atık dahil kurumsal envanter (ISO {#}{#}) {#} t.": "Including purchases, transport and waste, the corporate inventory (ISO 14064-1) is {#3} t.",
+    "Atık (tüm atık kodları)": "Waste (all waste codes)",
+    "Su temini / atık su arıtma ": "Water supply / wastewater treatment",
+    "Atık: ticari atık depolama / geri dönüşüm ": "Waste: commercial waste landfill / recycling",
+    "DESNZ {#} (malzemeye göre)": "DESNZ {#} (by material)",
+    "Elektrikli araç şarjı": "Electric vehicle charging",
+    "TL/USD": "TRY/USD",
+    "Ton-km": "Tonne-km",
+    "Kurumsal envantere ayrıca giren": "Also in the corporate inventory",
+    "Su temini, atık su ve atıklar": "Water supply, wastewater and waste",
+    "Satın alınan mal, demirbaş ve hizmetler": "Purchased goods, capital goods and services",
+    "Tedarikçi taşıması ve iş seyahatleri": "Supplier transport and business travel",
+    "Gübre, ek yakıtlar ve HCMI dışı gazlar": "Fertiliser, other fuels and gases outside HCMI",
+    "Bu kalemler HCMI metriklerine katılmaz; kurumsal envanter (ISO {#}{#}) toplamında gösterilir: {#} t CO": "These items are not part of the HCMI metrics; they are included in the corporate inventory (ISO 14064-1) total: {#3} t CO",
+    "Çıktı taşıması ve kiralanan varlıklar": "Downstream transport and leased assets",
+    "Satılan ürünlerin kullanımı": "Use of products sold",
+    "Acente ve tur operatörü paketleri Commited Kapsam {#} Karbon Hesaplayıcısı ile ayrıca hesaplanabilir.": "Agency and tour operator packages can be calculated separately with the Commited Scope {#} Carbon Calculator.",
+    // YEK-G / I-REC ve HCMI tahmini ek ile çıkan metinler
+    "Toplam: {#} kWh enerji · {#} tCO₂e (YEK-G mahsubu öncesi) — dış çamaşırhane ve soğutucu gaz hariç": "Total: {#} kWh of energy · {#} tCO₂e (before YEK-G offset) — excluding outsourced laundry and refrigerants",
+    "Kapsam {#} + Kapsam {#} (piyasa bazlı) + dış çamaşırhane + HCMI tahmini ek {#} t": "Scope {#} + Scope {#} (market-based) + outsourced laundry + HCMI estimated addition {#} t",
+    "YEK-G / I-REC belgeleri (piyasa bazlı düşüm)": "YEK-G / I-REC certificates (market-based deduction)",
+    "Kapsam {#} konum bazlı {#} t, piyasa bazlı {#} t (YEK-G / I-REC belgeleri düşüldü).": "Scope {#}: location-based {#} t, market-based {#} t (YEK-G / I-REC certificates deducted).",
+    "HCMI tahmini ek: bilinmeyen soğutucu gaz / araç yakıtı": "HCMI estimated addition: unknown refrigerants / vehicle fuel",
+    "HCMI tahmini ek (soğutucu gaz / araç yakıtı, {#}): {#} tCO{#}e": "HCMI estimated addition (refrigerants / vehicle fuel, {#}): {#} tCO{#}e",
+    "Toplama {#} ek": "{#} added to the total",
+    "Satın almanın {#} kadarı yerel tedarikçilerden yapıldı; çalışanların {#} kadarı çevre eğitimi aldı.": "{#} of procurement was from local suppliers; {#} of employees received environmental training.",
+    "Satın almanın {#} kadarı yerel tedarikçilerden yapıldı.": "{#} of procurement was from local suppliers.",
+    "Çalışanların {#} kadarı çevre eğitimi aldı.": "{#} of employees received environmental training.",
+    "satın almalar US EPA SEF v{#} (NAICS koduna göre, marjlar dahil)": "purchases US EPA SEF v{#} (by NAICS code, margins included)",
+    "taşıma ve iş seyahati DESNZ {#} (uçuşta ışınımsal etki dahil)": "transport and business travel DESNZ {#} (radiative forcing included for flights)",
+    "su ve atık DESNZ {#}": "water and waste DESNZ {#}",
+    "gübre IPCC {#}, Tier {#}": "fertiliser IPCC {#}, Tier {#}",
+    "cihaz kaçak oranları IPCC {#}, Tablo {#}": "equipment leakage rates IPCC {#}, Table {#}",
+    "Satılan oda-gece başına {#} kg.": "{#} kg per occupied room.",
+    "Hesap tamamlanamadı — Adım {#}'deki veri kontrolüne bakın.": "The calculation could not be completed — see the data check in Step {#}.",
+    "Yöntem kaynakları: HCMI v{#} (Sustainable Hospitality Alliance, Ekim {#}); GHG Protocol Kurumsal Standart ve Kapsam {#} Kılavuzu; Net Zero Methodology for Hotels {#}. baskı ({#}); CHSB {#} (Cornell); ETKB Elektrik Tüketim Noktası Emisyon Faktörleri; DESNZ (DEFRA) {#} dönüşüm faktörleri; ISO {#}{#}:{#}; US EPA Supply Chain GHG Emission Factors v{#}; IPCC {#} ve {#} kılavuzları.": "Method sources: HCMI v{#} (Sustainable Hospitality Alliance, October {#}); GHG Protocol Corporate Standard and Scope {#} Guidance; Net Zero Methodology for Hotels, edition {#} ({#}); CHSB {#} (Cornell); ETKB Electricity Point-of-Consumption Emission Factors; DESNZ (DEFRA) {#} conversion factors; ISO 14064-1:2018; US EPA Supply Chain GHG Emission Factors v1.2; IPCC 2006 and 2019 guidelines."
+  });
+
   // ------------------------------------------------------------------ değişken parçalı cümleler
   // Bir cümlenin içinde ad (önlem, enerji türü, segment, ülke, ay) geçiyorsa sözlük tek başına yetmez;
   // aşağıdaki kalıplar cümleyi tanır, içindeki adı ayrıca çevirir. tr(x): çevirisi yoksa x'i olduğu gibi
@@ -1758,11 +2068,11 @@
       return 'Benchmark strip: your property is in band ' + g + ' at ' + v + ' kg; your own reference ' + r + ' kg' + (p ? '; with your plan ' + p + ' kg' : '') + '.';
     } },
     { re: /^Türkiye (.+) ortalaması (\S+) kg; bu tesis (\S+) (altında|üzerinde)$/, to: function (m, s, a, p, d) { return 'Türkiye ' + tr(s) + ' average ' + a + ' kg; this property is ' + p + ' ' + dir(d); } },
-    { re: /^e\. Satılan oda-gece başına (\S+) kg ile Türkiye (.+) ortalamasının (\S+) (altında|üzerinde); kıyas notu ([A-E])\.$/, to: function (m, v, s, p, d, g) {
-      return 'e. At ' + v + ' kg per occupied room, it is ' + p + ' ' + dir(d) + ' the Türkiye ' + tr(s) + ' average; benchmark grade ' + g + '.';
+    { re: /^(e\. )?Satılan oda-gece başına (\S+) kg ile Türkiye (.+) ortalamasının (\S+) (altında|üzerinde); kıyas notu ([A-E])\.$/, to: function (m, e, v, s, p, d, g) {
+      return (e ? 'e. ' : '') + 'At ' + v + ' kg per occupied room, it is ' + p + ' ' + dir(d) + ' the Türkiye ' + tr(s) + ' average; benchmark grade ' + g + '.';
     } },
-    { re: /^e\. Satılan oda-gece başına (\S+) kg ile Türkiye (.+) ortalama düzeyde; kıyas notu ([A-E])\.$/, to: function (m, v, s, g) {
-      return 'e. At ' + v + ' kg per occupied room, it is at the Türkiye ' + tr(s) + ' average; benchmark grade ' + g + '.';
+    { re: /^(e\. )?Satılan oda-gece başına (\S+) kg ile Türkiye (.+) ortalama düzeyde; kıyas notu ([A-E])\.$/, to: function (m, e, v, s, g) {
+      return (e ? 'e. ' : '') + 'At ' + v + ' kg per occupied room, it is at the Türkiye ' + tr(s) + ' average; benchmark grade ' + g + '.';
     } },
     // rapor kapağı: "Muğla, 120 oda, 5 yıldızlı tatil köyü" / "2025 sonuçları, ..."
     { re: /^Bu yılın sonuçları, (.+)$/, to: function (m, r) { return "This year's results, " + tr(r); } },
@@ -1794,7 +2104,7 @@
     { re: /^"(.+)": (.+)$/, to: function (m, a, b) { var x = must(a), y = must(b); return x === null || y === null ? null : '"' + x + '": ' + y; } },
     { re: /^"(.+)": "(.*)" bu enerji türü için geçerli bir birim değil\.$/, to: function (m, a, u) { return '"' + tr(a) + '": "' + (u === 'birim yok' ? 'no unit' : tr(u)) + '" is not a valid unit for this energy type.'; } },
     { re: /^"(.+)" iki kez girilmiş; tek satırda toplayın\.$/, to: function (m, a) { return '"' + tr(a) + '" was entered twice; combine it into one row.'; } },
-    { re: /^Soğutucu gaz kaçağı \((.+)\)$/, to: function (m, a) { return 'Refrigerant leakage (' + a + ')'; } },
+    { re: /^Soğutucu gaz kaçağı \((.+)\)$/, to: function (m, a) { return 'Refrigerant leakage (' + tr(a) + ')'; } },
     // isim + "(örnek)" ve benzeri
     { re: /^(.+) \(örnek\)$/, to: function (m, a) { var v = must(a); return v === null ? null : v + ' (sample)'; } },
     { re: /^✓ (.+)$/, to: function (m, a) { return '✓ ' + tr(a); } },
@@ -1830,6 +2140,65 @@
     } },
     // enerji defterinde hızlı ekleme düğmeleri ("+ Doğal gaz")
     { re: /^\+ (.+)$/, to: function (m, a) { var v = must(a); return v === null ? null : '+ ' + v; } }
+  ]);
+
+  // ------------------------------------------------------------------ kurumsal envanter (ISO 14064-1) kalıpları — v7.0
+  function pl(n, one, many) { return n + ' ' + (n === '1' ? one : many); }
+  /** Liste adı: çevirisi yoksa ve Türkçe harf içermiyorsa (ör. "Fertiflow 20-20-20") olduğu gibi */
+  function name(x) { var v = must(x); return v !== null ? v : (/[çğıöşüÇĞİÖŞÜ]/.test(x) ? null : x); }
+  var USE_EN = { 'kWh enerji': 'kWh of energy', 'litre su': 'litres of water', 'kg kimyasal': 'kg of chemicals' };
+  var ISO_UNIT = { 'yıllık tutar, TL': 'annual amount, TRY', 'm³/yıl': 'm³/yr', 'kg/yıl': 'kg/yr', 'azot oranı, %': 'nitrogen content, %', 'bertaraf yöntemi': 'disposal method' };
+  I.patterns([
+    // kodlu satırların ekran okuyucu etiketleri: "F05 Et ve et ürünleri — yıllık tutar, TL", "15 01 01 Kağıt ve karton ambalaj — kg/yıl"
+    { re: /^([DFGHI](?:X\d|\d\d)|\d\d \d\d \d\d\*?) (.+) — (yıllık tutar, TL|m³\/yıl|kg\/yıl|azot oranı, %|bertaraf yöntemi)$/, to: function (m, c, a, u) {
+      var v = name(a); return v === null ? null : c + ' ' + v + ' — ' + ISO_UNIT[u];
+    } },
+    // rapor ayrıntı tabloları: "F05 Et ve et ürünleri", "15 01 01 Kağıt ve karton ambalaj"
+    { re: /^([DFGHI](?:X\d|\d\d)|\d\d \d\d \d\d\*?) (.+)$/, to: function (m, c, a) { var v = name(a); return v === null ? null : c + ' ' + v; } },
+    // rapor: "Otogaz (LPG, araç) (1.800 L)"
+    { re: /^(.+) \((\S+) (L|kg|m³)\)$/, to: function (m, a, n, u) { var v = must(a); return v === null ? null : v + ' (' + n + ' ' + u + ')'; } },
+    // tekil / çoğul
+    { re: /^(\S+) kalem · (\S+) tCO₂e$/, to: function (m, n, t) { return pl(n, 'item', 'items') + ' · ' + t + ' tCO₂e'; } },
+    { re: /^Diğer (\S+) kalem$/, to: function (m, n) { return pl(n, 'other item', 'other items'); } },
+    { re: /^Diğer (\S+) atık kodu$/, to: function (m, n) { return pl(n, 'other waste code', 'other waste codes'); } },
+    { re: /^Tedarikçi teslimatları \((\S+) tedarikçi\)$/, to: function (m, n) { return 'Supplier deliveries (' + pl(n, 'supplier', 'suppliers') + ')'; } },
+    { re: /^İş seyahatleri ve konaklama \((\S+) kayıt\)$/, to: function (m, n) { return 'Business travel and hotel stays (' + pl(n, 'record', 'records') + ')'; } },
+    // veri kontrolü
+    { re: /^Tedarikçi taşıması: (\S+) satırda sefer başına yük \(ton\) girilmedi; bu seferler tam araç seferi \(gidiş-dönüş\) sayıldı\. Bu ihtiyatlı bir tahmindir; yükü girerseniz sonuç düşer\.$/, to: function (m, n) {
+      return 'Supplier transport: no load per delivery (t) was entered in ' + pl(n, 'row', 'rows') + '; ' + (n === '1' ? 'its' : 'their') + ' deliveries were counted as full vehicle trips (there and back). This is a conservative estimate; entering the load lowers the result.';
+    } },
+    { re: /^Tedarikçi taşıması: (\S+) satırda tek yön mesafe \(km\) girilmedi; bu satırlar hesaba girmedi\.$/, to: function (m, n) {
+      return 'Supplier transport: no one-way distance (km) was entered in ' + pl(n, 'row', 'rows') + '; ' + (n === '1' ? 'it was' : 'they were') + ' not counted.';
+    } },
+    { re: /^İş seyahatleri: (\S+) satırda mesafe ya da gece sayısı girilmedi; bu satırlar hesaba girmedi\.$/, to: function (m, n) {
+      return 'Business travel: no distance or number of nights was entered in ' + pl(n, 'row', 'rows') + '; ' + (n === '1' ? 'it was' : 'they were') + ' not counted.';
+    } },
+    { re: /^Soğutucu cihaz envanteri: (\S+) satırda kurulu şarj \(kg\) girilmedi; bu cihazların kaçağı hesaba girmedi\. Şarj, cihazın etiketinde ya da servis formundadır\.$/, to: function (m, n) {
+      return 'Refrigeration equipment list: no installed charge (kg) was entered in ' + pl(n, 'row', 'rows') + '; leakage from ' + (n === '1' ? 'this equipment' : 'these units') + ' was not counted. The charge is on the nameplate or the service form.';
+    } },
+    { re: /^(.+) HCMI listesinde yok: kaçağı yalnız kurumsal envantere \(ISO 14064-1\) girdi, HCMI ayak izine girmedi\.$/, to: function (m, a) {
+      var g = a.split(', ').map(tr);
+      return g.join(', ') + (g.length > 1 ? ' are' : ' is') + ' not in the HCMI list: ' + (g.length > 1 ? 'their' : 'its') + ' leakage is counted in the corporate inventory (ISO 14064-1) only, not in the HCMI footprint.';
+    } },
+    // rapor
+    { re: /^En büyük kategori (.+) \((\S+)\)\.$/, to: function (m, a, p) { var v = itemN(a); return v === null ? null : 'The largest category is ' + v + ' (' + p + ').'; } },
+    // HCMI listesindeki gaz adları ("R600A = isobutane")
+    { re: /^Soğutucu gaz kaçağı: (.+)$/, to: function (m, a) { return 'Refrigerant leakage: ' + tr(a); } },
+    { re: /^Soğutucu gaz ([A-Z][A-Z0-9-]*\d.*)$/, to: function (m, a) { return 'Refrigerant ' + tr(a); } },
+    // rapor: kaynaklar ve kişi başı göstergeler (değişken parçalı)
+    { re: /^Ayak izinin (\S+) kadarı (.+?), (\S+) kadarı (.+?) kaynaklı\. İlk iki kaynak toplamın (\S+) kadarını oluşturuyor\.$/, to: function (m, p1, a, p2, b, p3) {
+      var x = itemN(a), y = itemN(b); if (x === null || y === null) { return null; }
+      return p1 + ' of the footprint comes from ' + x + ' and ' + p2 + ' from ' + y + '. The top two sources make up ' + p3 + ' of the total.';
+    } },
+    { re: /^Misafir gecelemesi başına (.+?) kullanıldı(?:, (\S+) kg atık oluştu)?\.(?: (.+))?$/, to: function (m, use, w, rest) {
+      var items = use.split(/, | ve /).map(function (x) { var p = x.match(/^(\S+) (kWh enerji|litre su|kg kimyasal)$/); return p ? p[1] + ' ' + USE_EN[p[2]] : null; });
+      if (items.indexOf(null) >= 0) { return null; }
+      var r = rest ? must(rest) : '';
+      if (r === null) { return null; }
+      var list = items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items[0];
+      return 'Per guest night, ' + list + (items.length > 1 ? ' were' : ' was') + ' used' + (w ? ' and ' + w + ' kg of waste was generated' : '') + '.' + (r ? ' ' + r : '');
+    } },
+    { re: /^Faktörler: (.+)\. GWP: IPCC AR5\.$/, to: function (m, a) { var parts = a.split('; ').map(must); return parts.indexOf(null) >= 0 ? null : 'Factors: ' + parts.join('; ') + '. GWP: IPCC AR5.'; } }
   ]);
 
   I.start();

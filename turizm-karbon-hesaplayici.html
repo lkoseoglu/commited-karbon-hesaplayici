@@ -6,8 +6,8 @@
 <title>Turizm Karbon Hesaplayıcısı</title>
 <meta name="description" content="Oteller için HCMI v2.0 ile oda-gece ve toplantı başına karbon, Türkiye resmî elektrik faktörü, segment kıyası, azaltım planı ve net sıfır patikası. Acenteler için yıllık ayak izi.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..800&display=swap">
-<link rel="stylesheet" href="assets/css/theme-sea.css?v=6.4.0">
-<link rel="stylesheet" href="assets/css/turizm-app.css?v=6.4.0">
+<link rel="stylesheet" href="assets/css/theme-sea.css?v=7.0.0">
+<link rel="stylesheet" href="assets/css/turizm-app.css?v=7.0.0">
 </head>
 <body>
 <!-- =====================================================================
@@ -182,6 +182,7 @@
           <div class="radios" role="radiogroup" aria-labelledby="q_ref" id="ref_group">
             <p class="q" id="q_ref">Klima ve soğutma sistemlerine yıl içinde eklenen gaz (kaçağı karşılayan dolum)</p>
             <label class="opt"><input type="radio" name="refmode" value="manual" data-bind="hotel.refrigerants.mode" data-type="radio"><span><b>Dolum miktarlarını biliyorum</b><small>Servis faturalarındaki kilogram değerleri</small></span></label>
+            <label class="opt"><input type="radio" name="refmode" value="inventory" data-bind="hotel.refrigerants.mode" data-type="radio"><span><b>Cihaz listem var — kurulu şarjdan tahmin et</b><small>Cihaz etiketindeki gaz ve kg; yıllık kaçak IPCC oranlarıyla bulunur</small></span></label>
             <label class="opt"><input type="radio" name="refmode" value="default1pct" data-bind="hotel.refrigerants.mode" data-type="radio"><span><b>Bilmiyorum — HCMI tahmini</b><small>Toplam emisyona %1 eklenir</small></span></label>
             <label class="opt"><input type="radio" name="refmode" value="none" data-bind="hotel.refrigerants.mode" data-type="radio"><span><b>Soğutucu gazlı sistem yok</b></span></label>
             <div id="ref_box" class="subbox">
@@ -195,6 +196,15 @@
             <label class="opt"><input type="radio" name="mobmode" value="default1pct" data-bind="hotel.mobileFuels" data-type="radio"><span><b>Bilmiyorum — HCMI tahmini</b><small>Toplam emisyona %1 eklenir</small></span></label>
             <label class="opt"><input type="radio" name="mobmode" value="none" data-bind="hotel.mobileFuels" data-type="radio"><span><b>Tesisin motorlu aracı yok</b></span></label>
           </div>
+        </div>
+        <div id="dev_box" class="subbox dev-box" hidden>
+          <p class="mini">Her cihaz grubu için gazı, adedi ve bir cihazın kurulu şarjını (kg) yazın; bilgi cihaz etiketinde ya da servis formundadır. Yıl içindeki dolumu biliyorsanız "dolum" sütununa yazın, tahmin yerine o kullanılır. Kaçak oranları IPCC 2006 aralıklarının orta değeridir (klima %5,5, chiller %8,5, soğuk oda %22,5, ticari dolap %8).</p>
+          <div class="tblwrap"><table class="t it dev" id="dev_table">
+            <thead><tr><th scope="col" class="l">Cihaz türü</th><th scope="col" class="l">Gaz</th><th scope="col" class="l">Yer</th><th scope="col">Adet</th><th scope="col">Şarj, kg/adet</th><th scope="col">Yıllık dolum, kg</th><th scope="col">Yıllık kaçak</th><th scope="col"><span class="sr-only">Sil</span></th></tr></thead>
+            <tbody id="dev_rows"></tbody>
+          </table></div>
+          <p class="mini" id="dev_empty">Henüz cihaz yok.</p>
+          <div class="row-acts"><button type="button" class="btn ghost sm" id="add_dev">+ Cihaz ekle</button><span class="mini" id="dev_foot"></span></div>
         </div>
       </fieldset>
 
@@ -235,17 +245,25 @@
         </div>
       </details>
 
-      <fieldset class="fs" id="fs-su">
-        <legend>Su ve atık — HCMI dışı, tam envanter için</legend>
-        <p class="mini">HCMI metriklerine girmez. Kurumsal envanterinizde ve Yeşil Taksonomi raporlamasında gerekir; ayrı gösterilir.</p>
+      <fieldset class="fs iso-fs" id="fs-su">
+        <legend>Su, atık su ve atıklar — HCMI dışı, kurumsal envanter için</legend>
+        <p class="mini">HCMI metriklerine girmez. Kurumsal envanterinizde (Kategori 4) ve Yeşil Taksonomi raporlamasında gerekir.</p>
         <div class="grid">
           <div class="f"><label for="h_water">Su tüketimi</label>
-            <div class="inwrap"><input id="h_water" type="text" data-bind="hotel.extras.waterM3" data-type="num" data-min="0" placeholder="ör. 19.000"><span class="unit">m³/yıl</span></div></div>
-          <div class="f"><label for="h_waste">Düzenli depolamaya giden atık</label>
-            <div class="inwrap"><input id="h_waste" type="text" data-bind="hotel.extras.wasteLandfillT" data-type="num" data-min="0" placeholder="ör. 165"><span class="unit">ton/yıl</span></div></div>
-          <div class="f"><label for="h_recycle">Geri dönüşüm / komposta ayrılan</label>
-            <div class="inwrap"><input id="h_recycle" type="text" data-bind="hotel.extras.wasteRecycledT" data-type="num" data-min="0" placeholder="ör. 55"><span class="unit">ton/yıl</span></div></div>
+            <div class="inwrap"><input id="h_water" type="text" data-bind="hotel.extras.waterM3" data-type="num" data-min="0" placeholder="ör. 19.000"><span class="unit">m³/yıl</span></div>
+            <span class="hint">Tüm sayaçlar (şebeke ve kuyu)</span></div>
+          <div class="f"><label for="h_wastewater">Atık su</label>
+            <div class="inwrap"><input id="h_wastewater" type="text" data-bind="hotel.inv.wastewaterM3" data-type="num" data-min="0" placeholder="boşsa suyun %80'i"><span class="unit">m³/yıl</span></div>
+            <span class="hint">Deşarj sayacı varsa girin</span></div>
         </div>
+        <details class="fold" id="fold-waste" open>
+          <summary><span>Atıklar — atık koduna göre (H)</span><span class="sum-t" id="iso_s_waste"></span></summary>
+          <p class="mini">Atık beyan sistemindeki (MoTAT) kodlarla aynı. Teslim belgesindeki miktarı kilogram olarak ve bertaraf yöntemini girin; üretmediğiniz atığı boş bırakın. Atık yoğunluğu ve geri kazanım oranı bu tablodan hesaplanır.</p>
+          <div class="tblwrap"><table class="t it" id="waste_table">
+            <thead><tr><th scope="col">Atık kodu</th><th scope="col" class="l">Atık</th><th scope="col">Miktar, kg/yıl</th><th scope="col" class="l">Bertaraf yöntemi</th><th scope="col">tCO₂e</th></tr></thead>
+            <tbody id="waste_rows"></tbody>
+          </table></div>
+        </details>
       </fieldset>
 
       <fieldset class="fs" id="fs-esg">
@@ -266,6 +284,113 @@
           <div class="f"><label for="g_trained">Çevre eğitimi alan çalışan</label>
             <div class="inwrap"><input id="g_trained" type="text" data-bind="hotel.esg.staffTrained" data-type="int" data-min="0" placeholder="ör. 110"><span class="unit">kişi</span></div>
             <span class="hint">Yıl içinde enerji, su, atık ya da kimyasal eğitimi alanlar</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fs iso-fs" id="fs-iso">
+        <legend>Kurumsal karbon envanteri (ISO 14064-1) — ek veriler</legend>
+        <p class="mini">Karbon ayak izi veri talep formundaki bölümlerle aynı sıradadır. Bu veriler HCMI metriklerini (oda-gece, toplantı) değiştirmez; kurumsal envanterinize (Kategori 1–4) ve PDF rapora girer. Boş bıraktığınız bölüm hesaba girmez.</p>
+
+        <details class="fold" id="fold-fuels">
+          <summary><span>Diğer yakıtlar ve araçlar (B, B2)</span><span class="sum-t" id="iso_s_fuels"></span></summary>
+          <p class="mini">Araç motorini ve benzini yukarıdaki enerji tablosunda "Araç motorini" ve "Araç benzini" satırlarına, jeneratör mazotu "Jeneratör / kazan motorini" satırına girilir. Burada yalnız enerji tablosunda olmayan yakıtlar var.</p>
+          <div class="grid">
+            <div class="f"><label for="iv_lignite">Linyit</label>
+              <div class="inwrap"><input id="iv_lignite" type="text" data-bind="hotel.inv.fuels.ligniteKg" data-type="num" data-min="0" placeholder="0"><span class="unit">kg/yıl</span></div></div>
+            <div class="f"><label for="iv_coal">İthal kömür</label>
+              <div class="inwrap"><input id="iv_coal" type="text" data-bind="hotel.inv.fuels.coalKg" data-type="num" data-min="0" placeholder="0"><span class="unit">kg/yıl</span></div></div>
+            <div class="f"><label for="iv_autogas">Otogaz (LPG) — araçlar</label>
+              <div class="inwrap"><input id="iv_autogas" type="text" data-bind="hotel.inv.fuels.autogasL" data-type="num" data-min="0" placeholder="0"><span class="unit">litre/yıl</span></div>
+              <span class="hint">Mutfak LPG'si enerji tablosunda (kg)</span></div>
+            <div class="f"><label for="iv_cng">CNG — araçlar</label>
+              <div class="inwrap"><input id="iv_cng" type="text" data-bind="hotel.inv.fuels.cngQty" data-type="num" data-min="0" placeholder="0">
+                <select id="iv_cng_unit" class="unit-sel" data-bind="hotel.inv.fuels.cngUnit" data-type="select" aria-label="CNG birimi"><option value="m3">m³</option><option value="kg">kg</option></select></div></div>
+            <div class="f"><label for="iv_ev">Elektrikli araç şarjı</label>
+              <div class="inwrap"><input id="iv_ev" type="text" data-bind="hotel.inv.fuels.evKwh" data-type="num" data-min="0" placeholder="0"><span class="unit">kWh/yıl</span></div></div>
+          </div>
+          <label class="chk sm"><input type="checkbox" id="iv_ev_bill" data-bind="hotel.inv.fuels.evInBill" data-type="bool"><span>Şarj elektriği elektrik faturamın içinde <small>İşaretliyse ayrıca hesaplanmaz (çift sayım olmasın). Ayrı sayaçtan ya da dışarıdan şarj ediliyorsa işareti kaldırın.</small></span></label>
+        </details>
+
+        <details class="fold" id="fold-ext">
+          <summary><span>Yangın söndürücüler (C)</span><span class="sum-t" id="iso_s_ext"></span></summary>
+          <p class="mini">Soğutucu gazlar yukarıdaki "Soğutucu gazlar ve araç yakıtı" bölümündedir. Burada yalnız yangın söndürücülere yıl içinde yapılan CO₂ dolumu girilir.</p>
+          <div class="grid narrow">
+            <div class="f"><label for="iv_co2ext">Yangın söndürücü CO₂ dolumu</label>
+              <div class="inwrap"><input id="iv_co2ext" type="text" data-bind="hotel.inv.co2ExtKg" data-type="num" data-min="0" placeholder="0"><span class="unit">kg/yıl</span></div></div>
+          </div>
+        </details>
+
+        <details class="fold" id="fold-fert">
+          <summary><span>Gübre kullanımı (D)</span><span class="sum-t" id="iso_s_fert"></span></summary>
+          <p class="mini">Bahçe ve peyzajda kullanılan gübrenin ambalajdaki adıyla eşleşen satırına yıllık miktarı yazın. Azot oranı ambalajda yazar (ör. 15-15-15 için %15); boş bırakırsanız sütundaki varsayılan kullanılır.</p>
+          <div class="tblwrap"><table class="t it" id="fert_table">
+            <thead><tr><th scope="col">Kod</th><th scope="col" class="l">Gübre</th><th scope="col">Miktar, kg/yıl</th><th scope="col">Azot oranı, %</th><th scope="col">tCO₂e</th></tr></thead>
+            <tbody id="fert_rows"></tbody>
+          </table></div>
+        </details>
+
+        <details class="fold" id="fold-sup">
+          <summary><span>Tedarikçi taşıması (E1)</span><span class="sum-t" id="iso_s_sup"></span></summary>
+          <p class="mini">Her ürün grubunun ana tedarikçisi için tek yön mesafeyi, araç türünü, yıllık sefer sayısını ve sefer başına ortalama yükü girin. Yük bilinmiyorsa her sefer dolu bir araç seferi (gidiş-dönüş) sayılır; bu ihtiyatlı bir tahmindir.</p>
+          <div class="tblwrap"><table class="t it sup" id="sup_table">
+            <thead><tr><th scope="col" class="l">Ürün grubu</th><th scope="col" class="l">Tedarikçi</th><th scope="col">Tek yön, km</th><th scope="col" class="l">Araç</th><th scope="col" class="l">Yakıt</th><th scope="col">Soğuk zincir</th><th scope="col">Sefer/yıl</th><th scope="col">Yük, ton/sefer</th><th scope="col">Toplam, ton/yıl</th><th scope="col">tCO₂e</th><th scope="col"><span class="sr-only">Sil</span></th></tr></thead>
+            <tbody id="sup_rows"></tbody>
+          </table></div>
+          <p class="mini" id="sup_empty">Henüz tedarikçi yok.</p>
+          <div class="row-acts"><button type="button" class="btn ghost sm" id="add_sup">+ Tedarikçi ekle</button></div>
+        </details>
+
+        <details class="fold" id="fold-travel">
+          <summary><span>İş seyahatleri ve konaklamalar (E2)</span><span class="sum-t" id="iso_s_travel"></span></summary>
+          <p class="mini">Çalışanların iş için yaptığı yolculuklar ve kaldıkları oteller. Uçuşta mesafe tek yön kilometredir (sınıfı da seçin); otomobil ve taksi araç başına sayılır, aynı araçta giden kişi sayısı sonucu değiştirmez. Konaklamada oda sayısını ve gece sayısını girin.</p>
+          <div class="tblwrap"><table class="t it trv" id="trv_table">
+            <thead><tr><th scope="col" class="l">Tür</th><th scope="col" class="l">Açıklama</th><th scope="col" class="l">Nereden</th><th scope="col" class="l">Nereye / ülke</th><th scope="col">Kişi / oda</th><th scope="col">Mesafe km / gece</th><th scope="col">Gidiş-dönüş</th><th scope="col">tCO₂e</th><th scope="col"><span class="sr-only">Sil</span></th></tr></thead>
+            <tbody id="trv_rows"></tbody>
+          </table></div>
+          <p class="mini" id="trv_empty">Henüz seyahat yok.</p>
+          <div class="row-acts"><button type="button" class="btn ghost sm" id="add_trv">+ Seyahat ekle</button></div>
+        </details>
+
+        <details class="fold" id="fold-goods">
+          <summary><span>Satın alınan malzemeler (F)</span><span class="sum-t" id="iso_s_goods"></span></summary>
+          <p class="mini">Yıllık tutarları KDV hariç TL olarak girin (muhasebe hesap kırılımından). Ambalajlı su litre değil metreküp girilir: 19 litrelik damacana × adet + pet şişe litre toplamı, 1.000'e bölünür.</p>
+          <div class="tblwrap"><table class="t it" id="goods_table">
+            <thead><tr><th scope="col">Kod</th><th scope="col" class="l">Malzeme</th><th scope="col">Yıllık tutar</th><th scope="col">tCO₂e</th></tr></thead>
+            <tbody id="goods_rows"></tbody>
+          </table></div>
+        </details>
+
+        <details class="fold" id="fold-capital">
+          <summary><span>Demirbaş ve sermaye alımları (G)</span><span class="sum-t" id="iso_s_capital"></span></summary>
+          <p class="mini">Yıl içinde aktifleşen alımlar, KDV hariç TL (sabit kıymet listesinden). Bakım ve onarım değil, yeni alımlar. Büyük renovasyon tek seferlik olduğu için ayrı satırdadır.</p>
+          <div class="tblwrap"><table class="t it" id="capital_table">
+            <thead><tr><th scope="col">Kod</th><th scope="col" class="l">Demirbaş</th><th scope="col">Yıllık tutar</th><th scope="col">tCO₂e</th></tr></thead>
+            <tbody id="capital_rows"></tbody>
+          </table></div>
+        </details>
+
+        <details class="fold" id="fold-services">
+          <summary><span>Hizmet alımları (I)</span><span class="sum-t" id="iso_s_services"></span></summary>
+          <p class="mini">Yıllık tutarlar, KDV hariç TL. Dış çamaşırhane burada değil, yukarıdaki "Çamaşırhane" bölümünde hesaplanır.</p>
+          <div class="tblwrap"><table class="t it" id="services_table">
+            <thead><tr><th scope="col">Kod</th><th scope="col" class="l">Hizmet</th><th scope="col">Yıllık tutar</th><th scope="col">tCO₂e</th></tr></thead>
+            <tbody id="services_rows"></tbody>
+          </table></div>
+        </details>
+
+        <div class="grid narrow iso-rate">
+          <div class="f"><label for="iv_usd">Döviz kuru (harcama kalemleri için)</label>
+            <div class="inwrap"><input id="iv_usd" type="text" data-bind="hotel.inv.usdTry" data-type="num" data-min="0" data-digits="4"><span class="unit">TL/USD</span></div>
+            <span class="hint" id="iv_usd_hint">Boşsa rapor yılının TCMB ortalaması kullanılır</span></div>
+        </div>
+
+        <div class="iso-sum" id="iso_sum" aria-live="polite">
+          <h3>Kurumsal envanter özeti</h3>
+          <div class="tblwrap"><table class="t" id="iso_sum_table">
+            <thead><tr><th scope="col">Kategori</th><th scope="col">tCO₂e/yıl</th><th scope="col">Pay</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="mini" id="iso_sum_note">Ayrıntılı tablo ve yöntem notları 5. adımda.</p>
         </div>
       </fieldset>
 
@@ -378,7 +503,7 @@
         <div class="int"><h3>Kimyasal · kişi başı</h3><p class="v"><b id="r_pg_chem">—</b> <small>kg/misafir-gece</small></p><p class="sub" id="r_pg_chem_sub">—</p></div>
         <div class="int"><h3>Yerel satın alma</h3><p class="v"><b id="r_local">—</b> <small>toplam alımın</small></p><p class="sub" id="r_local_sub">—</p></div>
       </div>
-      <p class="full-inv">Tam envanter (tarama): <b id="r_full">—</b> tCO₂e/yıl <span class="mini">— HCMI + su + atık. Yeşil Taksonomi ve kurumsal ESG raporlaması bu rakamı ister; HCMI metriklerine girmez.</span></p>
+      <p class="full-inv">Kurumsal envanter (ISO 14064-1): <b id="r_full">—</b> tCO₂e/yıl <span class="mini">— HCMI kalemleri ile su, atık, satın almalar, ulaşım ve gübre. Yeşil Taksonomi ve kurumsal ESG raporlaması bu rakamı ister; HCMI metriklerine girmez. <a href="#iso_card">Ayrıntılı tablo</a></span></p>
     </section>
 
     <!-- ---------- ADIM 3: AZALT ---------- -->
@@ -550,7 +675,7 @@
       <div class="report-card no-print" id="report-card">
         <div class="rc-main">
           <h3>Sürdürülebilirlik raporu (PDF)</h3>
-          <p>Kapaklı, 10–12 sayfalık rapor: karbon ayak izi, Türkiye kıyası, kaynak kullanımı, yerel tedarik ve çalışan göstergeleri, azaltım planı, net sıfır yol haritası ve imza alanı olan beyan. Tek sayfalık özeti tur operatörlerine ve kurumsal müşterilere hızlıca gönderebilirsiniz.</p>
+          <p>Kapaklı, 10–14 sayfalık rapor: karbon ayak izi, kurumsal karbon envanteri (ISO 14064-1), Türkiye kıyası, kaynak kullanımı, yerel tedarik ve çalışan göstergeleri, azaltım planı, net sıfır yol haritası ve imza alanı olan beyan. Tek sayfalık özeti tur operatörlerine ve kurumsal müşterilere hızlıca gönderebilirsiniz.</p>
           <div class="rc-logo">
             <span class="rc-logo-prev" id="logo_prev" hidden><img id="logo_img" alt="Kapak için yüklenen logo"></span>
             <button class="btn ondeep sm" id="logo_pick" type="button">Kapak için logo ekle</button>
@@ -587,6 +712,19 @@
         </dl>
         <p class="mini">Metodoloji: HCMI v2.0 · GHG Protocol Kurumsal Standart. Değerler 12 aylık tüketim verisinden hesaplanmıştır ve dengeleme öncesi brüt emisyonu gösterir. Reklam ve pazarlama iddiası için bağımsız doğrulama önerilir.</p>
       </article>
+
+      <section class="card iso-card" id="iso_card" aria-labelledby="h-iso">
+        <div class="iso-head">
+          <h3 id="h-iso">Kurumsal karbon envanteri — ISO 14064-1</h3>
+          <p class="iso-total"><b id="iso_total">—</b> <small>tCO₂e/yıl, elektrik konum bazlı</small></p>
+        </div>
+        <p class="mini" id="iso_lead">Otelin tüm doğrudan ve dolaylı emisyonları, ISO 14064-1:2018 kategorilerine göre. Enerji ve dış çamaşırhane HCMI hesabından gelir; satın almalar, ulaşım, atık ve gübre 1. adımdaki ek verilerden.</p>
+        <div class="tblwrap"><table class="t iso-t" id="iso_table">
+          <thead><tr><th scope="col">Kategori</th><th scope="col">tCO₂e/yıl</th><th scope="col">Pay</th><th scope="col" class="l">Yöntem ve kaynak</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <ul class="iso-notes" id="iso_notes"></ul>
+      </section>
 
       <div class="notice" id="claims_note">
         <b>Bu sonuçları misafirlere nasıl anlatabilirsiniz? (AB 2024/825)</b>
@@ -742,8 +880,10 @@
     <summary>Metodoloji, emisyon faktörleri ve kaynaklar</summary>
     <div class="meth-in">
       <h3>Otel hesabı — HCMI v2.0</h3>
-      <p>Otel hesabı, Sustainable Hospitality Alliance'ın resmî <b>HCMI v2.0</b> (Hotel Carbon Measurement Initiative) Excel aracının birebir JavaScript karşılığıyla yapılır; hesap motoru resmî aracın 67 farklı senaryodaki sonuçlarıyla karşılaştırılarak doğrulanmıştır. HCMI ayak izi Kapsam 1 (yakıtlar, araçlar, soğutucu gaz kaçağı), Kapsam 2 (satın alınan elektrik, ısı ve soğutma) ve varsa dış çamaşırhaneyi (Kapsam 3) kapsar. Su, atık, yiyecek-içecek ve misafir ulaşımı HCMI metriklerine girmez; su ve atık ayrı gösterilir. Satın alımların tedarik zinciri emisyonu için <a href="kapsam3-karbon-hesaplayici.html">Kapsam 3 Karbon Hesaplayıcı</a>'yı kullanın.</p>
+      <p>Otel hesabı, Sustainable Hospitality Alliance'ın resmî <b>HCMI v2.0</b> (Hotel Carbon Measurement Initiative) Excel aracının birebir JavaScript karşılığıyla yapılır; hesap motoru resmî aracın 67 farklı senaryodaki sonuçlarıyla karşılaştırılarak doğrulanmıştır. HCMI ayak izi Kapsam 1 (yakıtlar, araçlar, soğutucu gaz kaçağı), Kapsam 2 (satın alınan elektrik, ısı ve soğutma) ve varsa dış çamaşırhaneyi (Kapsam 3) kapsar. Su, atık, satın almalar ve ulaşım HCMI metriklerine girmez; bunlar aşağıdaki kurumsal envanterde ayrı gösterilir. Acente ve tur operatörü paketleri için <a href="kapsam3-karbon-hesaplayici.html">Kapsam 3 Karbon Hesaplayıcı</a>'yı kullanın.</p>
       <p>Emisyon, konuk odaları ile toplantı alanı arasında bu iki alanın oranında paylaştırılır; ortak alanlar aynı oranda dağılır. Oda-gece metriği (CPOR) oda payını satılan oda-geceye, toplantı metriği toplantı payını toplantı alanına ve yılda 365 gün × 10 saate böler. Kapsam 2 hem konum hem piyasa bazlı verilir; HCMI metrikleri piyasa bazlıdır: YEK-G / I-REC belgeleri şebeke elektriğinden düşülür ve şebeke tüketimini aşamaz. Soğutucu gaz ya da araç yakıtı bilinmiyorsa HCMI'nın varsayılanı uygulanır: toplam emisyona %1 (ikisi birden bilinmiyorsa %2). Karbon kredileri brüt emisyondan düşülmez.</p>
+      <h3>Kurumsal karbon envanteri — ISO 14064-1</h3>
+      <p>HCMI'nin kapsadığı enerji, araç yakıtı, soğutucu gaz ve dış çamaşırhane kalemleri aynı faturalardan alınır; envanter bunlara HCMI'nin kapsamadığı kalemleri ekleyerek ISO 14064-1:2018'in 1–4. kategorilerine göre düzenlenir. Veri girişi, karbon ayak izi uzmanlarının konaklama tesislerine gönderdiği veri talep formuyla aynı sıradadır (B, B2, C, D, E1, E2, F, G, H, I). Elektrik konum bazlıdır; YEK-G / I-REC mahsubuyla piyasa bazlı toplam ayrıca verilir. Soğutucu gazlar IPCC AR5 GWP değerleriyle hesaplanır. Satın alınan mal, demirbaş ve hizmetler harcama bazlıdır: KDV hariç TL tutar, rapor yılının TCMB ortalama dolar kuruyla (ya da girdiğiniz kurla) dolara, ABD tüketici fiyat endeksiyle 2021 dolarına çevrilir ve US EPA Supply Chain GHG Emission Factors v1.2'nin NAICS faktörüyle (marjlar dahil) çarpılır. Bu tarama düzeyinde bir tahmindir; büyük kalemlerde tedarikçiden ürün karbon ayak izi istemek doğruluğu artırır. Tedarikçi taşıması ton-km ile (yük bilinmiyorsa her sefer dolu bir gidiş-dönüş sayılır), iş seyahatleri ve konaklamalar, su, atık su ve atıklar DESNZ 2025 faktörleriyle; gübre IPCC 2019 Tier 1 yöntemiyle (doğrudan ve dolaylı N₂O, üreden CO₂); dolum miktarı bilinmeyen soğutma cihazlarının kaçağı kurulu şarj × IPCC 2006 kaçak oranıyla hesaplanır. Çıktı taşıması, çalışan ve misafir ulaşımı, kiralanan varlıklar ile 5. ve 6. kategoriler veri talep formunda olmadığı için kapsam dışıdır.</p>
       <h3>Emisyon faktörleri</h3>
       <div class="tblwrap"><table class="t meth-t" id="meth_factors">
         <thead><tr><th scope="col">Kalem</th><th scope="col">Faktör</th><th scope="col">Kaynak</th></tr></thead>
@@ -831,31 +971,33 @@
 </div>
 
 <!-- Hesap modülleri (sıra önemli; tests/helpers/load-hcmi.mjs APP_SCRIPTS ile aynı) -->
-<script src="assets/js/hcmi-data.js?v=6.4.0"></script>
-<script src="assets/js/hcmi-engine.js?v=6.4.0"></script>
-<script src="assets/js/tr-reference.js?v=6.4.0"></script>
-<script src="assets/js/benchmarks.js?v=6.4.0"></script>
-<script src="assets/js/pathway.js?v=6.4.0"></script>
-<script src="assets/js/measures.js?v=6.4.0"></script>
-<script src="assets/js/num-input.js?v=6.4.0"></script>
+<script src="assets/js/hcmi-data.js?v=7.0.0"></script>
+<script src="assets/js/hcmi-engine.js?v=7.0.0"></script>
+<script src="assets/js/tr-reference.js?v=7.0.0"></script>
+<script src="assets/js/benchmarks.js?v=7.0.0"></script>
+<script src="assets/js/pathway.js?v=7.0.0"></script>
+<script src="assets/js/measures.js?v=7.0.0"></script>
+<script src="assets/js/iso-data.js?v=7.0.0"></script>
+<script src="assets/js/iso-inventory.js?v=7.0.0"></script>
+<script src="assets/js/num-input.js?v=7.0.0"></script>
 <!-- Dil: Türkçe / English (i18n.js katmanı + i18n-en.js sözlüğü; ?lang=en ile İngilizce açılır) -->
-<script src="assets/js/turizm/i18n.js?v=6.4.0"></script>
-<script src="assets/js/turizm/i18n-en.js?v=6.4.0"></script>
-<script src="assets/js/turizm/model.js?v=6.4.0"></script>
-<script src="assets/js/turizm/compute.js?v=6.4.0"></script>
-<script src="assets/js/turizm/agency.js?v=6.4.0"></script>
-<script src="assets/js/turizm/texts.js?v=6.4.0"></script>
-<script src="assets/js/turizm/storage.js?v=6.4.0"></script>
-<script src="assets/js/turizm/report.js?v=6.4.0"></script>
-<script src="assets/js/turizm/dashboard.js?v=6.4.0"></script>
+<script src="assets/js/turizm/i18n.js?v=7.0.0"></script>
+<script src="assets/js/turizm/i18n-en.js?v=7.0.0"></script>
+<script src="assets/js/turizm/model.js?v=7.0.0"></script>
+<script src="assets/js/turizm/compute.js?v=7.0.0"></script>
+<script src="assets/js/turizm/agency.js?v=7.0.0"></script>
+<script src="assets/js/turizm/texts.js?v=7.0.0"></script>
+<script src="assets/js/turizm/storage.js?v=7.0.0"></script>
+<script src="assets/js/turizm/report.js?v=7.0.0"></script>
+<script src="assets/js/turizm/dashboard.js?v=7.0.0"></script>
 <!-- Arayüz -->
-<script src="assets/js/turizm/ui.js?v=6.4.0"></script>
-<script src="assets/js/turizm/form.js?v=6.4.0"></script>
-<script src="assets/js/turizm/chart.js?v=6.4.0"></script>
-<script src="assets/js/turizm/render.js?v=6.4.0"></script>
-<script src="assets/js/turizm/dashboard-view.js?v=6.4.0"></script>
-<script src="assets/js/turizm/app.js?v=6.4.0"></script>
+<script src="assets/js/turizm/ui.js?v=7.0.0"></script>
+<script src="assets/js/turizm/form.js?v=7.0.0"></script>
+<script src="assets/js/turizm/chart.js?v=7.0.0"></script>
+<script src="assets/js/turizm/render.js?v=7.0.0"></script>
+<script src="assets/js/turizm/dashboard-view.js?v=7.0.0"></script>
+<script src="assets/js/turizm/app.js?v=7.0.0"></script>
 <!-- Üyelik ve bulut kaydı (Firebase; yüklenemezse hesaplayıcı üyeliksiz çalışır) -->
-<script type="module" src="assets/js/turizm/cloud.js?v=6.4.0"></script>
+<script type="module" src="assets/js/turizm/cloud.js?v=7.0.0"></script>
 </body>
 </html>

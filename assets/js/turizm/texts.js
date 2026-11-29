@@ -74,7 +74,7 @@
     if (!R.usable) { return ''; }
     var out = [
       'Otel Karbon Özeti — ' + (h.name || 'Tesis') + (isNum(h.year) ? ' (' + h.year + ')' : ''),
-      'HCMI ayak izi: ' + t(T.hcmiT) + ' tCO2e · tam envanter ' + t(T.fullT) + ' tCO2e',
+      'HCMI ayak izi: ' + t(T.hcmiT) + ' tCO2e · kurumsal envanter (ISO 14064-1) ' + t(T.fullT) + ' tCO2e',
       'CPOR: ' + f(R.metrics.cpor, 1) + ' kgCO2e/oda-gece — kıyas notu ' + b.grade.letter + ' (' + b.grade.label + ', referans ' + f(b.ref, 1) + ')'
     ];
     if (sc.any && sc.valid) {
@@ -92,6 +92,65 @@
     out.push('Taksonomi hazırlık skoru: ' + R.taxonomy.score + '/100');
     out.push(SIGN);
     return out.join('\n');
+  }
+
+  /** Kurumsal envanter: alt kategorinin yöntem ve kaynak açıklaması (5. adım tablosu ve PDF rapor) */
+  function isoMethod(s, R, sub) {
+    var iso = R.iso, d = iso.detail, has = sub.t > 1e-9, g = R.grid;
+    var keys = sub.parts.map(function (p) { return p.key; }), any = function (re) { return keys.some(function (k) { return re.test(k); }); };
+    if (!has) { return 'Veri girilmedi'; }
+    switch (sub.id) {
+      case '1.1': return 'Yakıt faturaları · HCMI v2.0' + (any(/^fuel:/) ? ' · linyit ve kömür: IPCC 2006, DESNZ 2025' : '');
+      case '1.2': return 'Yakıt kayıtları · HCMI v2.0' + (any(/^fuel:/) ? ' · otogaz ve CNG: DESNZ 2025' : '') + (any(/uplift/) ? ' · HCMI tahmini (+%1)' : '');
+      case '1.4':
+        var m = { manual: 'Servis dolum kayıtları · AR5 GWP', inventory: 'Kurulu şarj × IPCC 2006 kaçak oranı · AR5 GWP (tahmin)', default1pct: 'HCMI tahmini (+%1)', none: '' }[d.refMethod] || '';
+        return (m ? m : '') + (d.co2ExtKg ? (m ? ' · ' : '') + 'yangın söndürücü CO₂ dolumu' : '');
+      case '1.6': return 'Gübre miktarı ve azot oranı · IPCC 2019, Tier 1';
+      case '2.1': return 'Elektrik faturaları · ' + (g.origin === 'tr' ? 'ETKB ' + g.basisYear + ' tüketim noktası faktörü' : 'HCMI v2.0 ülke faktörü');
+      case '2.2': return 'Faturalar · HCMI v2.0';
+      case '3.1': return 'Ton-km · DESNZ 2025' + (any(/^sup:trip/) ? ' · yükü bilinmeyen seferler tam sefer sayıldı' : '');
+      case '3.5': return 'Seyahat kayıtları · DESNZ 2025 (uçuşta ışınımsal etki dahil)';
+      case '4.1': return (any(/^spend:4\.1/) ? 'Harcama bazlı · EPA SEF v1.2 (' + root.NUM.format(iso.rate.usdTry, 2) + ' TL/USD)' : '') + (any(/^water/) ? (any(/^spend:4\.1/) ? ' · ' : '') + 'su: DESNZ 2025' : '') + (any(/F02/) ? ' · ambalajlı su: Fantin vd. 2014' : '');
+      case '4.2': return 'Harcama bazlı · EPA SEF v1.2';
+      case '4.3': return (any(/^waste$/) ? 'Atık kodu ve bertaraf yöntemi · DESNZ 2025' : '') + (any(/wastewater/) ? (any(/^waste$/) ? ' · ' : '') + 'atık su: DESNZ 2025' : '');
+      case '4.5': return (any(/^spend:/) ? 'Harcama bazlı · EPA SEF v1.2' : '') + (any(/laundry/) ? (any(/^spend:/) ? ' · ' : '') + 'dış çamaşırhane: HCMI v2.0' : '');
+    }
+    return '';
+  }
+
+  /**
+   * Kurumsal envanter (ISO 14064-1) JSON parçası: kategori ve alt kategori toplamları, kalem dökümleri.
+   * Eski "fullInventory" alanının yerini alır (totalT aynı anlamda: tüm envanter; artık konum bazlı, AR5 GWP).
+   */
+  function n0(x) { return isNum(x) ? x : 0; }
+  function isoExport(s, R) {
+    var iso = R.iso, h = s.hotel, w = NS.model.wasteTotals(h);
+    if (!iso) { return null; }
+    var d = iso.detail;
+    function rows(list, keys) { return list.map(function (r) { var o = {}; keys.forEach(function (k) { o[k] = typeof r[k] === 'number' ? r2(r[k], 4) : r[k]; }); return o; }); }
+    return {
+      standard: 'ISO 14064-1:2018', gwp: 'IPCC AR5', electricity: 'location-based',
+      totalT: R.usable ? r2(iso.total, 2) : null, marketBasedTotalT: R.usable ? r2(iso.totalMarket, 2) : null,
+      nonHcmiT: r2(iso.extraT, 2), waterWasteT: r2(n0(d.water.t) + n0(d.wastewater.t) + d.waste.reduce(function (a, r) { return a + r.t; }, 0), 2),
+      spendBasedShare: r2(iso.shares.spend, 4), estimateShare: r2(iso.shares.estimate, 4),
+      categories: iso.cats.map(function (c) {
+        return { id: c.id, name: c.tr, t: r2(c.t, 3), subcategories: c.subs.map(function (u) {
+          return { id: u.id, name: u.tr, t: r2(u.t, 3), parts: u.parts.map(function (p) { return { label: p.label, t: r2(p.t, 4), fromHcmi: p.hcmi, quality: p.dq, source: p.src }; }) };
+        }) };
+      }),
+      spendRate: { usdTry: iso.rate.usdTry, custom: iso.rate.custom, year: iso.rate.yearUsed, cpiRatioTo2021: r2(iso.rate.cpiRatio, 5), factors: 'US EPA Supply Chain GHG Emission Factors v1.2 (with margins)' },
+      water: { m3: h.extras.waterM3, wastewaterM3: r2(d.wastewater.m3, 1), wastewaterMeasured: d.wastewater.given },
+      waste: { totalT: r2(w.totalT, 3), landfillT: r2(w.landfillT, 3), divertedT: r2(w.divertedT, 3), burnedT: r2(w.burnedT, 3),
+               items: rows(d.waste, ['id', 'ewc', 'label', 'kg', 'method', 'ef', 't']) },
+      refrigerants: { method: d.refMethod, gases: rows(d.gasByType, ['gas', 'label', 'kg', 'gwp', 't', 'hcmi']), fireExtinguisherCo2Kg: d.co2ExtKg },
+      fuels: rows(d.fuels, ['key', 'qty', 'unit', 'ef', 't']),
+      fertilisers: rows(d.fert, ['id', 'label', 'kg', 'nPct', 'nKg', 't']),
+      suppliers: h.inv.suppliers.map(function (r, i) { var c = d.suppliers[i] || {}; return { group: r.group, firm: r.firm, km: r.km, vehicle: r.vehicle, fuel: r.fuel, cold: r.cold, trips: r.trips, loadT: r.loadT, annualT: r.annualT, method: c.method || null, t: isNum(c.t) ? r2(c.t, 4) : null }; }),
+      travel: h.inv.travel.map(function (r, i) { var c = d.travel[i] || {}; return { kind: r.kind, desc: r.desc, from: r.from, to: r.to, country: r.country, n: r.n, km: r.km, nights: r.nights, roundTrip: r.rt, t: isNum(c.t) ? r2(c.t, 4) : null }; }),
+      goods: rows(d.goods, ['id', 'label', 'value', 'unit', 'naics', 'ef', 't']),
+      capital: rows(d.capital, ['id', 'label', 'value', 'unit', 'naics', 'ef', 't']),
+      services: rows(d.services, ['id', 'label', 'value', 'unit', 'naics', 'ef', 't'])
+    };
   }
 
   /** JSON çıktısı (yazılım ekipleri ve Commited için) */
@@ -128,8 +187,7 @@
         carbonPerOccupiedRoomKg: r2(m.cpor, 2), meetingPerM2PerHourKg: r2(m.meetH, 5), meetingPerM2PerYearKg: r2(m.meetY, 2),
         renewableElectricityPct: r2(R.renewable.elecPct, 2), renewableEnergyPct: r2(R.renewable.energyPct, 2)
       } : null,
-      fullInventory: { totalT: r2(R.totals.fullT, 2), waterWasteT: r2(R.totals.extrasT, 2),
-                       water: { m3: h.extras.waterM3 }, waste: { landfillT: h.extras.wasteLandfillT, recycledT: h.extras.wasteRecycledT } },
+      fullInventory: isoExport(s, R),
       intensity: { kgCo2ePerM2: r2(I.co2m2, 2), kwhPerM2: r2(I.kwhm2, 1), litresWaterPerRoomNight: r2(I.waterL, 0),
                    wasteKgPerOccupiedRoom: r2(I.wasteKg, 2), areaBasis: I.areaBasis },
       benchmark: { source: 'CHSB 2026 Türkiye', segment: h.segment, referenceCporKg: R.bench.ref, customReference: R.bench.refIsCustom,
@@ -178,6 +236,6 @@
 
   function whatsappUrl(text) { return 'https://wa.me/?text=' + encodeURIComponent(text || ''); }
 
-  NS.texts = { declaration: declaration, executive: executive, exportObject: exportObject, agencySummary: agencySummary, whatsappUrl: whatsappUrl,
+  NS.texts = { declaration: declaration, executive: executive, exportObject: exportObject, agencySummary: agencySummary, whatsappUrl: whatsappUrl, isoMethod: isoMethod, isoExport: isoExport,
                fmt: { f: f, t: t, tl: tl, pct01: pct01, pct100: pct100 } };
 })(typeof globalThis !== 'undefined' ? globalThis : self);
