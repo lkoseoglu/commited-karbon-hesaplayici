@@ -133,6 +133,16 @@ footer a{color:var(--rotary);text-decoration:none}
   .card{padding:20px 16px}.simrow{grid-template-columns:1fr 100px 52px;gap:8px;font-size:.84rem}
   .stat{grid-template-columns:1fr;gap:8px}.tip .save{font-size:.9rem}
 }
+
+.bankbox{border:1px solid #d8e6dd;background:#f6fbf8;border-radius:12px;padding:14px 16px;margin:14px 0}
+.bankbox h3{margin:0 0 10px;font-size:1rem}
+.bankrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed #d8e6dd}
+.bankrow:first-of-type{border-top:0}
+.bankrow .lbl{font-size:.78rem;color:#5b6b63}
+.bankrow .val{font-weight:600;word-break:break-all}
+.bankrow .iban{font-family:ui-monospace,Menlo,Consolas,monospace}
+.copybtn{flex-shrink:0;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:8px;padding:6px 12px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.copybtn.ok{background:var(--green);color:#fff}
 </style>
 </head>
 <body>
@@ -292,7 +302,13 @@ footer a{color:var(--rotary);text-decoration:none}
       </div>
       <div class="field"><label>Not <small>(opsiyonel)</small></label><textarea id="d_note" rows="2" placeholder="Fidanlar bir anıya adansın mı? Fatura bilgisi vb."></textarea></div>
 
-      <div class="callout leaf">Bağış talebin Rotary 2440. Bölge / Commited yöneticisine <b>e-posta ile iletilir</b>; ödeme bu sayfada alınmaz. Yönetici seninle iletişime geçip fidanların dikimini organize eder.</div>
+      <div class="bankbox" id="bankBox">
+  <h3>Banka Bilgileri</h3>
+  <div class="bankrow"><div><div class="lbl">Hesap sahibi</div><div class="val">İzmir Mavişehir Rotary Derneği</div></div></div>
+  <div class="bankrow"><div><div class="lbl">IBAN</div><div class="val iban">TR46 0006 4000 0013 4850 0867 71</div></div><button type="button" class="copybtn" data-copy="TR460006400000134850086771">IBAN kopyala</button></div>
+  <div class="bankrow"><div><div class="lbl">Açıklama</div><div class="val">Bağış</div></div><button type="button" class="copybtn" data-copy="Bağış">Kopyala</button></div>
+</div>
+<div class="callout leaf">Bağış talebin Rotary 2440. Bölge / Commited yöneticisine <b>e-posta ile iletilir</b>; ödeme bu sayfada alınmaz. Yönetici seninle iletişime geçip fidanların dikimini organize eder.</div>
       <div class="btnrow">
         <button class="btn leaf" id="donateBtn">🌱 Bağış talebi gönder</button>
       </div>
@@ -1020,6 +1036,12 @@ setInterval(postHeight, 1200);
   initFirebase();
   postHeight();
 })();
+</script>
+
+<script>
+(function(){function fb(t){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
+document.addEventListener("click",function(e){var b=e.target.closest(".copybtn");if(!b)return;var t=b.getAttribute("data-copy"),orig=b.getAttribute("data-label")||b.textContent;b.setAttribute("data-label",orig);function done(){b.textContent="Kopyalandı ✓";b.classList.add("ok");setTimeout(function(){b.textContent=orig;b.classList.remove("ok")},1800)}
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){if(fb(t))done()})}else if(fb(t))done()});})();
 </script>
 </body>
 </html>
