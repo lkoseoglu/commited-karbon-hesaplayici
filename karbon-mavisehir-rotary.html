@@ -294,9 +294,12 @@ footer a{color:var(--rotary);text-decoration:none}
         <div class="treegrid" id="d_grid" aria-hidden="true"></div>
       </div>
 
-      <div class="grid2">
-        <div class="field"><label>Bağışlamak istediğin ağaç sayısı</label><input type="number" id="d_count" min="1" value="1"></div>
-        <div class="field"><label>Ad soyad</label><input type="text" id="d_name" placeholder="Adın soyadın"></div>
+      <h3 style="margin:18px 0 4px">Bağışını skorborda bildir</h3>
+<p class="mini" style="margin:0 0 10px">Hangi kulüp adına bağış yaptığını bize bildir; bağışın kulübünün skoruna eklensin.</p>
+<div class="grid2">
+        <div class="field"><label>Bağışlanan ağaç sayısı</label><input type="number" id="d_count" min="1" value="1"></div>
+        <div class="field"><label>Bağış tutarı (TL) <small>(opsiyonel)</small></label><input type="number" id="d_amount" min="0" step="1" placeholder="ör. 840"></div>
+    <div class="field"><label>Ad soyad</label><input type="text" id="d_name" placeholder="Adın soyadın"></div>
         <div class="field"><label>E-posta</label><input type="email" id="d_email" placeholder="ornek@eposta.com"></div>
         <div class="field"><label>Telefon <small>(opsiyonel)</small></label><input type="tel" id="d_phone" placeholder="05xx xxx xx xx"></div>
       </div>
@@ -308,9 +311,9 @@ footer a{color:var(--rotary);text-decoration:none}
   <div class="bankrow"><div><div class="lbl">IBAN</div><div class="val iban">TR46 0006 4000 0013 4850 0867 71</div></div><button type="button" class="copybtn" data-copy="TR460006400000134850086771">IBAN kopyala</button></div>
   <div class="bankrow"><div><div class="lbl">Açıklama</div><div class="val">Bağış</div></div><button type="button" class="copybtn" data-copy="Bağış">Kopyala</button></div>
 </div>
-<div class="callout leaf">Bağış talebin Rotary 2440. Bölge / Commited yöneticisine <b>e-posta ile iletilir</b>; ödeme bu sayfada alınmaz. Yönetici seninle iletişime geçip fidanların dikimini organize eder.</div>
+<div class="callout leaf">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir, kulübünün <b>skorboard</b>una işleyelim. Kurumsal bağışlar ve <b>vergi indirimi (bağış makbuzu)</b> için seninle iletişime geçeceğiz.</div>
       <div class="btnrow">
-        <button class="btn leaf" id="donateBtn">🌱 Bağış talebi gönder</button>
+        <button class="btn leaf" id="donateBtn">Bağışımı bildir</button>
       </div>
       <p class="mini" id="donateMsg" style="margin-top:8px"></p>
     </div>
@@ -842,11 +845,12 @@ document.getElementById('donateBtn').onclick=async()=>{
   const email=document.getElementById('d_email').value.trim();
   const phone=document.getElementById('d_phone').value.trim();
   const note=document.getElementById('d_note').value.trim();
+  const amount = (document.getElementById('d_amount')||{}).value||'';
   if(!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent='Lütfen adını ve geçerli bir e-posta adresini gir.'; return; }
   btn.disabled=true; msg.textContent='Gönderiliyor…';
 
   const rec={
-    name, email, phone, note, trees:count,
+    name, email, phone, note, trees:count, amount,
     footprint: lastResult? +lastResult.total.toFixed(2) : null,
     committee: lastResult? (lastResult.committee||'') : '',
     uid: user? user.uid : 'anonim',
@@ -862,12 +866,14 @@ document.getElementById('donateBtn').onclick=async()=>{
     const res=await fetch(MAIL_ENDPOINT,{
       method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
       body: JSON.stringify({
-        _subject:'🌳 Ağaç bağış talebi — '+name+' ('+count+' ağaç)',
+        _subject:'🌳 Bağış bildirimi — '+name+' ('+count+' ağaç)',
         _template:'table',
+        _autoresponse: 'Merhaba, bağış bildirimin bize ulaştı, teşekkür ederiz! Bağışın, seçtiğin kulübün adına skorboarda işlenecek. Kurumsal bağışlar ve vergi indirimi (bağış makbuzu) için seninle ayrıca iletişime geçeceğiz. — Rotary 2440. Bölge × Commited',
         _cc:'aslimusal@egesis.com.tr',
         name, email, telefon:phone||'-',
         'Bagis adedi':count,
         'Ayak izi (ton CO2e/yil)': rec.footprint!=null? rec.footprint : '-',
+        'Bağış tutarı (TL)': amount||'-',
         'Kulüp': rec.committee||'-',
         'Not': note||'-',
         'Kaynak':'Rotary 2440. Bolge karbon hesaplayici'
@@ -878,7 +884,7 @@ document.getElementById('donateBtn').onclick=async()=>{
 
   btn.disabled=false;
   if(mailed||saved){
-    msg.innerHTML='✅ Talebin alındı! <b>'+count+' ağaç</b> için en kısa sürede seninle iletişime geçeceğiz. Teşekkürler 🌳';
+    msg.innerHTML = 'Bildirimin alındı, teşekkürler! E-posta adresine bir onay gönderdik. Kurumsal bağış ve vergi indirimi için seninle iletişime geçeceğiz.';
   }else{
     const body=encodeURIComponent('Ad: '+name+'\nE-posta: '+email+'\nTelefon: '+(phone||'-')+'\nAğaç adedi: '+count+'\nAyak izi: '+(rec.footprint||'-')+' ton\nKulüp: '+(rec.committee||'-')+'\nNot: '+(note||'-'));
     msg.innerHTML='Otomatik gönderim yapılamadı. <a href="mailto:'+ADMIN_EMAIL+'?subject='+encodeURIComponent('Agac bagis talebi - '+name)+'&body='+body+'">Buraya tıklayarak e-posta ile gönderebilirsin.</a>';
