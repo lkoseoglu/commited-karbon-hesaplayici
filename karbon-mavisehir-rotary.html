@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mavişehir Rotary Kulübü — Karbon Ayak İzi Hesaplayıcısı</title>
-<meta name="description" content="Mavişehir Rotary Kulübü üyeleri için kişisel karbon ayak izi hesaplayıcı, kulüpler arası skorboard ve ağaç bağışı. Ücretsiz, oyunlaştırılmış.">
+<title>Rotary 2440. Bölge — Karbon Ayak İzi Hesaplayıcısı</title>
+<meta name="description" content="Rotary 2440. Bölge üyeleri için kişisel karbon ayak izi hesaplayıcı, kulüpler arası skorboard ve ağaç bağışı. Ücretsiz, oyunlaştırılmış.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -142,7 +142,7 @@ footer a{color:var(--rotary);text-decoration:none}
     <div class="top">
       <div class="brand">
         <svg class="gear" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" stroke="#F7A81B" stroke-width="2.4"/><circle cx="12" cy="12" r="1.6" fill="#F7A81B"/><g stroke="#F7A81B" stroke-width="2.4"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></g></svg>
-        <span>Mavişehir Rotary Kulübü × Commited</span>
+        <span>Rotary 2440. Bölge × Commited</span>
       </div>
       <span class="badge">🆓 %100 Ücretsiz</span>
     </div>
@@ -292,7 +292,7 @@ footer a{color:var(--rotary);text-decoration:none}
       </div>
       <div class="field"><label>Not <small>(opsiyonel)</small></label><textarea id="d_note" rows="2" placeholder="Fidanlar bir anıya adansın mı? Fatura bilgisi vb."></textarea></div>
 
-      <div class="callout leaf">Bağış talebin Mavişehir Rotary Kulübü / Commited yöneticisine <b>e-posta ile iletilir</b>; ödeme bu sayfada alınmaz. Yönetici seninle iletişime geçip fidanların dikimini organize eder.</div>
+      <div class="callout leaf">Bağış talebin Rotary 2440. Bölge / Commited yöneticisine <b>e-posta ile iletilir</b>; ödeme bu sayfada alınmaz. Yönetici seninle iletişime geçip fidanların dikimini organize eder.</div>
       <div class="btnrow">
         <button class="btn leaf" id="donateBtn">🌱 Bağış talebi gönder</button>
       </div>
@@ -347,7 +347,7 @@ footer a{color:var(--rotary);text-decoration:none}
   </div>
 
   <footer>
-    <p>Mavişehir Rotary Kulübü · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı · Ücretsiz</p>
+    <p>Rotary 2440. Bölge · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı · Ücretsiz</p>
   </footer>
 </div>
 
@@ -736,7 +736,7 @@ function drawShareCard(r){
 
   x.fillStyle='#ffffff'; x.textAlign='left';
   x.font='800 34px Inter, Arial, sans-serif';
-  x.fillText('MAVİŞEHİR ROTARY KULÜBÜ', 190, 108);
+  x.fillText('ROTARY 2440. BÖLGE', 190, 108);
   x.fillStyle='rgba(255,255,255,.75)'; x.font='600 26px Inter, Arial, sans-serif';
   x.fillText('× Commited · Karbonsuz Mutluyum', 190, 148);
 
@@ -779,7 +779,7 @@ function roundRect(x,px,py,w,h,r,fill,stroke){
 }
 function shareText(){
   const r=lastResult; if(!r) return '';
-  return 'Karbon ayak izimi ölçtüm: '+r.total.toFixed(1)+' ton CO₂e/yıl · Yeşil Skor '+r.score+'/1000 ('+rankOf(r.score)+'). Mavişehir Rotary Kulübü × Commited hesaplayıcısıyla sen de 2 dakikada ölç: ';
+  return 'Karbon ayak izimi ölçtüm: '+r.total.toFixed(1)+' ton CO₂e/yıl · Yeşil Skor '+r.score+'/1000 ('+rankOf(r.score)+'). Rotary 2440. Bölge × Commited hesaplayıcısıyla sen de 2 dakikada ölç: ';
 }
 document.getElementById('dlCard').onclick=()=>{
   const cv=document.getElementById('shareCanvas');
@@ -854,7 +854,7 @@ document.getElementById('donateBtn').onclick=async()=>{
         'Ayak izi (ton CO2e/yil)': rec.footprint!=null? rec.footprint : '-',
         'Kulüp': rec.committee||'-',
         'Not': note||'-',
-        'Kaynak':'Mavisehir Rotary karbon hesaplayici'
+        'Kaynak':'Rotary 2440. Bolge karbon hesaplayici'
       })
     });
     mailed=res.ok;
