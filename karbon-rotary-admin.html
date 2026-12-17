@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Mavişehir Rotary — Ağaç Bağışı Talepleri (Yönetim)</title>
+<title>Mavişehir Rotary — Fidan Bağışı Talepleri (Yönetim)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
 
   <div class="hero">
     <div class="brand">☀️ Mavişehir Rotary Kulübü × Commited</div>
-    <h1>🌳 Ağaç Bağışı Talepleri</h1>
+    <h1>🌳 Fidan Bağışı Talepleri</h1>
     <p>Yönetim ekranı — kayıtları yalnızca yetkili hesaplar görebilir.</p>
     <div class="row" style="margin-top:14px">
       <button class="btn primary" id="loginBtn">Google ile giriş</button>
@@ -70,7 +70,7 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
     <div class="card">
       <div class="stats">
         <div class="stat"><b id="k_total">0</b><span>Toplam talep</span></div>
-        <div class="stat"><b id="k_trees">0</b><span>Talep edilen ağaç</span></div>
+        <div class="stat"><b id="k_trees">0</b><span>Talep edilen fidan</span></div>
         <div class="stat"><b id="k_open">0</b><span>Bekleyen</span></div>
         <div class="stat"><b id="k_done">0</b><span>Dikildi</span></div>
       </div>
@@ -88,7 +88,7 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
       <div class="scrollx">
         <table>
           <thead><tr>
-            <th>Tarih</th><th>Üye</th><th>İletişim</th><th>Ağaç</th><th>Ayak izi</th><th>Not</th><th>Durum</th>
+            <th>Tarih</th><th>Üye</th><th>İletişim</th><th>Fidan</th><th>Ayak izi</th><th>Not</th><th>Durum</th>
           </tr></thead>
           <tbody id="rows"></tbody>
         </table>
@@ -220,7 +220,7 @@ async function setStatus(id, st){
 }
 
 $('csvBtn').onclick = () => {
-  const head = ['Tarih','Ad','E-posta','Telefon','Komite','Agac','AyakIzi','Not','Durum'];
+  const head = ['Tarih','Ad','E-posta','Telefon','Komite','Fidan','AyakIzi','Not','Durum'];
   const rows = all.map(r => [fmt(r.createdAt), r.name, r.email, r.phone, r.committee,
                              r.trees, r.footprint, r.note, (r.status||'yeni')]);
   const csv = [head].concat(rows)
@@ -228,7 +228,7 @@ $('csvBtn').onclick = () => {
     .join('\n');
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
-  a.href = url; a.download = 'rotary-agac-bagis.csv'; a.click();
+  a.href = url; a.download = 'rotary-fidan-bagis.csv'; a.click();
   URL.revokeObjectURL(url);
 };
 </script>
