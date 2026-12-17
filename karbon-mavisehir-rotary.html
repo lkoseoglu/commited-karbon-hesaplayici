@@ -314,7 +314,7 @@ footer a{color:var(--rotary);text-decoration:none}
   <div class="bankrow"><div><div class="lbl">IBAN</div><div class="val iban">TR46 0006 4000 0013 4850 0867 71</div></div><button type="button" class="copybtn" data-copy="TR460006400000134850086771">IBAN kopyala</button></div>
   <div class="bankrow"><div><div class="lbl">Açıklama</div><div class="val">Bağış</div></div><button type="button" class="copybtn" data-copy="Bağış">Kopyala</button></div>
 </div>
-<div class="callout leaf">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir, kulübünün <b>skorboard</b>una işleyelim. Kurumsal bağışlar ve <b>vergi indirimi (bağış makbuzu)</b> için seninle iletişime geçeceğiz.</div>
+<div class="callout leaf">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir; bağışlar <b>skorborda haftalık olarak</b> kulübünün toplamına işlenir. Kurumsal bağışlar ve <b>vergi indirimi (bağış makbuzu)</b> için seninle iletişime geçeceğiz.</div>
       <div class="btnrow">
         <button class="btn leaf" id="donateBtn">Bağışımı bildir</button>
       </div>
@@ -330,6 +330,7 @@ footer a{color:var(--rotary);text-decoration:none}
         <div class="b"><div class="n" id="s_members">–</div><div class="l">Katılan üye</div></div>
         <div class="b"><div class="n" id="s_avg">–</div><div class="l">Ortalama ton CO₂e</div></div>
         <div class="b"><div class="n" id="s_best">–</div><div class="l">En yüksek skor</div></div>
+        <div class="b"><div class="n" id="s_trees">–</div><div class="l">İşlenen fidan</div></div>
       </div>
       <div class="lbtabs">
         <div class="lbtab active" data-lb="score">🟢 Yeşil Skor</div>
@@ -339,7 +340,10 @@ footer a{color:var(--rotary);text-decoration:none}
       <div id="lbWrap">
         <table><thead><tr><th>#</th><th id="lbcol0">Üye</th><th id="lbcol">Skor</th><th id="lbcol2">Rozet</th></tr></thead><tbody id="lbBody"><tr><td colspan="4" class="mini">Yükleniyor…</td></tr></tbody></table>
       </div>
-      <p class="mini" style="margin-top:10px">Sıralama tüm üyelerde ortaktır ve canlı güncellenir. Skorunu görmek için Hesapla sekmesinden kaydet.</p>
+      <div class="callout leaf" style="margin-top:12px">
+        <div id="boardProcessed">Üye skorları anında güncellenir. <b>Fidan bağışları skorborda haftalık olarak işlenir.</b></div>
+        <div class="mini" style="margin-top:4px">Skorunu görmek için Hesapla sekmesinden kaydet; bağışını bildirdiğinde kulübünün toplamına ilk haftalık işlemede eklenir.</div>
+      </div>
     </div>
 
     <div class="card hidden" id="histCard">
@@ -391,6 +395,7 @@ async function loadFirebaseSdk(){
    ========================================================= */
 const COL          = "rotary_mavisehir";        // skorboard koleksiyonu
 const COL_DONATE   = "rotary_mavisehir_bagis";  // bağış talepleri koleksiyonu
+const BOARD_DOC    = "rotary_mavisehir_board";   // config/<bu doc>: haftalik isleme bilgisi (yonetim ekrani yazar)
  const ADMIN_EMAIL   = "levent.koseoglu@commited.app"; // bagis talebi bu adrese gider
 const MAIL_ENDPOINT= "https://formsubmit.co/ajax/" + ADMIN_EMAIL; // ücretsiz form->e-posta servisi
 const PAGE_URL     = "https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs";
@@ -976,8 +981,34 @@ function renderHistory(){
    Skorboard
    ========================================================= */
 let lbMode='score', lbCache=[];
+let boardMeta=null;
+
+/* config/rotary_mavisehir_board: bagislarin skorborda en son ne zaman islendigi
+   ve kulup bazli islenen fidan toplamlari. Yonetim ekrani yazar, bu sayfa okur. */
+async function loadBoardMeta(){
+  if(!fbOk) return;
+  try{ const s=await getDoc(doc(db,'config',BOARD_DOC)); boardMeta = s.exists()? (s.data()||null) : null; }
+  catch(e){ boardMeta=null; }
+  renderBoardMeta();
+}
+function fmtDateTR(ms){
+  const d=new Date(Number(ms)||0);
+  return (!ms||isNaN(d.getTime())) ? '' : d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+}
+function renderBoardMeta(){
+  const el=document.getElementById('boardProcessed');
+  if(el){
+    const d=fmtDateTR(boardMeta&&boardMeta.lastProcessedAt);
+    el.innerHTML='Üye skorları anında güncellenir. <b>Fidan bağışları skorborda haftalık olarak işlenir</b>'
+      + (d? ' · <b>Son işleme: '+d+'</b>.' : '; ilk işleme yakında.');
+  }
+  const st=document.getElementById('s_trees');
+  if(st){ const t=Number(boardMeta&&boardMeta.totalTrees)||0; st.textContent = t? t.toLocaleString('tr-TR') : '–'; }
+}
+
 async function loadBoard(){
   if(!fbOk) return;
+  await loadBoardMeta();
   try{
     const snap=await getDocs(query(collection(db,COL), orderBy('score','desc'), limit(300)));
     lbCache=snap.docs.map(d=>d.data());
@@ -998,7 +1029,8 @@ function teamRows(){
     (map[k]=map[k]||{name:k,n:0,score:0,fp:0,pts:0,badges:{}});
     const t=map[k]; t.n++; t.score+=(d.score||0); t.fp+=(d.footprint||0); t.pts+=(d.points||0);
   });
-  return Object.values(map).map(t=>({...t, avgScore:Math.round(t.score/t.n), avgFp:t.fp/t.n}))
+  const don=(boardMeta&&boardMeta.clubs)||{};
+  return Object.values(map).map(t=>({...t, avgScore:Math.round(t.score/t.n), avgFp:t.fp/t.n, trees:Number((don[t.name]||{}).trees)||0}))
                            .sort((a,b)=>b.avgScore-a.avgScore);
 }
 function renderBoard(){
@@ -1011,7 +1043,7 @@ function renderBoard(){
     body.innerHTML = rows.map((t,i)=>{
       const rk=i+1, cls=rk===1?'top1':rk===2?'top2':rk===3?'top3':'';
       const me = myDoc && myDoc.committee===t.name ? 'me':'';
-      return `<tr class="${me}"><td class="rk ${cls}">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk}</td><td><b>${esc(t.name)}</b><div class="mini">${t.n} üye · ${t.pts} puan</div></td><td><b>${t.avgScore}</b></td><td>${t.avgFp.toFixed(1)} t</td></tr>`;
+      return `<tr class="${me}"><td class="rk ${cls}">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk}</td><td><b>${esc(t.name)}</b><div class="mini">${t.n} üye · ${t.pts} puan${t.trees? ' · 🌳 '+t.trees+' fidan':''}</div></td><td><b>${t.avgScore}</b></td><td>${t.avgFp.toFixed(1)} t</td></tr>`;
     }).join('') || '<tr><td colspan="4" class="mini">Henüz kulüp bilgisi girilmemiş. Hesapla sekmesinde kulübünü seç ve kaydet.</td></tr>';
     postHeight(); return;
   }

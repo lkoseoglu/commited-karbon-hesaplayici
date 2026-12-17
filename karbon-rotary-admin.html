@@ -43,6 +43,9 @@ tbody tr:hover{background:#fafcff}
 .scrollx{overflow-x:auto}
 .note{max-width:260px}
 h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
+.s-islendi{background:#e7f0ff;color:#17458f}
+.frm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.frm .search{min-width:150px}
 </style>
 </head>
 <body>
@@ -76,6 +79,41 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
       </div>
     </div>
 
+    <div class="card" id="boardCard">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h2 style="margin:0">⚙️ Skorboard işleme (haftalık)</h2>
+        <span class="mini" id="b_last">Son işleme: —</span>
+      </div>
+      <div class="mini" style="margin-bottom:12px">
+        Üye skorları hesaplayıcıda canlı güncellenir; <b>fidan bağışları</b> otomatik işlenmez — buradan kulüp toplamına eklenir.
+        Kaydettiğin anda hesaplayıcı sayfasındaki <b>&ldquo;Son işleme&rdquo;</b> tarihi de güncellenir.
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="b_trees">0</b><span>İşlenmiş fidan</span></div>
+        <div class="stat"><b id="b_amount">0</b><span>İşlenmiş tutar (TL)</span></div>
+        <div class="stat"><b id="b_pending">0</b><span>Skorborda işlenmemiş talep</span></div>
+      </div>
+
+      <div class="frm">
+        <select class="search" id="b_club" style="min-width:260px"></select>
+        <input class="search" type="number" id="b_count" placeholder="Fidan adedi" style="min-width:130px">
+        <input class="search" type="text" id="b_note" placeholder="Not (ör. 15.12 havale)" style="min-width:190px">
+        <button class="btn primary sm" id="b_add">Kulübe ekle</button>
+        <button class="btn sec sm" id="b_stamp">Sadece işleme tarihini güncelle</button>
+      </div>
+      <div class="mini">Bankadan gelen ama sitede bildirilmemiş bağışları buradan girebilirsin. Düzeltme için eksi değer yazabilirsin (ör. -5). Tutar, adet × <b id="b_price">120</b> TL olarak hesaplanır.</div>
+      <div class="mini" id="b_msg" style="margin-top:6px"></div>
+
+      <div class="scrollx" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Kulüp</th><th>İşlenen fidan</th><th>Tutar (TL)</th><th>Son güncelleme</th></tr></thead>
+          <tbody id="b_rows"></tbody>
+        </table>
+      </div>
+      <div id="b_empty" class="mini" style="padding:12px 4px">Henüz skorborda işlenmiş bağış yok.</div>
+    </div>
+
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0">Talepler</h2>
@@ -106,13 +144,96 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
          setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, query, orderBy, limit, doc, updateDoc }
+import { getFirestore, collection, getDocs, query, orderBy, limit, doc, getDoc, setDoc, updateDoc }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ==========================================================
    AYARLAR
    ========================================================== */
 const COL_DONATE = "rotary_mavisehir_bagis";
+const BOARD_DOC  = "rotary_mavisehir_board";   // config/<bu doc> — hesaplayici sayfasi bu dokumani okur
+const TREE_PRICE_TL = 120;                     // karbon-mavisehir-rotary.html ile ayni olmali
+/* Kulup listesi karbon-mavisehir-rotary.html icindeki CLUBS dizisinin kopyasidir;
+   orada bir kulup eklenirse buraya da ekleyin (isimler birebir ayni olmali). */
+const CLUBS = [
+  {
+    group: "Rotary Kulüpleri (İzmir)",
+    items: [
+      "Çeşme Rotary Kulübü",
+      "İzmir 100. Yıl Güzelbahçe Rotary Kulübü",
+      "İzmir Agora Rotary Kulübü",
+      "İzmir Alsancak Rotary Kulübü",
+      "İzmir Bornova Rotary Kulübü",
+      "İzmir Bostanlı Rotary Kulübü",
+      "İzmir Buca Rotary Kulübü",
+      "İzmir Çakabey Rotary Kulübü",
+      "İzmir Centennial Rotary Kulübü",
+      "İzmir Çiğli Rotary Kulübü",
+      "İzmir Denizyıldızı Rotary Kulübü",
+      "İzmir Dokuz Eylül Rotary Kulübü",
+      "İzmir Efes Rotary Kulübü",
+      "İzmir Ege Rotary Kulübü",
+      "İzmir Fikir Sanat Rotary Kulübü",
+      "İzmir Göztepe Rotary Kulübü",
+      "İzmir Gündoğdu Rotary Kulübü",
+      "İzmir Güzelyalı Rotary Kulübü",
+      "İzmir Karabağlar Çalıkuşu Rotary Kulübü",
+      "İzmir Karşıyaka Rotary Kulübü",
+      "İzmir Konak Rotary Kulübü",
+      "İzmir Kordon Rotary Kulübü",
+      "İzmir Kültürel Miras Rotary Kulübü",
+      "İzmir Kültürpark Rotary Kulübü",
+      "İzmir Kurumsal Rotary Kulübü",
+      "İzmir Longevity Sağlıklı Yaşam Rotary Kulübü",
+      "İzmir Mavişehir Rotary Kulübü",
+      "İzmir Naturel Rotary Kulübü",
+      "İzmir Rotary Kulübü",
+      "İzmir Sahilevleri Rotary Kulübü",
+      "İzmir Smyrna Rotary Kulübü",
+      "İzmir Terra Madre Rotary Kulübü",
+      "İzmir Varyant Rotary Kulübü",
+      "İzmir Wellbeing Rotary Kulübü",
+      "Phokaia Rotary Kulübü",
+      "Urla Rotary Kulübü"
+    ]
+  },
+  {
+    group: "Rotaract Kulüpleri (İzmir)",
+    items: [
+      "Agora Rotaract Kulübü",
+      "Alsancak Rotaract Kulübü",
+      "Bornova Rotaract Kulübü",
+      "Bostanlı Rotaract Kulübü",
+      "Buca Rotaract Kulübü",
+      "Çalıkuşu Rotaract Kulübü",
+      "Çiğli Rotaract Kulübü",
+      "Dokuz Eylül Rotaract Kulübü",
+      "Efes Rotaract Kulübü",
+      "Ege Rotaract Kulübü",
+      "Göztepe Rotaract Kulübü",
+      "Gündoğdu Rotaract Kulübü",
+      "Güzelbahçe Rotaract Kulübü",
+      "Güzelyalı Rotaract Kulübü",
+      "İyonya Rotaract Kulübü",
+      "İzmir Ekonomi Rotaract Kulübü",
+      "İzmir Rotaract Kulübü",
+      "Karşıyaka Rotaract Kulübü",
+      "Konak Rotaract Kulübü",
+      "Kordon Rotaract Kulübü",
+      "Kültürpark Rotaract Kulübü",
+      "Mavişehir Rotaract Kulübü",
+      "Naturel Rotaract Kulübü",
+      "Smyrna Rotaract Kulübü",
+      "Urla Rotaract Kulübü"
+    ]
+  },
+  {
+    group: "Diğer",
+    items: [
+      "Diğer kulüp / konuk"
+    ]
+  }
+];
 const ADMINS = ["levent.koseoglu@commited.app","commitedapp@gmail.com",
                 "lkoseoglu@hotmail.com","aslimusal@egesis.com.tr"];
 const firebaseConfig = {
@@ -130,8 +251,9 @@ const db   = getFirestore(app);
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 
 const $ = id => document.getElementById(id);
-const LABEL = { yeni:'Yeni', iletisim:'İletişime geçildi', dikildi:'Dikildi' };
+const LABEL = { yeni:'Yeni', iletisim:'İletişime geçildi', dikildi:'Dikildi', islendi:'Skorborda işlendi' };
 let all = [];
+let board = null;   // config/rotary_mavisehir_board icerigi
 
 $('loginBtn').onclick = async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
@@ -150,8 +272,112 @@ onAuthStateChanged(auth, async u => {
   if (u) $('who').textContent = 'Merhaba, ' + (u.displayName || mail);
   $('denied').classList.toggle('hidden', !(u && !ok));
   $('panel').classList.toggle('hidden', !ok);
-  if (ok) await load();
+  if (ok) { clubOptions(); await loadBoardDoc(); await load(); }
 });
+
+/* ==========================================================
+   SKORBOARD İŞLEME (haftalık)
+   config/rotary_mavisehir_board dokumani: hesaplayici sayfasi bunu okuyup
+   "Son işleme" tarihini ve kulup bazli islenen fidan sayilarini gosterir.
+   ========================================================== */
+function clubOptions(){
+  $('b_club').innerHTML = '<option value="">Kulüp seç…</option>' + CLUBS.map(g =>
+    '<option disabled>── ' + esc(g.group) + ' ──</option>' +
+    g.items.map(c => '<option>' + esc(c) + '</option>').join('')
+  ).join('');
+  $('b_price').textContent = TREE_PRICE_TL;
+}
+
+async function loadBoardDoc(){
+  try {
+    const s = await getDoc(doc(db, 'config', BOARD_DOC));
+    board = s.exists() ? (s.data() || {}) : {};
+  } catch(e){
+    board = {};
+    $('b_msg').textContent = 'İşleme kaydı okunamadı: ' + e.message;
+  }
+  renderBoard();
+}
+
+function renderBoard(){
+  const clubs = (board && board.clubs) || {};
+  const keys = Object.keys(clubs).filter(k => (Number(clubs[k].trees)||0) !== 0);
+  let tt = 0;
+  keys.forEach(k => { tt += Number(clubs[k].trees) || 0; });
+  $('b_trees').textContent  = tt.toLocaleString('tr-TR');
+  $('b_amount').textContent = (tt * TREE_PRICE_TL).toLocaleString('tr-TR');
+  $('b_last').textContent   = 'Son işleme: ' + (board && board.lastProcessedAt
+      ? fmt(board.lastProcessedAt) + (board.by ? ' · ' + board.by : '') : '—');
+  $('b_empty').classList.toggle('hidden', keys.length > 0);
+  $('b_rows').innerHTML = keys
+    .sort((a,b) => (Number(clubs[b].trees)||0) - (Number(clubs[a].trees)||0))
+    .map(k => '<tr>' +
+      '<td><b>' + esc(k) + '</b>' + (clubs[k].note ? '<div class="mini">' + esc(clubs[k].note) + '</div>' : '') + '</td>' +
+      '<td><b>' + (Number(clubs[k].trees)||0) + '</b></td>' +
+      '<td class="mini">' + ((Number(clubs[k].trees)||0) * TREE_PRICE_TL).toLocaleString('tr-TR') + '</td>' +
+      '<td class="mini">' + fmt(clubs[k].updatedAt) + '</td></tr>').join('');
+}
+
+async function saveBoard(patch){
+  const payload = Object.assign({
+    lastProcessedAt: Date.now(),
+    by: (auth.currentUser && auth.currentUser.email) || ''
+  }, patch);
+  await setDoc(doc(db, 'config', BOARD_DOC), payload, { merge:true });
+  board = Object.assign({}, board, payload, { clubs: Object.assign({}, (board&&board.clubs)||{}, patch.clubs||{}) });
+  renderBoard();
+}
+
+async function addToClub(name, delta, note){
+  const clubs = Object.assign({}, (board && board.clubs) || {});
+  const cur   = clubs[name] || {};
+  const trees = Math.max(0, (Number(cur.trees)||0) + delta);
+  const entry = { trees:trees, amount:trees*TREE_PRICE_TL, updatedAt:Date.now() };
+  if (note) entry.note = note;
+  clubs[name] = entry;
+  let tt = 0; Object.keys(clubs).forEach(k => { tt += Number(clubs[k].trees)||0; });
+  const patch = { clubs:{}, totalTrees:tt, totalAmount:tt*TREE_PRICE_TL };
+  patch.clubs[name] = entry;
+  await saveBoard(patch);
+}
+
+$('b_add').onclick = async () => {
+  const name = $('b_club').value;
+  const n    = Math.round(Number($('b_count').value) || 0);
+  const note = $('b_note').value.trim();
+  if (!name){ $('b_msg').textContent = 'Önce kulüp seç.'; return; }
+  if (!n){ $('b_msg').textContent = 'Fidan adedi gir (düzeltme için eksi değer).'; return; }
+  $('b_add').disabled = true; $('b_msg').textContent = 'Kaydediliyor…';
+  try {
+    await addToClub(name, n, note);
+    $('b_msg').textContent = '✅ ' + name + ' → ' + (n>0?'+':'') + n + ' fidan işlendi. Hesaplayıcıdaki "Son işleme" tarihi güncellendi.';
+    $('b_count').value = ''; $('b_note').value = '';
+  } catch(e){ $('b_msg').textContent = 'Kaydedilemedi: ' + e.message; }
+  $('b_add').disabled = false;
+};
+
+$('b_stamp').onclick = async () => {
+  $('b_stamp').disabled = true; $('b_msg').textContent = 'Kaydediliyor…';
+  try {
+    await saveBoard({});
+    $('b_msg').textContent = '✅ İşleme tarihi bugüne çekildi.';
+  } catch(e){ $('b_msg').textContent = 'Kaydedilemedi: ' + e.message; }
+  $('b_stamp').disabled = false;
+};
+
+async function processRow(id){
+  const r = all.filter(x => x.id === id)[0];
+  if (!r) return;
+  const n = Math.round(Number(r.trees) || 0);
+  if (!r.committee){ alert('Bu talepte kulüp bilgisi yok. Aşağıdaki/yukarıdaki işleme formundan elle ekleyebilirsin.'); return; }
+  if (!n){ alert('Bu talepte fidan adedi yok.'); return; }
+  if (!confirm(r.committee + ' kulübüne ' + n + ' fidan eklenecek ve talep "Skorborda işlendi" olarak işaretlenecek. Onaylıyor musun?')) return;
+  try {
+    await addToClub(r.committee, n, (r.name||'') + ' bağışı');
+    await setStatus(id, 'islendi');
+    $('b_msg').textContent = '✅ ' + r.committee + ' → +' + n + ' fidan işlendi.';
+  } catch(e){ alert('İşlenemedi: ' + e.message); }
+}
 
 async function load(){
   $('loading').classList.remove('hidden');
@@ -202,12 +428,18 @@ function render(){
           '<button class="btn sec sm" data-id="' + r.id + '" data-st="iletisim" title="İletişime geçildi">📞</button>' +
           '<button class="btn sec sm" data-id="' + r.id + '" data-st="dikildi" title="Dikildi">🌳</button>' +
           '<button class="btn sec sm" data-id="' + r.id + '" data-st="yeni" title="Yeni olarak işaretle">↺</button>' +
+          '<button class="btn sec sm" data-proc="' + r.id + '" title="Skorborda işle (kulüp toplamına ekle)">📊</button>' +
         '</div></td></tr>';
   }).join('');
 
   Array.prototype.forEach.call(document.querySelectorAll('#rows button[data-id]'), b => {
     b.onclick = () => setStatus(b.getAttribute('data-id'), b.getAttribute('data-st'));
   });
+  Array.prototype.forEach.call(document.querySelectorAll('#rows button[data-proc]'), b => {
+    b.onclick = () => processRow(b.getAttribute('data-proc'));
+  });
+  const pend = $('b_pending');
+  if (pend) pend.textContent = all.filter(r => (r.status||'yeni') !== 'islendi').length;
 }
 
 async function setStatus(id, st){
