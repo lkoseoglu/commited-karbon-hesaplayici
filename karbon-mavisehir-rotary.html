@@ -371,7 +371,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <h2>Nasıl çalışır?</h2>
       <p>Girdiğin aylık ev/ulaşım verileri ve yıllık uçuş sayın, Türkiye'ye uygun emisyon faktörleriyle çarpılarak <b>ton CO₂e/yıl</b> ayak izine dönüştürülür. Elektrik ve doğalgaz faturan, EPDK/BOTAŞ'ın Nisan 2026 tarifeleri baz alınarak yaklaşık tüketime çevrilir. Ev emisyonu hane kişi sayısına bölünür.</p>
       <h3>Yeşil Skor</h3>
-      <p>Ayak izin ne kadar düşükse skorun o kadar yüksek (0–1000). Türkiye kişi başı ortalaması ~5 ton, Paris hedefi ise ~2 tondur.</p>
+      <p>Ayak izin ne kadar düşükse skorun o kadar yüksek (0–1000). Türkiye kişi başı ortalaması ~5,5 ton, Paris hedefi ise ~2 tondur.</p>
       <h3>Üç sıralama</h3>
       <p><b>Yeşil Skor:</b> en düşük ayak izi en üstte. <b>Azaltım + Eylem:</b> ilk ölçümüne göre yaptığın % azaltım + tamamladığın taahhüt ve rozet puanları. <b>Kulüpler:</b> üyelerin ortalama skoruna göre kulüp sıralaması — İzmir'deki Rotary ve Rotaract kulüplerinden en az 1 ölçüm yapan her kulüp listeye girer. Böylece hem düşük iz, hem <i>gelişim</i>, hem de <i>takım</i> ödüllendirilir.</p>
       <h3>Rütbeler</h3>
@@ -413,7 +413,7 @@ footer a{color:var(--rotary);text-decoration:none}
       </tbody></table>
 
       <h4>4) Yeşil Skor</h4>
-      <p>Skor = 1000 × 4 ÷ (4 + (ayak izin − 1,5)); sonuç 1 ile 1000 arasına sıkıştırılır. Yani <b>1,5 ton ve altı = 1000 puan</b>, <b>~5,5 ton ≈ 500 puan</b>, iz büyüdükçe skor düşer ama sıfıra yapışmaz. Rütbe eşikleri yukarıdaki "Rütbeler" başlığındadır.</p>
+      <p>Skor = 1000 × 4 ÷ (4 + (ayak izin − 1,5)); sonuç 1 ile 1000 arasına sıkıştırılır. Yani <b>1,5 ton ve altı = 1000 puan</b>, <b>~5,5 ton ≈ 500 puan</b> (Türkiye kişi başı ortalaması), iz büyüdükçe skor düşer ama sıfıra yapışmaz. Rütbe eşikleri yukarıdaki "Rütbeler" başlığındadır.</p>
 
       <h4>5) Rozet eşikleri ve puanlar</h4>
       <table class="mtable"><tbody>
@@ -468,6 +468,7 @@ const TREE_KG_YEAR  = 21;   // bir fidanin YILDA ortalama sogurdugu kg CO2 (refe
 const TREE_LIFE_YRS = 40;   // ortalama fidan omru (yil)
 const TREE_KG_LIFE  = TREE_KG_YEAR * TREE_LIFE_YRS; // ~840 kg: bir fidanin OMRU BOYUNCA tuttugu CO2
 const TREE_PRICE_TL = 120;  // bir fidanin bagis bedeli (TL) — bedel degisirse SADECE burayi guncelleyin
+const TR_AVG = 5.5;         // Turkiye kisi basi ortalama ayak izi (ton CO2e/yil); Yesil Skor da buna gore kalibre (5.5t ~ 500 puan)
 
 const firebaseConfig = {
   apiKey: "AIzaSyA908koeADcOLR2ROU6R7fARAqjC1v-inc",
@@ -737,8 +738,8 @@ function renderResult(r, rawInputs){
   const max=Math.max(...segs.map(s=>s.v),0.1);
   document.getElementById('bars').innerHTML=segs.map(s=>`<div class="bar"><span class="lbl">${s.lbl}</span><span class="track"><span class="fill" style="width:${Math.round(s.v/max*100)}%;background:${s.c}"></span></span><span class="v">${s.v.toFixed(2)} t</span></div>`).join('');
   const bm=document.getElementById('benchmark');
-  const vsTr=(r.total/5*100).toFixed(0);
-  bm.innerHTML=`Ayak izin Türkiye ortalamasının (<b>~5 ton</b>) <b>%${vsTr}</b>'i. Paris uyumlu hedef kişi başı ~2 tondur. ${r.total<2?'🎉 Harika, hedefin altındasın!':(r.total<5?'👍 Ortalamanın altındasın.':'💪 Düşürmek için aşağıdaki adımlarla başla.')}`;
+  const vsTr=(r.total/TR_AVG*100).toFixed(0);
+  bm.innerHTML=`Ayak izin Türkiye ortalamasının (<b>~5,5 ton</b>) <b>%${vsTr}</b>'i. Paris uyumlu hedef kişi başı ~2 tondur. ${r.total<2?'🎉 Harika, hedefin altındasın!':(r.total<TR_AVG?'👍 Ortalamanın altındasın.':'💪 Düşürmek için aşağıdaki adımlarla başla.')}`;
   renderTips(rawInputs,r);
   document.getElementById('badges').innerHTML=badgesOf(r).map(b=>`<span class="chip ${b.on?'on':''}">${b.icon} ${b.t}${b.on?' ✓':''}</span>`).join('');
   document.getElementById('pledges').innerHTML=PLEDGES.map(p=>`<label class="pledge"><input type="checkbox" id="${p.id}" ${myDoc&&myDoc.pledges&&myDoc.pledges.includes(p.id)?'checked':''}><span><b>${p.t}</b> <span class="mini">+${p.pt} puan</span></span></label>`).join('');
