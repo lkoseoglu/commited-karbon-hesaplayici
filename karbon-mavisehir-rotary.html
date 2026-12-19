@@ -314,7 +314,13 @@ footer a{color:var(--rotary);text-decoration:none}
   <div class="bankrow"><div><div class="lbl">IBAN</div><div class="val iban">TR46 0006 4000 0013 4850 0867 71</div></div><button type="button" class="copybtn" data-copy="TR460006400000134850086771">IBAN kopyala</button></div>
   <div class="bankrow"><div><div class="lbl">Açıklama</div><div class="val">Bağış</div></div><button type="button" class="copybtn" data-copy="Bağış">Kopyala</button></div>
 </div>
-<div class="callout leaf">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir; bağışlar <b>skorborda haftalık olarak</b> kulübünün toplamına işlenir. Kurumsal bağışlar ve <b>vergi indirimi (bağış makbuzu)</b> için seninle iletişime geçeceğiz.</div>
+<div class="callout leaf">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir; bağışlar <b>skorborda haftalık olarak</b> kulübünün toplamına işlenir.</div>
+<div class="callout blue">
+  <b>🏢 Kurumsal bağış ve vergi avantajı</b>
+  <div style="margin:6px 0 12px">Kurumunuz adına yapılacak bağışlarda <b>vergi avantajından yararlanabilmek için bağışın doğrudan Ege Orman Vakfı'na yapılması</b> gerekir — vakıf, Bakanlar Kurulu kararıyla vergi muafiyeti tanınan vakıflar arasındadır ve makbuz karşılığı bağışlar ilgili mevzuat çerçevesinde indirime konu edilebilir. Yukarıdaki kulüp hesabı kişisel bağışlar içindir.</div>
+  <a class="btn sec" id="corpBtn" href="mailto:" target="_blank" rel="noopener">✉️ Kurumsal bağış için bizimle iletişime geçin</a>
+  <div class="mini" id="corpMsg" style="margin-top:8px">Butona bastığında e-posta uygulaman hazır bir mesajla açılır; süreci ve bağış makbuzunu biz yönlendiririz.</div>
+</div>
       <div class="btnrow">
         <button class="btn leaf" id="donateBtn">Bağışımı bildir</button>
       </div>
@@ -397,6 +403,7 @@ const COL          = "rotary_mavisehir";        // skorboard koleksiyonu
 const COL_DONATE   = "rotary_mavisehir_bagis";  // bağış talepleri koleksiyonu
 const BOARD_DOC    = "rotary_mavisehir_board";   // config/<bu doc>: haftalik isleme bilgisi (yonetim ekrani yazar)
  const ADMIN_EMAIL   = "levent.koseoglu@commited.app"; // bagis talebi bu adrese gider
+const CC_EMAIL     = "aslimusal@egesis.com.tr";      // kopya (kurumsal bagis mailinde de kullanilir)
 const MAIL_ENDPOINT= "https://formsubmit.co/ajax/" + ADMIN_EMAIL; // ücretsiz form->e-posta servisi
 const PAGE_URL     = "https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs";
 const TREE_KG_YEAR  = 21;   // bir fidanin YILDA ortalama sogurdugu kg CO2 (referans deger)
@@ -739,6 +746,36 @@ SIM.forEach(([id])=>document.getElementById(id).addEventListener('input',runSim)
 document.getElementById('s_diet').addEventListener('change',runSim);
 document.getElementById('s_green').addEventListener('change',runSim);
 document.getElementById('d_count').addEventListener('input',syncDonateAmount);
+
+/* Kurumsal bagis: admin adreslerine hazir e-posta acar (odeme/bagis dogrudan Ege Orman Vakfi'na). */
+function corpMailUrl(){
+  const g=id=>{ const el=document.getElementById(id); return el? (el.value||'').trim() : ''; };
+  const adet = g('d_count') || (lastResult? String(treesFor(lastResult.total)) : '');
+  const tutar = adet? (Number(adet)*TREE_PRICE_TL).toLocaleString('tr-TR') : '';
+  const kulup = lastResult? (lastResult.committee||'') : '';
+  const konu = 'Kurumsal fidan bağışı — vergi avantajı ve bağış makbuzu';
+  const govde =
+    'Merhaba,' + String.fromCharCode(10,10) +
+    'Kurumumuz adına fidan bağışı yapmak ve vergi avantajından yararlanmak istiyoruz. Bilgilerimiz:' + String.fromCharCode(10,10) +
+    'Kurum adı: ' + String.fromCharCode(10) +
+    'Vergi dairesi / numarası: ' + String.fromCharCode(10) +
+    'Yetkili kişi ve görevi: ' + String.fromCharCode(10) +
+    'Telefon: ' + String.fromCharCode(10) +
+    'Bağışlanacak fidan adedi: ' + adet + String.fromCharCode(10) +
+    'Yaklaşık tutar: ' + (tutar? tutar+' TL':'') + String.fromCharCode(10) +
+    'Bağışın yazılacağı kulüp: ' + kulup + String.fromCharCode(10,10) +
+    'Ege Orman Vakfı\'na doğrudan bağış ve makbuz süreci için bilgi verebilir misiniz?' + String.fromCharCode(10,10) +
+    'Teşekkürler.';
+  return 'mailto:'+ADMIN_EMAIL+'?cc='+encodeURIComponent(CC_EMAIL)+
+         '&subject='+encodeURIComponent(konu)+'&body='+encodeURIComponent(govde);
+}
+function syncCorpMail(){ const a=document.getElementById('corpBtn'); if(a) a.href=corpMailUrl(); }
+document.getElementById('corpBtn').addEventListener('click',()=>{
+  syncCorpMail();
+  const m=document.getElementById('corpMsg');
+  if(m) m.innerHTML='E-posta uygulaman açılmadıysa bize şu adresten yazabilirsin: <b>'+ADMIN_EMAIL+'</b>';
+});
+syncCorpMail();
 document.querySelectorAll('.jsprice').forEach(e=>e.textContent=TREE_PRICE_TL.toLocaleString('tr-TR'));
 function resetSim(){
   SIM.forEach(([id])=>{ document.getElementById(id).value=0; });
@@ -852,6 +889,7 @@ function syncDonateAmount(){
   const fmt=n=>n.toLocaleString('tr-TR');
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
   set('d_sum',fmt(tl));
+  if(typeof syncCorpMail==='function') syncCorpMail();
   set('d_trees_x',fmt(c));
   const a=document.getElementById('d_amount'); if(a) a.value = tl||'';
 }
@@ -893,7 +931,7 @@ document.getElementById('donateBtn').onclick=async()=>{
         _template:'table',
         _autoresponse: 'Merhaba, bağış bildirimin bize ulaştı, teşekkür ederiz! Bağışın, seçtiğin kulübün adına skorboarda işlenecek. Kurumsal bağışlar ve vergi indirimi (bağış makbuzu) için seninle ayrıca iletişime geçeceğiz. — Rotary 2440. Bölge × Commited',
         '!! YAPILACAK': 'Bu bağış skorboarda OTOMATİK İŞLENMEZ. Önce tutarın İzmir Mavişehir Rotary Derneği hesabına geldiğini kontrol edin, ardından bağışı belirtilen kulübün adına skorboarda manuel işleyin. Kurumsal bağış veya vergi indirimi (bağış makbuzu) için kişiyle iletişime geçin.',
-        _cc:'aslimusal@egesis.com.tr',
+        _cc:CC_EMAIL,
         name, email, telefon:phone||'-',
         'Bagis adedi':count,
         'Ayak izi (ton CO2e/yil)': rec.footprint!=null? rec.footprint : '-',
