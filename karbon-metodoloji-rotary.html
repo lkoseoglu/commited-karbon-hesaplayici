@@ -156,7 +156,7 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
 
   <div class="card" id="ev">
     <h2><span class="no">4.</span> Ev enerjisi</h2>
-    <h3>3.1 Elektrik faturasından tüketime</h3>
+    <h3>4.1 Elektrik faturasından tüketime</h3>
     <p>Mesken aboneliklerinde kademeli tarife uygulandığı için fatura tutarı iki kademeli olarak kWh'e çevrilir:</p>
     <div class="formula">ilk_kademe_bedeli = 240 kWh × 2,92 TL = 700,80 TL
 fatura ≤ 700,80 TL ise:  kWh = fatura ÷ 2,92
@@ -168,7 +168,7 @@ fatura &gt; 700,80 TL ise:  kWh = 240 + (fatura − 700,80) ÷ 4,32</div>
     </tbody></table>
     <p class="mini">EPDK'nın 4 Nisan 2026 tarihli mesken tarifesi baz alınmıştır. Tarife değiştiğinde bu değerlerin güncellenmesi gerekir; aksi halde fatura→kWh dönüşümü sapar.</p>
 
-    <h3>3.2 Elektrik emisyon faktörü</h3>
+    <h3>4.2 Elektrik emisyon faktörü</h3>
     <div class="formula">elektrik_kg = kWh_yıl × 0,442 kg CO₂e/kWh</div>
     <p>0,442 değeri, Enerji ve Tabii Kaynaklar Bakanlığı'nın (EVÇED) yayımladığı <b>Türkiye Geneli Elektrik Üretimi Emisyon Faktörü</b>'nün 2022 yılı CO₂ eşdeğeri değeridir (0,442 tCO₂e/MWh).</p>
     <div class="callout blue">Bakanlık ayrıca daha yüksek bir <b>tüketim noktası</b> emisyon faktörü yayımlar; bu faktör iletim-dağıtım kayıplarını da içerdiği için hane tüketimi açısından teknik olarak daha uygundur. Araç, muhafazakâr olmayan tarafta kalmamak adına ileride tüketim noktası faktörüne geçirilebilir; bu durumda ev enerjisi kalemi yaklaşık %4–5 artar.</div>
@@ -176,12 +176,12 @@ fatura &gt; 700,80 TL ise:  kWh = 240 + (fatura − 700,80) ÷ 4,32</div>
     <h4>Yeşil/yenilenebilir elektrik seçeneği</h4>
     <p>Kullanıcı "Yeşil/yenilenebilir elektrik: Evet (sertifikalı)" derse elektrik emisyonu <b>sıfır</b> kabul edilir. Bu, uluslararası uygulamadaki <i>piyasa temelli (market-based)</i> yaklaşımdır ve yenilenebilir enerji sertifikası (YEK-G / I-REC) sahipliğini varsayar. <i>Konum temelli (location-based)</i> yaklaşımda şebekeden çekilen elektrik sıfır sayılmaz. Sertifikası olmayan kullanıcıların bu seçeneği işaretlememesi gerekir.</p>
 
-    <h3>3.3 Doğalgaz</h3>
+    <h3>4.3 Doğalgaz</h3>
     <div class="formula">m³_yıl = (fatura_TL ÷ 21 TL/m³) × 12
 doğalgaz_kg = m³_yıl × 2,02 kg CO₂e/m³</div>
     <p class="mini">21 TL/m³ ülke genelinde ortalama bir perakende fiyattır; dağıtım bölgesine göre değişir. 2,02 kg CO₂e/m³, doğalgazın alt ısıl değeri ile IPCC Tier-1 yanma faktöründen türetilen ve yaygın olarak kullanılan 1,9–2,1 kg CO₂e/m³ aralığının içindedir; CH₄ ve N₂O payını da kapsayacak şekilde aralığın üst tarafı seçilmiştir. Yukarı akış (üretim, iletim) kaçak emisyonları dahil değildir.</p>
 
-    <h3>3.4 Hane paylaşımı</h3>
+    <h3>4.4 Hane paylaşımı</h3>
     <div class="formula">ev_ton = (elektrik_kg + doğalgaz_kg) ÷ hane_kişi_sayısı ÷ 1000</div>
     <p class="mini">Ev enerjisi hanenin ortak tüketimi olduğu için kişi sayısına eşit bölünür. Tek kişilik hanelerde kişi başı ev emisyonu doğal olarak yüksek çıkar.</p>
   </div>
