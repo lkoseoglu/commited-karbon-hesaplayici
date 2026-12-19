@@ -99,6 +99,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rotary);
 .lbtab{flex:1;min-width:120px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:700;cursor:pointer;color:var(--muted);font-size:.88rem}
 .lbtab.active{background:var(--rotary);color:#fff;border-color:transparent}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
+h4{margin:18px 0 6px;font-size:.95rem;font-weight:800;color:var(--rotary)}
+.mtable td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mtable td:first-child{width:62%}
 th{text-align:left;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:2px solid var(--line)}
 td{padding:10px;border-bottom:1px solid #eef2f8;vertical-align:middle}
 tr:hover td{background:#f7faff}
@@ -231,6 +234,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <div class="bars" id="bars"></div>
 
       <div class="callout blue" id="benchmark"></div>
+      <p class="mini" style="margin:-4px 0 10px"><a href="#" id="methLink">📐 Nasıl hesaplandı? Kullanılan faktörleri ve eşik değerleri gör →</a></p>
 
       <h3>💡 Sana özel en etkili 3 adım</h3>
       <p class="hint">Kendi verilerine göre hesaplandı — en çok kazandıracak olan en üstte.</p>
@@ -371,9 +375,63 @@ footer a{color:var(--rotary);text-decoration:none}
       <h3>Üç sıralama</h3>
       <p><b>Yeşil Skor:</b> en düşük ayak izi en üstte. <b>Azaltım + Eylem:</b> ilk ölçümüne göre yaptığın % azaltım + tamamladığın taahhüt ve rozet puanları. <b>Kulüpler:</b> üyelerin ortalama skoruna göre kulüp sıralaması — İzmir'deki Rotary ve Rotaract kulüplerinden en az 1 ölçüm yapan her kulüp listeye girer. Böylece hem düşük iz, hem <i>gelişim</i>, hem de <i>takım</i> ödüllendirilir.</p>
       <h3>Rütbeler</h3>
-      <p>🌱 Fidan → 🌳 Ağaç → 🌲 Orman → ⚙️🏆 Altın Çark. Skorun yükseldikçe rütben yükselir.</p>
+      <p>🌱 <b>Fidan</b> (0–349) → 🌳 <b>Ağaç</b> (350–549) → 🌲 <b>Orman</b> (550–749) → ⚙️🏆 <b>Altın Çark</b> (750–1000). Skorun yükseldikçe rütben yükselir.</p>
       <h3>Fidan bağışı</h3>
       <p>Dikilen bir fidanın büyüdükçe yılda ortalama 21 kg CO₂ soğurduğu ve ~40 yıl yaşadığı kabulüyle, <b>ömrü boyunca yaklaşık 840 kg CO₂</b> tuttuğu varsayılır. Gösterilen sayı, yıllık ayak izinin kaç fidanın ömür boyu tutacağı karbona denk geldiğidir — yıllık soğurumla hesaplanan sayıdan çok daha küçüktür ve dikim gerçeğine daha yakındır. Bir fidanın bağış bedeli <b><span class="jsprice">120</span> TL</b>'dir; gösterilen tutar, fidan adedi ile bu bedelin çarpımıdır. "Bağış talebi gönder" dediğinde talebin yöneticiye e-posta olarak iletilir; ödeme bu sayfada alınmaz.</p>
+      <h3>📐 Faktörler ve eşik değerler</h3>
+      <p class="hint">Aşağıdaki katsayılar ve eşikler, hesaplayıcının içinde kullanılan değerlerin birebir aynısıdır. Hepsi referans değerlerdir; kişisel farklılıklar olabilir.</p>
+
+      <h4>1) Ev enerjisi — faturadan tüketime</h4>
+      <table class="mtable"><tbody>
+        <tr><td>Elektrik: ilk 240 kWh/ay</td><td>2,92 TL/kWh</td></tr>
+        <tr><td>Elektrik: 240 kWh üzeri</td><td>4,32 TL/kWh</td></tr>
+        <tr><td>Elektrik emisyon faktörü</td><td>0,442 kg CO₂e/kWh</td></tr>
+        <tr><td>Doğalgaz ortalama fiyatı</td><td>21 TL/m³</td></tr>
+        <tr><td>Doğalgaz emisyon faktörü</td><td>2,02 kg CO₂e/m³</td></tr>
+      </tbody></table>
+      <p class="mini">Tarifeler EPDK'nın 4 Nisan 2026 tarifesi (KDV dahil) baz alınarak girilmiştir; doğalgaz fiyatı bölgeye göre değişebilir. <b>Yeşil/yenilenebilir elektrik "Evet"</b> seçilirse elektrik emisyonu sıfır sayılır. Ev toplamı, <b>hanedeki kişi sayısına bölünür</b>.</p>
+
+      <h4>2) Ulaşım</h4>
+      <table class="mtable"><tbody>
+        <tr><td>Otomobil — benzin</td><td>0,17 kg CO₂e/km</td></tr>
+        <tr><td>Otomobil — dizel</td><td>0,16 kg CO₂e/km</td></tr>
+        <tr><td>Otomobil — hibrit</td><td>0,11 kg CO₂e/km</td></tr>
+        <tr><td>Otomobil — elektrikli</td><td>0,05 kg CO₂e/km</td></tr>
+        <tr><td>Motosiklet</td><td>0,10 kg CO₂e/km</td></tr>
+        <tr><td>Toplu taşıma</td><td>0,05 kg CO₂e/km</td></tr>
+        <tr><td>Uçuş — kısa (&lt;3 saat), gidiş-dönüş</td><td>0,25 ton CO₂e</td></tr>
+        <tr><td>Uçuş — orta (3–6 saat), gidiş-dönüş</td><td>0,70 ton CO₂e</td></tr>
+        <tr><td>Uçuş — uzun (&gt;6 saat), gidiş-dönüş</td><td>2,50 ton CO₂e</td></tr>
+      </tbody></table>
+      <p class="mini">Araç ve motosiklet için aylık km × 12, toplu taşıma için haftalık km × 52 alınır.</p>
+
+      <h4>3) Yaşam tarzı (yıllık sabit değerler)</h4>
+      <table class="mtable"><tbody>
+        <tr><td>Beslenme — çok et / ortalama / az et / vejetaryen / vegan</td><td>3,3 · 2,5 · 1,9 · 1,7 · 1,5 ton</td></tr>
+        <tr><td>Alışveriş-tüketim — düşük / orta / yüksek</td><td>0,6 · 1,5 · 3,0 ton</td></tr>
+        <tr><td>Atık — düzenli geri dönüşüm var / yok</td><td>0,12 · 0,25 ton</td></tr>
+      </tbody></table>
+
+      <h4>4) Yeşil Skor</h4>
+      <p>Skor = 1000 × 4 ÷ (4 + (ayak izin − 1,5)); sonuç 1 ile 1000 arasına sıkıştırılır. Yani <b>1,5 ton ve altı = 1000 puan</b>, <b>~5,5 ton ≈ 500 puan</b>, iz büyüdükçe skor düşer ama sıfıra yapışmaz. Rütbe eşikleri yukarıdaki "Rütbeler" başlığındadır.</p>
+
+      <h4>5) Rozet eşikleri ve puanlar</h4>
+      <table class="mtable"><tbody>
+        <tr><td>🚗 Az Araç — yıllık otomobil kilometresi</td><td>0 &lt; km &lt; 5.000</td></tr>
+        <tr><td>🥗 Bitkisel — beslenme değeri</td><td>≤ 1,7 ton</td></tr>
+        <tr><td>☀️ Enerji Bilinci — yıllık elektrik</td><td>0 &lt; kWh &lt; 2.400</td></tr>
+        <tr><td>✈️ Uçuşsuz Yıl — yıllık uçuş</td><td>0 sefer</td></tr>
+        <tr><td>♻️ Geri Dönüşümcü</td><td>düzenli geri dönüşüm</td></tr>
+        <tr><td>🚌 Toplu Taşımacı — yıllık toplu taşıma</td><td>&gt; 2.000 km</td></tr>
+      </tbody></table>
+      <p class="mini"><b>Azaltım + Eylem puanı:</b> her rozet 20 puan · taahhütler 40–80 puan (fidan dikme 80, kısa uçuş yerine kara yolu 70, etsiz pazartesi 60, bisiklet/yürüyüş 50, LED-tasarruflu cihaz 40, geri dönüşüm 40) · ilk ölçümüne göre her %1 azaltım 10 puan.</p>
+
+      <h4>6) Fidan karşılığı</h4>
+      <p class="mini">Fidan sayısı = yıllık ayak izin (kg) ÷ 840 kg, yukarı yuvarlanır. 840 kg = 21 kg/yıl × 40 yıl. Bağış tutarı = fidan adedi × <span class="jsprice">120</span> TL.</p>
+
+      <h4>Kapsam ve sınırlar</h4>
+      <p class="mini">Ev enerjisi faturadan tahmin edilir, sayaç okuması değildir. Kamu hizmetlerinden gelen dolaylı emisyonlar, su tüketimi ve dijital kullanım ayrı kalemler olarak hesaba girmez. Uçuşlar sefer başına ortalama değerlerle, beslenme ve alışveriş ise kategori ortalamalarıyla hesaplanır. Sonuç, kişisel bir envanter değil, karşılaştırılabilir bir tahmindir.</p>
+
       <div class="callout">Not: Bu araç farkındalık ve motivasyon amaçlıdır; bilimsel bir envanter/LCA değildir. Faktörler referans değerlerdir. Girdiğin veriler yalnızca skorboard için saklanır.</div>
     </div>
   </div>
@@ -770,6 +828,13 @@ function corpMailUrl(){
          '&subject='+encodeURIComponent(konu)+'&body='+encodeURIComponent(govde);
 }
 function syncCorpMail(){ const a=document.getElementById('corpBtn'); if(a) a.href=corpMailUrl(); }
+document.getElementById('methLink').addEventListener('click',(e)=>{
+  e.preventDefault();
+  const t=document.querySelector('.tab[data-tab="how"]'); if(t) t.click();
+  const h=document.getElementById('tab-how');
+  if(h){ const el=[...h.querySelectorAll('h3')].find(x=>x.textContent.indexOf('Faktörler')>-1); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+});
+
 document.getElementById('corpBtn').addEventListener('click',()=>{
   syncCorpMail();
   const m=document.getElementById('corpMsg');
