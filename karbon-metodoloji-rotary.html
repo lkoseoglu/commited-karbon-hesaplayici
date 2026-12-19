@@ -66,18 +66,19 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
     <h2>İçindekiler</h2>
     <div class="toc">
       <a href="#amac">1. Amaç ve kapsam</a>
-      <a href="#akis">2. Hesaplama akışı</a>
-      <a href="#ev">3. Ev enerjisi</a>
-      <a href="#ulasim">4. Ulaşım</a>
-      <a href="#yasam">5. Beslenme, tüketim, atık</a>
-      <a href="#skor">6. Yeşil Skor ve rütbeler</a>
-      <a href="#puan">7. Rozetler ve puanlama</a>
-      <a href="#fidan">8. Fidan karşılığı</a>
-      <a href="#ornek">9. Örnek hesap</a>
-      <a href="#karsilastirma">10. Karşılaştırma değerleri</a>
-      <a href="#belirsizlik">11. Belirsizlik ve sınırlar</a>
-      <a href="#veri">12. Veri ve gizlilik</a>
-      <a href="#kaynak">13. Kaynaklar</a>
+      <a href="#standart">2. Hesaplama neye dayanıyor?</a>
+      <a href="#akis">3. Hesaplama akışı</a>
+      <a href="#ev">4. Ev enerjisi</a>
+      <a href="#ulasim">5. Ulaşım</a>
+      <a href="#yasam">6. Beslenme, tüketim, atık</a>
+      <a href="#skor">7. Yeşil Skor ve rütbeler</a>
+      <a href="#puan">8. Rozetler ve puanlama</a>
+      <a href="#fidan">9. Fidan karşılığı</a>
+      <a href="#ornek">10. Örnek hesap</a>
+      <a href="#karsilastirma">11. Karşılaştırma değerleri</a>
+      <a href="#belirsizlik">12. Belirsizlik ve sınırlar</a>
+      <a href="#veri">13. Veri ve gizlilik</a>
+      <a href="#kaynak">14. Kaynaklar</a>
     </div>
   </div>
 
@@ -100,8 +101,48 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
     <div class="callout">Bu araç bir <b>farkındalık ve kıyaslama</b> aracıdır; ISO 14064/14067 ya da GHG Protocol kapsamında doğrulanabilir bir kişisel envanter veya yaşam döngüsü analizi (LCA) <b>değildir</b>. Kurumsal ölçüm, doğrulama ve raporlama ihtiyaçları için ayrı metodoloji ve süreç gerekir.</div>
   </div>
 
+  <div class="card" id="standart">
+    <h2><span class="no">2.</span> Hesaplama neye dayanıyor? (yöntem ve standartlar)</h2>
+    <h3>2.1 Temel yöntem</h3>
+    <p>Araçtaki bütün kalemler tek bir denklemle hesaplanır:</p>
+    <div class="formula">emisyon = faaliyet verisi × emisyon faktörü</div>
+    <p>Bu denklem, IPCC'nin ulusal sera gazı envanteri rehberlerinden GHG Protocol'e kadar bütün karbon muhasebesi çerçevelerinin ortak mantığıdır. Kişi ölçeğinde uygulanan biçimi <b>tüketim temelli (consumption-based) muhasebedir</b>: kişinin kullandığı enerjinin, yaptığı yolculukların ve tükettiği ürünlerin emisyonları o kişiye yazılır.</p>
+
+    <h3>2.2 GHG Protocol ile ilişkisi</h3>
+    <p>GHG Protocol <b>kurumlar için</b> bir çerçevedir; Corporate Standard şirketlerin ve kurumların envanteri, GPC ise şehirler içindir. <b>Bireyler için bir GHG Protocol standardı yoktur.</b> Bu nedenle bu araç "GHG Protocol'e uygundur" diye nitelenmez. Buna karşılık Protokol'ün kapsam ayrımı, hangi emisyonun nereden geldiğini anlatmak için yararlı bir benzetmedir:</p>
+    <table><thead><tr><th>Araçtaki kalem</th><th>Kurumsal çerçevedeki karşılığı</th></tr></thead><tbody>
+      <tr><td>Evde doğalgaz yanması, araç yakıtı</td><td>Doğrudan emisyon — <b>Kapsam 1</b> benzeri</td></tr>
+      <tr><td>Şebekeden alınan elektrik</td><td>Satın alınan enerji — <b>Kapsam 2</b> benzeri (yeşil tarife seçeneği piyasa temelli yaklaşımdır)</td></tr>
+      <tr><td>Uçuş, beslenme, alışveriş/tüketim, atık</td><td>Değer zinciri — <b>Kapsam 3</b> benzeri</td></tr>
+    </tbody></table>
+
+    <h3>2.3 Her faktörün dayanağı</h3>
+    <table><thead><tr><th>Kalem</th><th>Dayanak</th></tr></thead><tbody>
+      <tr><td>Elektrik emisyon faktörü (0,442)</td><td>T.C. Enerji ve Tabii Kaynaklar Bakanlığı (EVÇED), Türkiye Geneli Elektrik Üretimi Emisyon Faktörü, 2022 — resmî ulusal değer</td></tr>
+      <tr><td>Elektrik tarife kademeleri</td><td>EPDK mesken elektrik tarifesi, 4 Nisan 2026</td></tr>
+      <tr><td>Doğalgaz (2,02 kg/m³)</td><td>IPCC 2006 Rehberi Tier-1 yanma faktörü ile alt ısıl değerden türetim</td></tr>
+      <tr><td>Otomobil, motosiklet, toplu taşıma</td><td>Mod ve yakıt türü başına uluslararası olarak yaygın kullanılan referans değerler</td></tr>
+      <tr><td>Uçuş (sefer başına)</td><td>Mesafe sınıfına göre yaygın kullanılan ortalama sefer değerleri</td></tr>
+      <tr><td>Beslenme ve tüketim</td><td>Gıda ve tüketim ürünleri üzerine yaşam döngüsü (LCA) ve tüketim temelli çalışmaların kişi başı tipik aralıkları</td></tr>
+      <tr><td>Atık</td><td>Evsel atık yönetimi ortalamaları</td></tr>
+      <tr><td>Fidan (21 kg/yıl × 40 yıl)</td><td>Ağaçlandırma ve karbon tutumu literatüründe yaygın kullanılan kabul</td></tr>
+    </tbody></table>
+    <p class="mini">Elektrik ve doğalgaz kalemleri resmî/uluslararası kaynaklara doğrudan dayanır. Ulaşım, beslenme, tüketim ve atık kalemleri ise tek bir resmî kaynaktan değil, yaygın referans aralıklarından seçilmiş <b>temsilî</b> değerlerdir; aracın belirsizliği ağırlıkla bu kalemlerden gelir.</p>
+
+    <h3>2.4 Ne değildir</h3>
+    <ul>
+      <li>ISO 14064-1 (kurumsal envanter) veya ISO 14067 (ürün karbon ayak izi) kapsamında hazırlanmış ve <b>doğrulanmış</b> bir envanter değildir.</li>
+      <li>Üçüncü taraf doğrulaması, akreditasyonu veya denetimi yoktur.</li>
+      <li>Karbon kredisi üretmez; sonucu beyan, raporlama veya ticari iddia için kullanılamaz.</li>
+      <li>Kurumsal ölçüm ihtiyacı için Commited'in GHG Protocol ve ISO 14064/14067 temelli <a href="karbon-metodoloji.html" target="_blank" rel="noopener">KOBİ metodolojisi</a> ayrı bir belgedir.</li>
+    </ul>
+
+    <h3>2.5 Birim ve GWP</h3>
+    <p class="mini">Sonuçlar karbondioksit eşdeğeri (CO₂e) cinsindendir; metan ve diazotmonoksit gibi diğer sera gazları, 100 yıllık küresel ısınma potansiyeli (GWP-100) ile CO₂e'ye çevrilmiş olarak faktörlerin içinde yer alır. Faktör kaynaklarının dayandığı IPCC değerlendirme raporu sürümü (AR5/AR6) kalemden kaleme farklılık gösterebilir; bu, kalemler arası birkaç yüzdelik bir tutarsızlık anlamına gelir.</p>
+  </div>
+
   <div class="card" id="akis">
-    <h2><span class="no">2.</span> Hesaplama akışı</h2>
+    <h2><span class="no">3.</span> Hesaplama akışı</h2>
     <ol>
       <li><b>Girdi:</b> Aylık fatura tutarları ve aylık/haftalık mesafeler, yıllık uçuş sayısı, kategori seçimleri.</li>
       <li><b>Tüketime çevirme:</b> Fatura tutarı, güncel tarifeyle yaklaşık kWh ve m³'e dönüştürülür.</li>
@@ -114,7 +155,7 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
   </div>
 
   <div class="card" id="ev">
-    <h2><span class="no">3.</span> Ev enerjisi</h2>
+    <h2><span class="no">4.</span> Ev enerjisi</h2>
     <h3>3.1 Elektrik faturasından tüketime</h3>
     <p>Mesken aboneliklerinde kademeli tarife uygulandığı için fatura tutarı iki kademeli olarak kWh'e çevrilir:</p>
     <div class="formula">ilk_kademe_bedeli = 240 kWh × 2,92 TL = 700,80 TL
@@ -146,7 +187,7 @@ doğalgaz_kg = m³_yıl × 2,02 kg CO₂e/m³</div>
   </div>
 
   <div class="card" id="ulasim">
-    <h2><span class="no">4.</span> Ulaşım ve uçuşlar</h2>
+    <h2><span class="no">5.</span> Ulaşım ve uçuşlar</h2>
     <div class="formula">otomobil_ton = (km_ay × 12) × yakıt_faktörü ÷ 1000
 motosiklet_ton = (km_ay × 12) × 0,10 ÷ 1000
 toplu_taşıma_ton = (km_hafta × 52) × 0,05 ÷ 1000
@@ -167,7 +208,7 @@ uçuş_ton = kısa×0,25 + orta×0,70 + uzun×2,50</div>
   </div>
 
   <div class="card" id="yasam">
-    <h2><span class="no">5.</span> Beslenme, tüketim ve atık</h2>
+    <h2><span class="no">6.</span> Beslenme, tüketim ve atık</h2>
     <p>Bu üç kalem, kullanıcıdan ayrıntılı veri istemek yerine kategori ortalamalarıyla, yıllık sabit değerler olarak alınır.</p>
     <table><thead><tr><th>Kategori</th><th>Değer (ton CO₂e/yıl)</th></tr></thead><tbody>
       <tr><td>Beslenme — çok et tüketirim</td><td class="num">3,3</td></tr>
@@ -185,7 +226,7 @@ uçuş_ton = kısa×0,25 + orta×0,70 + uzun×2,50</div>
   </div>
 
   <div class="card" id="skor">
-    <h2><span class="no">6.</span> Yeşil Skor ve rütbeler</h2>
+    <h2><span class="no">7.</span> Yeşil Skor ve rütbeler</h2>
     <div class="formula">skor = 1000 × 4 ÷ (4 + (toplam − 1,5))
 toplam &lt; 1,5 ise toplam = 1,5 kabul edilir
 skor, 1 ile 1000 arasına sıkıştırılır</div>
@@ -210,7 +251,7 @@ skor, 1 ile 1000 arasına sıkıştırılır</div>
   </div>
 
   <div class="card" id="puan">
-    <h2><span class="no">7.</span> Rozetler ve "Azaltım + Eylem" puanı</h2>
+    <h2><span class="no">8.</span> Rozetler ve "Azaltım + Eylem" puanı</h2>
     <h3>Rozet eşikleri</h3>
     <table><thead><tr><th>Rozet</th><th>Koşul</th></tr></thead><tbody>
       <tr><td>🚗 Az Araç</td><td class="num">0 &lt; yıllık otomobil km &lt; 5.000</td></tr>
@@ -236,7 +277,7 @@ skor, 1 ile 1000 arasına sıkıştırılır</div>
   </div>
 
   <div class="card" id="fidan">
-    <h2><span class="no">8.</span> Fidan karşılığı ve bağış</h2>
+    <h2><span class="no">9.</span> Fidan karşılığı ve bağış</h2>
     <div class="formula">fidan_sayısı = yukarı_yuvarla( yıllık_ayak_izi_kg ÷ 840 )
 840 kg = 21 kg CO₂/yıl × 40 yıl
 bağış_tutarı = fidan_sayısı × 120 TL</div>
@@ -246,7 +287,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="ornek">
-    <h2><span class="no">9.</span> Uçtan uca örnek hesap</h2>
+    <h2><span class="no">10.</span> Uçtan uca örnek hesap</h2>
     <p class="mini">Girdiler: elektrik 900 TL/ay, doğalgaz 800 TL/ay, hane 1 kişi, yeşil elektrik yok, araç/motosiklet/toplu taşıma yok, uçuş yok, beslenme "ortalama", tüketim "orta", düzenli geri dönüşüm var.</p>
     <table><thead><tr><th>Adım</th><th>Hesap</th><th>Sonuç</th></tr></thead><tbody>
       <tr><td>Elektrik → kWh</td><td>240 + (900 − 700,80) ÷ 4,32 = 286,1 kWh/ay → ×12</td><td class="num">3.433 kWh/yıl</td></tr>
@@ -262,7 +303,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="karsilastirma">
-    <h2><span class="no">10.</span> Karşılaştırma değerleri</h2>
+    <h2><span class="no">11.</span> Karşılaştırma değerleri</h2>
     <p>Sonuç ekranında ayak izi iki referansla karşılaştırılır:</p>
     <ul>
       <li><b>5,5 ton CO₂e/yıl</b> — aracın kişisel tüketim kapsamı için kullandığı Türkiye referans değeri. Yeşil Skor da buna göre kalibre edilmiştir (5,5 ton ≈ 500 puan).</li>
@@ -272,7 +313,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="belirsizlik">
-    <h2><span class="no">11.</span> Belirsizlik ve sınırlar</h2>
+    <h2><span class="no">12.</span> Belirsizlik ve sınırlar</h2>
     <ul>
       <li><b>Faturadan tahmin:</b> Ev enerjisi sayaç okumasıyla değil, fatura tutarının tarifeye bölünmesiyle bulunur. Sabit bedeller, dağıtım bedeli, farklı abone grubu veya geçmiş dönem borcu içeren faturalar tüketimi olduğundan yüksek gösterir.</li>
       <li><b>Mevsimsellik:</b> Kullanıcı tek bir aylık fatura girer, bu değer 12 ile çarpılır. Kış aylarının faturası girilirse doğalgaz kalemi belirgin şekilde yüksek, yaz faturası girilirse düşük çıkar.</li>
@@ -285,7 +326,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="veri">
-    <h2><span class="no">12.</span> Veri ve gizlilik</h2>
+    <h2><span class="no">13.</span> Veri ve gizlilik</h2>
     <ul>
       <li>Hesaplama tarayıcıda yapılır; kullanıcı kaydetmedikçe hiçbir veri gönderilmez.</li>
       <li>"Skorboard'a kaydet" denildiğinde ad, e-posta (Google girişi), kulüp, ayak izi, skor, rozet ve taahhüt bilgileri skorboard için saklanır.</li>
@@ -296,13 +337,15 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="kaynak">
-    <h2><span class="no">13.</span> Kaynaklar ve sürüm</h2>
+    <h2><span class="no">14.</span> Kaynaklar ve sürüm</h2>
     <ul>
       <li>T.C. Enerji ve Tabii Kaynaklar Bakanlığı (EVÇED) — Türkiye Elektrik Üretimi ve Elektrik Tüketim Noktası Emisyon Faktörleri bilgi formu (2022: 0,442 tCO₂e/MWh).</li>
       <li>EPDK — mesken elektrik tarifesi, 4 Nisan 2026.</li>
       <li>IPCC 2006 Ulusal Sera Gazı Envanterleri Rehberi — yakıt yanması Tier-1 varsayılan faktörleri (doğalgaz faktörünün türetiminde).</li>
       <li>TÜİK — Sera Gazı Emisyon İstatistikleri, 1990-2024 (kişi başı 6,8 ton CO₂e, 2024).</li>
       <li>Ulaşım, beslenme ve tüketim faktörleri: uluslararası olarak yaygın kullanılan referans aralıklarından seçilmiş değerler.</li>
+      <li>GHG Protocol — Corporate Accounting and Reporting Standard ve Corporate Value Chain (Scope 3) Standard (kapsam benzetmesi için atıf yapılmıştır; kurumlar içindir).</li>
+      <li>ISO 14064-1 ve ISO 14067 (bu araç kapsamında <b>uygulanmamıştır</b>; kurumsal ve ürün bazlı ölçümün referansıdır).</li>
     </ul>
     <p class="mini">Sürüm 1.0 — 19 Aralık 2026. Faktörler veya tarifeler güncellendiğinde bu sayfa ve hesaplayıcı birlikte güncellenir. Soru ve geri bildirim: levent.koseoglu@commited.app</p>
     <p style="margin-top:18px"><a class="btn" href="karbon-mavisehir-rotary.html">← Hesaplayıcıya dön</a></p>
