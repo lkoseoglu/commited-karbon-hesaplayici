@@ -192,7 +192,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <h3>🚗 Ulaşım (aylık)</h3>
       <div class="grid2">
         <div class="field"><label>Özel araç <small>(km/ay)</small></label><input type="number" id="f_carkm" min="0" placeholder="ör. 1000"></div>
-        <div class="field"><label>Araç yakıtı</label><select id="f_fuel"><option value="0.17">Benzin</option><option value="0.16">Dizel</option><option value="0.11">Hibrit</option><option value="0.05">Elektrikli</option><option value="0">Araç yok</option></select></div>
+        <div class="field"><label>Araç yakıtı</label><select id="f_fuel"><option value="0.163">Benzin</option><option value="0.173">Dizel</option><option value="0.128">Hibrit</option><option value="0.08">Elektrikli</option><option value="0">Araç yok</option></select></div>
         <div class="field"><label>Motosiklet <small>(km/ay)</small></label><input type="number" id="f_moto" min="0" placeholder="ör. 0"></div>
         <div class="field"><label>Toplu taşıma <small>(km/hafta)</small></label><input type="number" id="f_transit" min="0" placeholder="ör. 0"></div>
       </div>
@@ -206,7 +206,7 @@ footer a{color:var(--rotary);text-decoration:none}
 
       <h3>🥗 Yaşam tarzı</h3>
       <div class="grid2">
-        <div class="field"><label>Beslenme</label><select id="f_diet"><option value="3.3">Çok et tüketirim</option><option value="2.5" selected>Ortalama</option><option value="1.9">Az et</option><option value="1.7">Vejetaryen</option><option value="1.5">Vegan</option></select></div>
+        <div class="field"><label>Beslenme</label><select id="f_diet"><option value="3.3">Çok et tüketirim</option><option value="2.6" selected>Ortalama</option><option value="2.1">Az et</option><option value="1.7">Vejetaryen</option><option value="1.3">Vegan</option></select></div>
         <div class="field"><label>Alışveriş / tüketim</label><select id="f_shop"><option value="0.6">Düşük</option><option value="1.5" selected>Orta</option><option value="3.0">Yüksek</option></select></div>
         <div class="field"><label>Düzenli geri dönüşüm?</label><select id="f_recycle"><option value="1">Evet</option><option value="0">Hayır</option></select></div>
         <div class="field"><label>Kulübün <small>(takım sıralaması için)</small></label><select id="f_committee"></select><small class="mini">İzmir'deki Rotary ve Rotaract kulüpleri</small></div>
@@ -262,7 +262,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <div class="simrow"><span>✈️ Uçuş sayımı azaltsam</span><input type="range" id="s_fly" min="0" max="100" step="10" value="0"><span class="rv" id="s_fly_v">%0</span></div>
       <div class="simrow"><span>⚡ Ev enerjimi azaltsam <small class="mini">(LED, yalıtım, cihaz)</small></span><input type="range" id="s_home" min="0" max="40" step="5" value="0"><span class="rv" id="s_home_v">%0</span></div>
       <div class="simrow"><span>🛍️ Tüketimimi azaltsam</span><input type="range" id="s_shop" min="0" max="60" step="10" value="0"><span class="rv" id="s_shop_v">%0</span></div>
-      <div class="simrow" style="grid-template-columns:1fr 1fr"><span>🥗 Beslenmemi değiştirsem</span><select id="s_diet"><option value="">Aynı kalsın</option><option value="1.9">Az et</option><option value="1.7">Vejetaryen</option><option value="1.5">Vegan</option></select></div>
+      <div class="simrow" style="grid-template-columns:1fr 1fr"><span>🥗 Beslenmemi değiştirsem</span><select id="s_diet"><option value="">Aynı kalsın</option><option value="2.1">Az et</option><option value="1.7">Vejetaryen</option><option value="1.3">Vegan</option></select></div>
       <div class="simrow" style="grid-template-columns:1fr 1fr"><span>☀️ Yeşil elektrik tarifesine geçsem</span><select id="s_green"><option value="0">Hayır</option><option value="1">Evet</option></select></div>
 
       <div class="simout">
@@ -380,7 +380,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <p>Dikilen bir fidanın büyüdükçe yılda ortalama 21 kg CO₂ soğurduğu ve ~40 yıl yaşadığı kabulüyle, <b>ömrü boyunca yaklaşık 840 kg CO₂</b> tuttuğu varsayılır. Gösterilen sayı, yıllık ayak izinin kaç fidanın ömür boyu tutacağı karbona denk geldiğidir — yıllık soğurumla hesaplanan sayıdan çok daha küçüktür ve dikim gerçeğine daha yakındır. Bir fidanın bağış bedeli <b><span class="jsprice">120</span> TL</b>'dir; gösterilen tutar, fidan adedi ile bu bedelin çarpımıdır. "Bağış talebi gönder" dediğinde talebin yöneticiye e-posta olarak iletilir; ödeme bu sayfada alınmaz.</p>
       <h3>📐 Faktörler ve eşik değerler</h3>
       <p class="hint">Aşağıdaki katsayılar ve eşikler, hesaplayıcının içinde kullanılan değerlerin birebir aynısıdır. Hepsi referans değerlerdir; kişisel farklılıklar olabilir.</p>
-      <div class="callout blue">Yöntem her kalemde aynıdır: <b>faaliyet verisi × emisyon faktörü</b>. Elektrik faktörü Enerji Bakanlığı'nın resmî Türkiye değeri, doğalgaz IPCC Tier-1 türetimi, diğer kalemler yaygın referans değerlerdir. Formüllerin tamamı, kaynaklar, örnek hesap, belirsizlik payı ve sınırlar için: <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener"><b>Ayrıntılı metodoloji belgesi →</b></a></div>
+      <div class="callout blue">Yöntem her kalemde aynıdır: <b>faaliyet verisi × emisyon faktörü</b>. Elektrik faktörü Enerji Bakanlığı'nın resmî Türkiye değeri, doğalgaz IPCC Tier-1 türetimi, ulaşım DEFRA 2025 dönüşüm faktörleri, beslenme Scarborough ve ark. (2014) çalışmasından türetilmiştir. Formüllerin tamamı, kaynaklar, örnek hesap, belirsizlik payı ve sınırlar için: <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener"><b>Ayrıntılı metodoloji belgesi →</b></a></div>
 
       <h4>1) Ev enerjisi — faturadan tüketime</h4>
       <table class="mtable"><tbody>
@@ -394,12 +394,12 @@ footer a{color:var(--rotary);text-decoration:none}
 
       <h4>2) Ulaşım</h4>
       <table class="mtable"><tbody>
-        <tr><td>Otomobil — benzin</td><td>0,17 kg CO₂e/km</td></tr>
-        <tr><td>Otomobil — dizel</td><td>0,16 kg CO₂e/km</td></tr>
-        <tr><td>Otomobil — hibrit</td><td>0,11 kg CO₂e/km</td></tr>
-        <tr><td>Otomobil — elektrikli</td><td>0,05 kg CO₂e/km</td></tr>
-        <tr><td>Motosiklet</td><td>0,10 kg CO₂e/km</td></tr>
-        <tr><td>Toplu taşıma</td><td>0,05 kg CO₂e/km</td></tr>
+        <tr><td>Otomobil — benzin</td><td>0,163 kg CO₂e/km</td></tr>
+        <tr><td>Otomobil — dizel</td><td>0,173 kg CO₂e/km</td></tr>
+        <tr><td>Otomobil — hibrit</td><td>0,128 kg CO₂e/km</td></tr>
+        <tr><td>Otomobil — elektrikli</td><td>0,08 kg CO₂e/km</td></tr>
+        <tr><td>Motosiklet</td><td>0,114 kg CO₂e/km</td></tr>
+        <tr><td>Toplu taşıma</td><td>0,07 kg CO₂e/km</td></tr>
         <tr><td>Uçuş — kısa (&lt;3 saat), gidiş-dönüş</td><td>0,25 ton CO₂e</td></tr>
         <tr><td>Uçuş — orta (3–6 saat), gidiş-dönüş</td><td>0,70 ton CO₂e</td></tr>
         <tr><td>Uçuş — uzun (&gt;6 saat), gidiş-dönüş</td><td>2,50 ton CO₂e</td></tr>
@@ -408,7 +408,7 @@ footer a{color:var(--rotary);text-decoration:none}
 
       <h4>3) Yaşam tarzı (yıllık sabit değerler)</h4>
       <table class="mtable"><tbody>
-        <tr><td>Beslenme — çok et / ortalama / az et / vejetaryen / vegan</td><td>3,3 · 2,5 · 1,9 · 1,7 · 1,5 ton</td></tr>
+        <tr><td>Beslenme — çok et / ortalama / az et / vejetaryen / vegan</td><td>3,3 · 2,6 · 2,1 · 1,7 · 1,3 ton</td></tr>
         <tr><td>Alışveriş-tüketim — düşük / orta / yüksek</td><td>0,6 · 1,5 · 3,0 ton</td></tr>
         <tr><td>Atık — düzenli geri dönüşüm var / yok</td><td>0,12 · 0,25 ton</td></tr>
       </tbody></table>
@@ -594,7 +594,14 @@ const EF={ elec:0.442, gas:2.02 };
 const ELEC_T1_KWH=240, ELEC_T1_PRICE=2.92, ELEC_T2_PRICE=4.32, GAS_PRICE=21;
 /* EPDK 4 Nisan 2026 tarifesi (KDV dahil): ilk 240 kWh/ay 2.92 TL, üzeri 4.32 TL/kWh.
    Doğalgaz için ortalama perakende fiyat ~21 TL/m3 (bölgeye göre değişebilir). */
-const MOTO_EF=0.10, TRANSIT_EF=0.05;
+/* Ulasim faktorleri: DEFRA (UK Government GHG Conversion Factors) 2025 ortalama arac degerleri.
+   Elektrikli arac Turkiye sebekesinden turetilmistir: 0,18 kWh/km x 0,442 kg/kWh ~ 0,08 kg/km.
+   Toplu tasima, otobus (0,104) ve rayli sistem (0,03) karmasi olarak 0,07 alinmistir. */
+const MOTO_EF=0.114, TRANSIT_EF=0.07;
+/* Ucus: temsili tek yon mesafe x 2 x DEFRA yolcu-km faktoru (RF dahil)
+   kisa  ~850 km  x2 x 0,151 = 0,257 -> 0,25
+   orta  ~2.300 km x2 x 0,151 = 0,695 -> 0,70
+   uzun  ~10.500 km x2 x 0,117 = 2,457 -> 2,50 */
 const FLY_S=0.25, FLY_M=0.7, FLY_L=2.5;
 
 function num(id){ const el=document.getElementById(id); const v=el?parseFloat(el.value):NaN; return isNaN(v)?0:Math.max(0,v); }
