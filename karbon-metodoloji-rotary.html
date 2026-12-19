@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metodoloji — Rotary 2440. Bölge Kişisel Karbon Ayak İzi Hesaplayıcısı</title>
+<meta name="description" content="Rotary 2440. Bölge × Commited kişisel karbon ayak izi hesaplayıcısının metodolojisi: emisyon faktörleri, formüller, eşik değerler, varsayımlar, belirsizlikler ve kaynaklar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rotary:#17458F; --rotary-d:#0f2f66; --gold:#F7A81B; --gold-d:#d98e00;
+  --green:#12915b; --green-3:#1fb673;
+  --ink:#12261d; --muted:#5c6b7a; --line:#e5eaf1;
+  --bg:#f4f7fc; --card:#ffffff; --radius:20px;
+  --shadow:0 10px 34px rgba(20,50,100,.09);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.6;background:radial-gradient(1100px 460px at 82% -10%,#e7effb 0%,transparent 60%),var(--bg);-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:22px 18px 60px}
+.hero{background:linear-gradient(135deg,var(--rotary),var(--rotary-d));color:#fff;border-radius:var(--radius);padding:30px 28px;box-shadow:var(--shadow)}
+.hero .brand{font-size:.82rem;font-weight:700;letter-spacing:.04em;opacity:.9}
+.hero h1{margin:10px 0 8px;font-size:1.7rem;line-height:1.2}
+.hero p{margin:0;opacity:.92;font-size:.95rem}
+.hero .meta{margin-top:14px;font-size:.8rem;opacity:.85}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:18px 0;box-shadow:var(--shadow)}
+h2{font-size:1.15rem;margin:0 0 6px;color:var(--rotary)}
+h2 .no{display:inline-block;min-width:26px;color:var(--gold-d)}
+h3{font-size:1rem;margin:22px 0 6px}
+h4{font-size:.92rem;margin:16px 0 4px;color:var(--rotary)}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:.95rem;margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+th{text-align:left;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #eef2f8;vertical-align:top}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.formula{background:#f7faff;border:1px solid var(--line);border-left:4px solid var(--rotary);border-radius:0 12px 12px 0;padding:12px 16px;margin:10px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;overflow-x:auto}
+.callout{border-left:4px solid var(--gold);background:#fff9ec;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.9rem}
+.callout.leaf{border-left-color:var(--green);background:#eefaf4}
+.callout.blue{border-left-color:var(--rotary);background:#eef4ff}
+.mini{font-size:.84rem;color:var(--muted)}
+ul,ol{margin:8px 0 8px 20px;padding:0}
+li{margin:4px 0}
+a{color:var(--rotary)}
+.toc{columns:2;column-gap:28px;font-size:.9rem}
+.toc a{display:block;padding:3px 0;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;border-radius:12px;padding:11px 18px;text-decoration:none;background:linear-gradient(135deg,var(--rotary),#2f66c0);color:#fff}
+footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
+@media(max-width:620px){ .toc{columns:1} .hero h1{font-size:1.35rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="brand">☀️ Rotary 2440. Bölge × Commited</div>
+    <h1>Kişisel Karbon Ayak İzi Hesaplayıcısı — Metodoloji</h1>
+    <p>Hesaplamada kullanılan bütün formüller, emisyon faktörleri, eşik değerler, varsayımlar ve sınırlar.</p>
+    <div class="meta">Sürüm 1.0 · 19 Aralık 2026 · İzmir Mavişehir Rotary Kulübü koordinasyonunda, Commited tarafından hazırlanmıştır.</div>
+  </div>
+
+  <div class="card">
+    <h2>İçindekiler</h2>
+    <div class="toc">
+      <a href="#amac">1. Amaç ve kapsam</a>
+      <a href="#akis">2. Hesaplama akışı</a>
+      <a href="#ev">3. Ev enerjisi</a>
+      <a href="#ulasim">4. Ulaşım</a>
+      <a href="#yasam">5. Beslenme, tüketim, atık</a>
+      <a href="#skor">6. Yeşil Skor ve rütbeler</a>
+      <a href="#puan">7. Rozetler ve puanlama</a>
+      <a href="#fidan">8. Fidan karşılığı</a>
+      <a href="#ornek">9. Örnek hesap</a>
+      <a href="#karsilastirma">10. Karşılaştırma değerleri</a>
+      <a href="#belirsizlik">11. Belirsizlik ve sınırlar</a>
+      <a href="#veri">12. Veri ve gizlilik</a>
+      <a href="#kaynak">13. Kaynaklar</a>
+    </div>
+  </div>
+
+  <div class="card" id="amac">
+    <h2><span class="no">1.</span> Amaç ve kapsam</h2>
+    <p>Bu araç, Rotary 2440. Bölge üyelerinin <b>kişisel yıllık karbon ayak izini</b> yaklaşık olarak ölçmesi, kulüpler arasında karşılaştırılabilir bir "Yeşil Skor" üretmesi ve azaltım davranışını teşvik etmesi için yapılmıştır.</p>
+    <h3>Kapsam içi</h3>
+    <ul>
+      <li>Konutta elektrik ve doğalgaz tüketimi (faturadan tahmin)</li>
+      <li>Otomobil, motosiklet ve toplu taşıma ile yapılan kişisel yolculuklar</li>
+      <li>Yıllık uçuşlar (gidiş-dönüş sefer sayısı)</li>
+      <li>Beslenme alışkanlığı, genel tüketim/alışveriş düzeyi ve evsel atık</li>
+    </ul>
+    <h3>Kapsam dışı</h3>
+    <ul>
+      <li>Kamu hizmetlerinden (altyapı, savunma, sağlık, eğitim) gelen dolaylı kişi başı emisyonlar</li>
+      <li>Su tüketimi, dijital kullanım, evcil hayvan, inşaat/tadilat, ikinci konut</li>
+      <li>Kişinin işyerindeki veya şirketindeki kurumsal emisyonlar</li>
+    </ul>
+    <div class="callout">Bu araç bir <b>farkındalık ve kıyaslama</b> aracıdır; ISO 14064/14067 ya da GHG Protocol kapsamında doğrulanabilir bir kişisel envanter veya yaşam döngüsü analizi (LCA) <b>değildir</b>. Kurumsal ölçüm, doğrulama ve raporlama ihtiyaçları için ayrı metodoloji ve süreç gerekir.</div>
+  </div>
+
+  <div class="card" id="akis">
+    <h2><span class="no">2.</span> Hesaplama akışı</h2>
+    <ol>
+      <li><b>Girdi:</b> Aylık fatura tutarları ve aylık/haftalık mesafeler, yıllık uçuş sayısı, kategori seçimleri.</li>
+      <li><b>Tüketime çevirme:</b> Fatura tutarı, güncel tarifeyle yaklaşık kWh ve m³'e dönüştürülür.</li>
+      <li><b>Emisyona çevirme:</b> Her tüketim kalemi kendi emisyon faktörüyle çarpılır.</li>
+      <li><b>Yıllıklandırma:</b> Aylık değerler ×12, haftalık değerler ×52 ile yıla çevrilir.</li>
+      <li><b>Paylaştırma:</b> Ev emisyonu hanedeki kişi sayısına bölünür.</li>
+      <li><b>Toplama ve skor:</b> Altı kalem toplanır, ton CO₂e/yıl bulunur ve Yeşil Skor hesaplanır.</li>
+    </ol>
+    <div class="formula">toplam = ev + ulaşım + uçuş + beslenme + tüketim + atık   [ton CO₂e/yıl]</div>
+  </div>
+
+  <div class="card" id="ev">
+    <h2><span class="no">3.</span> Ev enerjisi</h2>
+    <h3>3.1 Elektrik faturasından tüketime</h3>
+    <p>Mesken aboneliklerinde kademeli tarife uygulandığı için fatura tutarı iki kademeli olarak kWh'e çevrilir:</p>
+    <div class="formula">ilk_kademe_bedeli = 240 kWh × 2,92 TL = 700,80 TL
+fatura ≤ 700,80 TL ise:  kWh = fatura ÷ 2,92
+fatura &gt; 700,80 TL ise:  kWh = 240 + (fatura − 700,80) ÷ 4,32</div>
+    <table><thead><tr><th>Parametre</th><th>Değer</th></tr></thead><tbody>
+      <tr><td>1. kademe sınırı</td><td class="num">240 kWh/ay</td></tr>
+      <tr><td>1. kademe birim fiyatı (KDV dahil)</td><td class="num">2,92 TL/kWh</td></tr>
+      <tr><td>2. kademe birim fiyatı (KDV dahil)</td><td class="num">4,32 TL/kWh</td></tr>
+    </tbody></table>
+    <p class="mini">EPDK'nın 4 Nisan 2026 tarihli mesken tarifesi baz alınmıştır. Tarife değiştiğinde bu değerlerin güncellenmesi gerekir; aksi halde fatura→kWh dönüşümü sapar.</p>
+
+    <h3>3.2 Elektrik emisyon faktörü</h3>
+    <div class="formula">elektrik_kg = kWh_yıl × 0,442 kg CO₂e/kWh</div>
+    <p>0,442 değeri, Enerji ve Tabii Kaynaklar Bakanlığı'nın (EVÇED) yayımladığı <b>Türkiye Geneli Elektrik Üretimi Emisyon Faktörü</b>'nün 2022 yılı CO₂ eşdeğeri değeridir (0,442 tCO₂e/MWh).</p>
+    <div class="callout blue">Bakanlık ayrıca daha yüksek bir <b>tüketim noktası</b> emisyon faktörü yayımlar; bu faktör iletim-dağıtım kayıplarını da içerdiği için hane tüketimi açısından teknik olarak daha uygundur. Araç, muhafazakâr olmayan tarafta kalmamak adına ileride tüketim noktası faktörüne geçirilebilir; bu durumda ev enerjisi kalemi yaklaşık %4–5 artar.</div>
+
+    <h4>Yeşil/yenilenebilir elektrik seçeneği</h4>
+    <p>Kullanıcı "Yeşil/yenilenebilir elektrik: Evet (sertifikalı)" derse elektrik emisyonu <b>sıfır</b> kabul edilir. Bu, uluslararası uygulamadaki <i>piyasa temelli (market-based)</i> yaklaşımdır ve yenilenebilir enerji sertifikası (YEK-G / I-REC) sahipliğini varsayar. <i>Konum temelli (location-based)</i> yaklaşımda şebekeden çekilen elektrik sıfır sayılmaz. Sertifikası olmayan kullanıcıların bu seçeneği işaretlememesi gerekir.</p>
+
+    <h3>3.3 Doğalgaz</h3>
+    <div class="formula">m³_yıl = (fatura_TL ÷ 21 TL/m³) × 12
+doğalgaz_kg = m³_yıl × 2,02 kg CO₂e/m³</div>
+    <p class="mini">21 TL/m³ ülke genelinde ortalama bir perakende fiyattır; dağıtım bölgesine göre değişir. 2,02 kg CO₂e/m³, doğalgazın alt ısıl değeri ile IPCC Tier-1 yanma faktöründen türetilen ve yaygın olarak kullanılan 1,9–2,1 kg CO₂e/m³ aralığının içindedir; CH₄ ve N₂O payını da kapsayacak şekilde aralığın üst tarafı seçilmiştir. Yukarı akış (üretim, iletim) kaçak emisyonları dahil değildir.</p>
+
+    <h3>3.4 Hane paylaşımı</h3>
+    <div class="formula">ev_ton = (elektrik_kg + doğalgaz_kg) ÷ hane_kişi_sayısı ÷ 1000</div>
+    <p class="mini">Ev enerjisi hanenin ortak tüketimi olduğu için kişi sayısına eşit bölünür. Tek kişilik hanelerde kişi başı ev emisyonu doğal olarak yüksek çıkar.</p>
+  </div>
+
+  <div class="card" id="ulasim">
+    <h2><span class="no">4.</span> Ulaşım ve uçuşlar</h2>
+    <div class="formula">otomobil_ton = (km_ay × 12) × yakıt_faktörü ÷ 1000
+motosiklet_ton = (km_ay × 12) × 0,10 ÷ 1000
+toplu_taşıma_ton = (km_hafta × 52) × 0,05 ÷ 1000
+uçuş_ton = kısa×0,25 + orta×0,70 + uzun×2,50</div>
+    <table><thead><tr><th>Kalem</th><th>Faktör</th></tr></thead><tbody>
+      <tr><td>Otomobil — benzin</td><td class="num">0,17 kg CO₂e/km</td></tr>
+      <tr><td>Otomobil — dizel</td><td class="num">0,16 kg CO₂e/km</td></tr>
+      <tr><td>Otomobil — hibrit</td><td class="num">0,11 kg CO₂e/km</td></tr>
+      <tr><td>Otomobil — elektrikli</td><td class="num">0,05 kg CO₂e/km</td></tr>
+      <tr><td>Otomobil — araç yok</td><td class="num">0</td></tr>
+      <tr><td>Motosiklet</td><td class="num">0,10 kg CO₂e/km</td></tr>
+      <tr><td>Toplu taşıma (otobüs/metro/vapur ortalaması)</td><td class="num">0,05 kg CO₂e/km</td></tr>
+      <tr><td>Uçuş — kısa (&lt;3 saat), gidiş-dönüş</td><td class="num">0,25 ton CO₂e</td></tr>
+      <tr><td>Uçuş — orta (3–6 saat), gidiş-dönüş</td><td class="num">0,70 ton CO₂e</td></tr>
+      <tr><td>Uçuş — uzun (&gt;6 saat), gidiş-dönüş</td><td class="num">2,50 ton CO₂e</td></tr>
+    </tbody></table>
+    <p class="mini"><b>Otomobil faktörleri</b> ortalama bir binek araç için araç başına değerdir; araçtaki yolcu sayısına bölünmez, yani aynı araçla seyahat eden iki kişi aynı mesafeyi girerse emisyon iki kez sayılır. <b>Elektrikli araç</b> için kullanılan 0,05 kg/km, Türkiye şebeke karışımıyla şarj varsayımına dayanır; sıfır değildir. <b>Uçuş değerleri</b> sefer başına ortalamalardır; mesafe, kabin sınıfı ve doluluk dikkate alınmaz ve yüksek irtifa iklim etkisi (radiative forcing) için ayrı bir çarpan uygulanmaz — bu yönüyle uçuş kalemi muhafazakâr (düşük) kalabilir.</p>
+  </div>
+
+  <div class="card" id="yasam">
+    <h2><span class="no">5.</span> Beslenme, tüketim ve atık</h2>
+    <p>Bu üç kalem, kullanıcıdan ayrıntılı veri istemek yerine kategori ortalamalarıyla, yıllık sabit değerler olarak alınır.</p>
+    <table><thead><tr><th>Kategori</th><th>Değer (ton CO₂e/yıl)</th></tr></thead><tbody>
+      <tr><td>Beslenme — çok et tüketirim</td><td class="num">3,3</td></tr>
+      <tr><td>Beslenme — ortalama</td><td class="num">2,5</td></tr>
+      <tr><td>Beslenme — az et</td><td class="num">1,9</td></tr>
+      <tr><td>Beslenme — vejetaryen</td><td class="num">1,7</td></tr>
+      <tr><td>Beslenme — vegan</td><td class="num">1,5</td></tr>
+      <tr><td>Alışveriş/tüketim — düşük</td><td class="num">0,6</td></tr>
+      <tr><td>Alışveriş/tüketim — orta</td><td class="num">1,5</td></tr>
+      <tr><td>Alışveriş/tüketim — yüksek</td><td class="num">3,0</td></tr>
+      <tr><td>Atık — düzenli geri dönüşüm yapıyorum</td><td class="num">0,12</td></tr>
+      <tr><td>Atık — düzenli geri dönüşüm yapmıyorum</td><td class="num">0,25</td></tr>
+    </tbody></table>
+    <p class="mini">Kategori değerleri, gıda ve tüketim ürünlerinin yaşam döngüsü emisyonları üzerine yayımlanmış çalışmalardaki tipik kişi başı aralıklardan seçilmiş referans değerlerdir. Kişisel alışkanlıklar bu ortalamalardan belirgin şekilde sapabilir; bu kalemler aracın en yüksek belirsizliğe sahip bölümüdür.</p>
+  </div>
+
+  <div class="card" id="skor">
+    <h2><span class="no">6.</span> Yeşil Skor ve rütbeler</h2>
+    <div class="formula">skor = 1000 × 4 ÷ (4 + (toplam − 1,5))
+toplam &lt; 1,5 ise toplam = 1,5 kabul edilir
+skor, 1 ile 1000 arasına sıkıştırılır</div>
+    <p>Formül, düşük ayak izini ödüllendiren ve yüksek değerlerde sıfıra yapışmayan bir eğri üretir:</p>
+    <table><thead><tr><th>Yıllık ayak izi</th><th>Yeşil Skor</th></tr></thead><tbody>
+      <tr><td>1,5 ton ve altı</td><td class="num">1000</td></tr>
+      <tr><td>2,5 ton</td><td class="num">800</td></tr>
+      <tr><td>3,5 ton</td><td class="num">667</td></tr>
+      <tr><td>5,5 ton</td><td class="num">500</td></tr>
+      <tr><td>8,0 ton</td><td class="num">381</td></tr>
+      <tr><td>12,0 ton</td><td class="num">276</td></tr>
+    </tbody></table>
+    <h3>Rütbe eşikleri</h3>
+    <table><thead><tr><th>Rütbe</th><th>Skor aralığı</th></tr></thead><tbody>
+      <tr><td>🌱 Fidan</td><td class="num">0–349</td></tr>
+      <tr><td>🌳 Ağaç</td><td class="num">350–549</td></tr>
+      <tr><td>🌲 Orman</td><td class="num">550–749</td></tr>
+      <tr><td>⚙️🏆 Altın Çark</td><td class="num">750–1000</td></tr>
+    </tbody></table>
+    <h3>Kulüp sıralaması</h3>
+    <p class="mini">Kulüp skoru, o kulüp adına kayıt yapmış üyelerin <b>ortalama</b> Yeşil Skorudur; üye sayısı fazla olan kulüp avantajlı duruma gelmez. En az bir ölçüm yapan her kulüp listeye girer. Kulüp seçimi listede tanımlı kulüplerle sınırlıdır; tanımsız bir değer gelirse kayıt kulüp sıralamasına dahil edilmez.</p>
+  </div>
+
+  <div class="card" id="puan">
+    <h2><span class="no">7.</span> Rozetler ve "Azaltım + Eylem" puanı</h2>
+    <h3>Rozet eşikleri</h3>
+    <table><thead><tr><th>Rozet</th><th>Koşul</th></tr></thead><tbody>
+      <tr><td>🚗 Az Araç</td><td class="num">0 &lt; yıllık otomobil km &lt; 5.000</td></tr>
+      <tr><td>🥗 Bitkisel</td><td class="num">beslenme değeri ≤ 1,7</td></tr>
+      <tr><td>☀️ Enerji Bilinci</td><td class="num">0 &lt; yıllık elektrik &lt; 2.400 kWh</td></tr>
+      <tr><td>✈️ Uçuşsuz Yıl</td><td class="num">yıllık uçuş = 0</td></tr>
+      <tr><td>♻️ Geri Dönüşümcü</td><td class="num">düzenli geri dönüşüm = evet</td></tr>
+      <tr><td>🚌 Toplu Taşımacı</td><td class="num">yıllık toplu taşıma &gt; 2.000 km</td></tr>
+    </tbody></table>
+    <h3>Puan formülü</h3>
+    <div class="formula">puan = (kazanılan rozet sayısı × 20)
+     + işaretlenen taahhütlerin puanları
+     + (ilk ölçüme göre yüzde azaltım × 10)</div>
+    <table><thead><tr><th>Taahhüt</th><th>Puan</th></tr></thead><tbody>
+      <tr><td>Bu yıl en az 1 fidan dikeceğim</td><td class="num">80</td></tr>
+      <tr><td>Kısa uçuşlar yerine tren/otobüs</td><td class="num">70</td></tr>
+      <tr><td>Etsiz Pazartesi'ye söz veriyorum</td><td class="num">60</td></tr>
+      <tr><td>Kısa mesafelerde bisiklet/yürüyüş</td><td class="num">50</td></tr>
+      <tr><td>Evde LED + tasarruflu cihazlar</td><td class="num">40</td></tr>
+      <tr><td>Düzenli geri dönüşüm yapacağım</td><td class="num">40</td></tr>
+    </tbody></table>
+    <p class="mini">Azaltım puanı, kullanıcının <b>ilk</b> ölçümü referans alınarak hesaplanır: ilk ölçüme göre %10 azaltım 100 puan demektir. Taahhütler beyana dayalıdır, doğrulanmaz.</p>
+  </div>
+
+  <div class="card" id="fidan">
+    <h2><span class="no">8.</span> Fidan karşılığı ve bağış</h2>
+    <div class="formula">fidan_sayısı = yukarı_yuvarla( yıllık_ayak_izi_kg ÷ 840 )
+840 kg = 21 kg CO₂/yıl × 40 yıl
+bağış_tutarı = fidan_sayısı × 120 TL</div>
+    <p>Dikilen bir fidanın büyüdükçe yılda ortalama 21 kg CO₂ soğurduğu ve yaklaşık 40 yıl yaşadığı kabul edilir; ömrü boyunca tuttuğu karbon bu iki değerin çarpımıdır. Araç, yıllık soğurum yerine <b>ömür boyu</b> tutulan karbonu kullanır — bu, dikim gerçeğine daha yakın ve daha az iyimser bir yaklaşımdır.</p>
+    <div class="callout leaf"><b>Önemli:</b> Fidan bağışı bir <b>karbon kredisi veya dengeleme (offset) işlemi değildir</b>. Ağaçların karbon tutumu onlarca yıla yayılır, yangın ve kuraklık riski taşır ve bu araç üzerinden doğrulanmaz. Bu nedenle bağış yapan bir kullanıcının ayak izi "sıfırlanmış" ya da "nötrlenmiş" sayılmaz; bağış, ayak izini azaltma çabasının yerine değil, <b>yanına</b> konan bir katkıdır. Gerçek anlamda azaltım, girdileri değiştirmekle olur.</div>
+    <p class="mini">120 TL, Rotary 2440. Bölge ile Ege Orman Vakfı arasındaki protokolde geçerli fidan bağış bedelidir. Kurumsal bağışlarda vergi avantajı için bağışın doğrudan Ege Orman Vakfı'na yapılması gerekir.</p>
+  </div>
+
+  <div class="card" id="ornek">
+    <h2><span class="no">9.</span> Uçtan uca örnek hesap</h2>
+    <p class="mini">Girdiler: elektrik 900 TL/ay, doğalgaz 800 TL/ay, hane 1 kişi, yeşil elektrik yok, araç/motosiklet/toplu taşıma yok, uçuş yok, beslenme "ortalama", tüketim "orta", düzenli geri dönüşüm var.</p>
+    <table><thead><tr><th>Adım</th><th>Hesap</th><th>Sonuç</th></tr></thead><tbody>
+      <tr><td>Elektrik → kWh</td><td>240 + (900 − 700,80) ÷ 4,32 = 286,1 kWh/ay → ×12</td><td class="num">3.433 kWh/yıl</td></tr>
+      <tr><td>Elektrik → emisyon</td><td>3.433 × 0,442</td><td class="num">1.517 kg</td></tr>
+      <tr><td>Doğalgaz → m³</td><td>(800 ÷ 21) × 12</td><td class="num">457 m³/yıl</td></tr>
+      <tr><td>Doğalgaz → emisyon</td><td>457 × 2,02</td><td class="num">923 kg</td></tr>
+      <tr><td>Ev toplamı</td><td>(1.517 + 923) ÷ 1 kişi ÷ 1000</td><td class="num">2,44 ton</td></tr>
+      <tr><td>Beslenme + tüketim + atık</td><td>2,5 + 1,5 + 0,12</td><td class="num">4,12 ton</td></tr>
+      <tr><td><b>Yıllık toplam</b></td><td>2,44 + 4,12</td><td class="num"><b>6,56 ton</b></td></tr>
+      <tr><td>Yeşil Skor</td><td>1000 × 4 ÷ (4 + (6,56 − 1,5))</td><td class="num">441 — 🌳 Ağaç</td></tr>
+      <tr><td>Fidan karşılığı</td><td>yukarı_yuvarla(6.561 ÷ 840)</td><td class="num">8 fidan · 960 TL</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card" id="karsilastirma">
+    <h2><span class="no">10.</span> Karşılaştırma değerleri</h2>
+    <p>Sonuç ekranında ayak izi iki referansla karşılaştırılır:</p>
+    <ul>
+      <li><b>5,5 ton CO₂e/yıl</b> — aracın kişisel tüketim kapsamı için kullandığı Türkiye referans değeri. Yeşil Skor da buna göre kalibre edilmiştir (5,5 ton ≈ 500 puan).</li>
+      <li><b>~2 ton CO₂e/yıl</b> — Paris Anlaşması hedefleriyle uyumlu, uzun vadeli kişi başı emisyon seviyesi olarak yaygın biçimde kullanılan değer.</li>
+    </ul>
+    <div class="callout blue"><b>Kapsam farkı:</b> TÜİK'in ulusal sera gazı envanterine göre Türkiye'de kişi başı <b>toplam</b> emisyon 2024 yılında 6,8 ton CO₂e'dir. Bu rakam sanayi, enerji üretimi, tarım ve atık dahil <b>ülkenin tüm emisyonlarının</b> nüfusa bölünmesiyle bulunur; bu aracın ölçtüğü hane-birey tüketimi ise daha dar bir kapsamdır. Bu nedenle buradaki 5,5 tonluk referans ile ulusal envanterdeki kişi başı değer doğrudan aynı şey değildir ve birbirinin yerine kullanılmamalıdır.</div>
+  </div>
+
+  <div class="card" id="belirsizlik">
+    <h2><span class="no">11.</span> Belirsizlik ve sınırlar</h2>
+    <ul>
+      <li><b>Faturadan tahmin:</b> Ev enerjisi sayaç okumasıyla değil, fatura tutarının tarifeye bölünmesiyle bulunur. Sabit bedeller, dağıtım bedeli, farklı abone grubu veya geçmiş dönem borcu içeren faturalar tüketimi olduğundan yüksek gösterir.</li>
+      <li><b>Mevsimsellik:</b> Kullanıcı tek bir aylık fatura girer, bu değer 12 ile çarpılır. Kış aylarının faturası girilirse doğalgaz kalemi belirgin şekilde yüksek, yaz faturası girilirse düşük çıkar.</li>
+      <li><b>Kategori ortalamaları:</b> Beslenme, tüketim ve atık kalemleri kişisel veriye değil kategori ortalamalarına dayanır.</li>
+      <li><b>Araç paylaşımı:</b> Otomobil emisyonu araç başınadır; aynı araçtaki yolcular arasında paylaştırılmaz.</li>
+      <li><b>Uçuşlar:</b> Sefer başına sabit değerler kullanılır; mesafe, kabin sınıfı ve yüksek irtifa etkisi hesaba katılmaz.</li>
+      <li><b>Faktör güncelliği:</b> Tarifeler ve emisyon faktörleri zamanla değişir; araçtaki değerler sürüm tarihindeki referanslardır.</li>
+    </ul>
+    <p class="mini">Bu nedenlerle sonuç, <b>±%20–30 mertebesinde</b> bir belirsizlik taşıyan bir tahmin olarak okunmalıdır. Aracın asıl değeri mutlak sayıda değil, aynı yöntemle yapılan ölçümlerin <b>zaman içindeki değişiminde</b> ve kalemler arasındaki büyüklük sıralamasındadır.</p>
+  </div>
+
+  <div class="card" id="veri">
+    <h2><span class="no">12.</span> Veri ve gizlilik</h2>
+    <ul>
+      <li>Hesaplama tarayıcıda yapılır; kullanıcı kaydetmedikçe hiçbir veri gönderilmez.</li>
+      <li>"Skorboard'a kaydet" denildiğinde ad, e-posta (Google girişi), kulüp, ayak izi, skor, rozet ve taahhüt bilgileri skorboard için saklanır.</li>
+      <li>Bağış bildirimi yapıldığında iletişim bilgileri yönetime e-posta olarak iletilir ve bağış kayıtlarında tutulur.</li>
+      <li>Ödeme bu sayfada alınmaz; bağışlar banka havalesi/EFT ile yapılır.</li>
+      <li>Bağışlar skorborda otomatik yansımaz; yönetim tarafından <b>haftalık</b> olarak işlenir ve son işleme tarihi skorboard sekmesinde gösterilir.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="kaynak">
+    <h2><span class="no">13.</span> Kaynaklar ve sürüm</h2>
+    <ul>
+      <li>T.C. Enerji ve Tabii Kaynaklar Bakanlığı (EVÇED) — Türkiye Elektrik Üretimi ve Elektrik Tüketim Noktası Emisyon Faktörleri bilgi formu (2022: 0,442 tCO₂e/MWh).</li>
+      <li>EPDK — mesken elektrik tarifesi, 4 Nisan 2026.</li>
+      <li>IPCC 2006 Ulusal Sera Gazı Envanterleri Rehberi — yakıt yanması Tier-1 varsayılan faktörleri (doğalgaz faktörünün türetiminde).</li>
+      <li>TÜİK — Sera Gazı Emisyon İstatistikleri, 1990-2024 (kişi başı 6,8 ton CO₂e, 2024).</li>
+      <li>Ulaşım, beslenme ve tüketim faktörleri: uluslararası olarak yaygın kullanılan referans aralıklarından seçilmiş değerler.</li>
+    </ul>
+    <p class="mini">Sürüm 1.0 — 19 Aralık 2026. Faktörler veya tarifeler güncellendiğinde bu sayfa ve hesaplayıcı birlikte güncellenir. Soru ve geri bildirim: levent.koseoglu@commited.app</p>
+    <p style="margin-top:18px"><a class="btn" href="karbon-mavisehir-rotary.html">← Hesaplayıcıya dön</a></p>
+  </div>
+
+  <footer>Rotary 2440. Bölge · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı</footer>
+</div>
+</body>
+</html>
