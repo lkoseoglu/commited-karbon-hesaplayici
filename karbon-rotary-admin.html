@@ -79,6 +79,35 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
       </div>
     </div>
 
+    <div class="card" id="partCard">
+      <h2 style="margin:0 0 6px">👥 Katılım ve kulüp özeti</h2>
+      <div class="mini" style="margin-bottom:12px">
+        Kulüp üye sayılarını girin; hesaplayıcının skorboardunda <b>Katılım</b> sıralaması buna göre hesaplanır.
+        Üye e-postaları saklanmadığı için hatırlatmalar kulüp başkanları üzerinden yapılır.
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="p_measured">0</b><span>Ölçüm yapan üye</span></div>
+        <div class="stat"><b id="p_clubs">0</b><span>Ölçüm yapan kulüp</span></div>
+        <div class="stat"><b id="p_stale">0</b><span>90+ gündür yenilemeyen</span></div>
+      </div>
+
+      <div class="frm">
+        <select class="search" id="p_club" style="min-width:260px"></select>
+        <input class="search" type="number" id="p_count" placeholder="Üye sayısı" style="min-width:130px">
+        <button class="btn primary sm" id="p_save">Üye sayısını kaydet</button>
+        <button class="btn sec sm" id="p_mail">Kulüp özeti e-postası hazırla</button>
+      </div>
+      <div class="mini" id="p_msg" style="margin-top:6px"></div>
+
+      <div class="scrollx" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Kulüp</th><th>Üye</th><th>Ölçen</th><th>Katılım</th><th>Ortalama skor</th><th>90+ gün</th></tr></thead>
+          <tbody id="p_rows"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="card" id="boardCard">
       <div class="row" style="justify-content:space-between;margin-bottom:6px">
         <h2 style="margin:0">⚙️ Skorboard işleme (haftalık)</h2>
@@ -152,6 +181,7 @@ import { getFirestore, collection, getDocs, query, orderBy, limit, doc, getDoc, 
    ========================================================== */
 const COL_DONATE = "rotary_mavisehir_bagis";
 const BOARD_DOC  = "rotary_mavisehir_board";   // config/<bu doc> — hesaplayici sayfasi bu dokumani okur
+const COL_SCORES = "rotary_mavisehir";         // uye olcumleri (herkese acik okuma)
 const TREE_PRICE_TL = 120;                     // karbon-mavisehir-rotary.html ile ayni olmali
 /* Kulup listesi karbon-mavisehir-rotary.html icindeki CLUBS dizisinin kopyasidir;
    orada bir kulup eklenirse buraya da ekleyin (isimler birebir ayni olmali). */
@@ -254,6 +284,7 @@ const $ = id => document.getElementById(id);
 const LABEL = { yeni:'Yeni', iletisim:'İletişime geçildi', dikildi:'Dikildi', islendi:'Skorborda işlendi' };
 let all = [];
 let board = null;   // config/rotary_mavisehir_board icerigi
+let scores = [];    // uye olcumleri
 
 $('loginBtn').onclick = async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
@@ -272,8 +303,104 @@ onAuthStateChanged(auth, async u => {
   if (u) $('who').textContent = 'Merhaba, ' + (u.displayName || mail);
   $('denied').classList.toggle('hidden', !(u && !ok));
   $('panel').classList.toggle('hidden', !ok);
-  if (ok) { clubOptions(); await loadBoardDoc(); await load(); }
+  if (ok) { clubOptions(); clubOptions2(); await loadBoardDoc(); await loadScores(); await load(); }
 });
+
+/* ==========================================================
+   KATILIM: uye sayilari, katilim orani ve kulup ozeti
+   ========================================================== */
+const STALE_DAYS = 90;
+
+function clubOptions2(){
+  const opts = '<option value="">Kulüp seç…</option>' + CLUBS.map(g =>
+    '<option disabled>── ' + esc(g.group) + ' ──</option>' +
+    g.items.map(c => '<option>' + esc(c) + '</option>').join('')
+  ).join('');
+  $('p_club').innerHTML = opts;
+}
+
+async function loadScores(){
+  try{
+    const snap = await getDocs(query(collection(db, COL_SCORES), orderBy('score','desc'), limit(500)));
+    scores = snap.docs.map(d => d.data());
+  }catch(e){ scores = []; $('p_msg').textContent = 'Ölçümler okunamadı: ' + e.message; }
+  renderPart();
+}
+
+function partRows(){
+  const members = (board && board.members) || {};
+  const now = Date.now(), staleMs = STALE_DAYS*86400000;
+  const map = {};
+  scores.forEach(d => {
+    const c = d.committee; if(!c) return;
+    const m = map[c] || (map[c] = { name:c, n:0, sum:0, stale:0, staleNames:[] });
+    m.n++; m.sum += Number(d.score)||0;
+    if(now - (Number(d.updatedAt)||0) > staleMs){ m.stale++; m.staleNames.push(d.name||'Üye'); }
+  });
+  Object.keys(members).forEach(c => { if(!map[c]) map[c] = { name:c, n:0, sum:0, stale:0, staleNames:[] }; });
+  return Object.values(map).map(m => {
+    const tot = Number(members[m.name]) || 0;
+    return Object.assign(m, { tot, rate: tot ? m.n/tot : -1, avg: m.n ? Math.round(m.sum/m.n) : 0 });
+  }).sort((a,b) => (b.rate - a.rate) || (b.n - a.n));
+}
+
+function renderPart(){
+  const rows = partRows();
+  const now = Date.now(), staleMs = STALE_DAYS*86400000;
+  $('p_measured').textContent = scores.length;
+  $('p_clubs').textContent    = rows.filter(r => r.n > 0).length;
+  $('p_stale').textContent    = scores.filter(d => now - (Number(d.updatedAt)||0) > staleMs).length;
+  $('p_rows').innerHTML = rows.map(r =>
+    '<tr><td><b>' + esc(r.name) + '</b></td>' +
+    '<td>' + (r.tot || '<span class="mini">—</span>') + '</td>' +
+    '<td><b>' + r.n + '</b></td>' +
+    '<td>' + (r.rate >= 0 ? '<b>%' + Math.round(r.rate*100) + '</b>' : '<span class="mini">üye sayısı yok</span>') + '</td>' +
+    '<td class="mini">' + (r.n ? r.avg : '—') + '</td>' +
+    '<td class="mini">' + (r.stale || '—') + '</td></tr>'
+  ).join('') || '<tr><td colspan="6" class="mini">Henüz ölçüm yok.</td></tr>';
+}
+
+$('p_save').onclick = async () => {
+  const name = $('p_club').value, n = Math.max(0, Math.round(Number($('p_count').value)||0));
+  if(!name){ $('p_msg').textContent = 'Önce kulüp seç.'; return; }
+  if(!n){ $('p_msg').textContent = 'Üye sayısı gir.'; return; }
+  $('p_save').disabled = true; $('p_msg').textContent = 'Kaydediliyor…';
+  try{
+    const members = Object.assign({}, (board && board.members) || {});
+    members[name] = n;
+    const patch = { members:{} }; patch.members[name] = n;
+    await setDoc(doc(db,'config',BOARD_DOC), patch, { merge:true });
+    board = Object.assign({}, board, { members });
+    renderPart();
+    $('p_msg').textContent = '✅ ' + name + ' → ' + n + ' üye kaydedildi.';
+    $('p_count').value = '';
+  }catch(e){ $('p_msg').textContent = 'Kaydedilemedi: ' + e.message; }
+  $('p_save').disabled = false;
+};
+
+$('p_mail').onclick = () => {
+  const name = $('p_club').value;
+  if(!name){ $('p_msg').textContent = 'Önce kulüp seç.'; return; }
+  const r = partRows().filter(x => x.name === name)[0];
+  if(!r){ $('p_msg').textContent = 'Bu kulüp için kayıt yok.'; return; }
+  const clubs = (board && board.clubs) || {};
+  const trees = Number((clubs[name]||{}).trees) || 0;
+  const nl = String.fromCharCode(10);
+  const govde =
+    'Sayın Başkanım,' + nl + nl +
+    name + ' için Rotary 2440. Bölge karbon ayak izi programının güncel durumu:' + nl + nl +
+    '• Ölçüm yapan üye: ' + r.n + (r.tot ? ' / ' + r.tot + ' (katılım %' + Math.round(r.rate*100) + ')' : '') + nl +
+    '• Kulüp ortalama Yeşil Skoru: ' + (r.n ? r.avg : '—') + nl +
+    '• Skorborda işlenmiş fidan bağışı: ' + trees + nl +
+    (r.stale ? '• ' + STALE_DAYS + ' günden uzun süredir ölçümünü yenilemeyen üye: ' + r.stale + nl +
+               '  (' + r.staleNames.slice(0,15).join(', ') + ')' + nl : '') +
+    nl + 'Ölçüm bağlantısı: https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs' + nl +
+    'Toplantı hesabı ve konuşmacı sertifikası: https://lkoseoglu.github.io/commited-karbon-hesaplayici/karbon-etkinlik-rotary.html' + nl + nl +
+    'Sevgi ve saygılarımla.';
+  window.location.href = 'mailto:?subject=' + encodeURIComponent(name + ' — karbon ayak izi programı durumu') +
+    '&body=' + encodeURIComponent(govde);
+  $('p_msg').textContent = 'E-posta taslağı açıldı; alıcı satırına kulüp başkanının adresini yazın.';
+};
 
 /* ==========================================================
    SKORBOARD İŞLEME (haftalık)

@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
     <div class="brand">☀️ Rotary 2440. Bölge × Commited</div>
     <h1>Kişisel Karbon Ayak İzi Hesaplayıcısı — Metodoloji</h1>
     <p>Hesaplamada kullanılan bütün formüller, emisyon faktörleri, eşik değerler, varsayımlar ve sınırlar.</p>
-    <div class="meta">Sürüm 1.1 · 19 Aralık 2026 · İzmir Mavişehir Rotary Kulübü koordinasyonunda, Commited tarafından hazırlanmıştır.</div>
+    <div class="meta">Sürüm 1.2 · 20 Aralık 2026 · İzmir Mavişehir Rotary Kulübü koordinasyonunda, Commited tarafından hazırlanmıştır.</div>
   </div>
 
   <div class="card">
@@ -184,6 +184,15 @@ fatura &gt; 700,80 TL ise:  kWh = 240 + (fatura − 700,80) ÷ 4,32</div>
 doğalgaz_kg = m³_yıl × 2,02 kg CO₂e/m³</div>
     <p class="mini">21 TL/m³ ülke genelinde ortalama bir perakende fiyattır; dağıtım bölgesine göre değişir. 2,02 kg CO₂e/m³, doğalgazın alt ısıl değeri ile IPCC Tier-1 yanma faktöründen türetilen ve yaygın olarak kullanılan 1,9–2,1 kg CO₂e/m³ aralığının içindedir; CH₄ ve N₂O payını da kapsayacak şekilde aralığın üst tarafı seçilmiştir. Yukarı akış (üretim, iletim) kaçak emisyonları dahil değildir.</p>
 
+    <h4>Mevsim düzeltmesi</h4>
+    <p>Kullanıcı tek bir aylık fatura girdiği için, bu değer doğrudan 12 ile çarpıldığında kış faturası yıllığı şişirir, yaz faturası küçültür. Konutta doğalgazın yıllık dağılımı yaklaşık olarak <b>Aralık–Mart %70, bahar/güz %22, yaz %8</b> kabul edilerek düzeltme katsayısı uygulanır:</p>
+    <table class="mtable"><tbody>
+      <tr><td>Yıllık ortalama / bilinmiyor</td><td>× 1,00</td></tr>
+      <tr><td>Kış ayı faturası (Aralık–Mart)</td><td>× 0,48</td></tr>
+      <tr><td>Bahar veya güz ayı faturası</td><td>× 1,52</td></tr>
+    </tbody></table>
+    <p class="mini">Yaz faturası için katsayı sunulmaz: yaz faturası ısıtma içermediğinden yıllık tüketime ölçeklenemez, kullanıcı kış faturasını girmeye yönlendirilir. Elektrikte mevsimsellik çok daha zayıf olduğu için düzeltme uygulanmaz.</p>
+
     <h3>4.4 Hane paylaşımı</h3>
     <div class="formula">ev_ton = (elektrik_kg + doğalgaz_kg) ÷ hane_kişi_sayısı ÷ 1000</div>
     <p class="mini">Ev enerjisi hanenin ortak tüketimi olduğu için kişi sayısına eşit bölünür. Tek kişilik hanelerde kişi başı ev emisyonu doğal olarak yüksek çıkar.</p>
@@ -214,7 +223,7 @@ uçuş kısa  = 850 km × 2 × 0,151 = 0,257 → 0,25 ton
 uçuş orta  = 2.300 km × 2 × 0,151 = 0,695 → 0,70 ton
 uçuş uzun  = 10.500 km × 2 × 0,117 = 2,457 → 2,50 ton</div>
     <p class="mini">DEFRA'nın elektrikli araç değeri (0,040 kg/km) İngiltere şebekesine aittir; Türkiye şebekesi daha karbon yoğun olduğu için elektrikli araç, tipik bir tüketim (0,18 kWh/km) ile ulusal şebeke faktöründen yeniden hesaplanmıştır. Uçuşlarda DEFRA'nın yolcu-km faktörleri, her mesafe sınıfı için temsilî bir gidiş-dönüş mesafesiyle çarpılmıştır; bu mesafeler İzmir çıkışlı tipik seferlere göre seçilmiştir (kısa: yurt içi/yakın Avrupa, orta: Batı Avrupa/Körfez, uzun: Kuzey Amerika/Uzak Doğu).</p>
-    <p class="mini"><b>Otomobil faktörleri</b> ortalama bir binek araç için araç başına değerdir; araçtaki yolcu sayısına bölünmez, yani aynı araçla seyahat eden iki kişi aynı mesafeyi girerse emisyon iki kez sayılır. <b>Elektrikli araç</b> için kullanılan 0,05 kg/km, Türkiye şebeke karışımıyla şarj varsayımına dayanır; sıfır değildir. <b>Uçuş değerleri</b> sefer başına ortalamalardır; mesafe, kabin sınıfı ve doluluk dikkate alınmaz ve yüksek irtifa iklim etkisi (radiative forcing) için ayrı bir çarpan uygulanmaz — bu yönüyle uçuş kalemi muhafazakâr (düşük) kalabilir.</p>
+    <p class="mini"><b>Otomobil faktörleri</b> ortalama bir binek araç için <b>araç başına</b> değerdir. Kullanıcı "araçta ortalama kaç kişi" sorusuna 1'den büyük bir değer verirse otomobil emisyonu bu sayıya bölünür; varsayılan 1'dir, yani paylaşım belirtilmedikçe kişi tüm aracın emisyonunu üstlenir. <b>Elektrikli araç</b> için kullanılan 0,05 kg/km, Türkiye şebeke karışımıyla şarj varsayımına dayanır; sıfır değildir. <b>Uçuş değerleri</b> sefer başına ortalamalardır; mesafe, kabin sınıfı ve doluluk dikkate alınmaz ve yüksek irtifa iklim etkisi (radiative forcing) için ayrı bir çarpan uygulanmaz — bu yönüyle uçuş kalemi muhafazakâr (düşük) kalabilir.</p>
   </div>
 
   <div class="card" id="yasam">
@@ -266,8 +275,9 @@ skor, 1 ile 1000 arasına sıkıştırılır</div>
       <tr><td>🌲 Orman</td><td class="num">550–749</td></tr>
       <tr><td>⚙️🏆 Altın Çark</td><td class="num">750–1000</td></tr>
     </tbody></table>
-    <h3>Kulüp sıralaması</h3>
-    <p class="mini">Kulüp skoru, o kulüp adına kayıt yapmış üyelerin <b>ortalama</b> Yeşil Skorudur; üye sayısı fazla olan kulüp avantajlı duruma gelmez. En az bir ölçüm yapan her kulüp listeye girer. Kulüp seçimi listede tanımlı kulüplerle sınırlıdır; tanımsız bir değer gelirse kayıt kulüp sıralamasına dahil edilmez.</p>
+    <h3>Kulüp sıralamaları</h3>
+    <p class="mini"><b>Katılım sıralaması:</b> kulüpte ölçüm yapan üye sayısının, yönetim tarafından girilen kulüp üye sayısına oranıdır (%). Üye sayısı girilmemiş kulüpler oransız gösterilir ve listenin sonunda yer alır. Bu sıralama, az sayıda üyesi ölçüm yapan kulüplerin ortalamayla öne çıkmasını dengeler.</p>
+    <p class="mini"><b>Ortalama skor sıralaması:</b> kulüp skoru, o kulüp adına kayıt yapmış üyelerin <b>ortalama</b> Yeşil Skorudur; üye sayısı fazla olan kulüp avantajlı duruma gelmez. En az bir ölçüm yapan her kulüp listeye girer. Kulüp seçimi listede tanımlı kulüplerle sınırlıdır; tanımsız bir değer gelirse kayıt kulüp sıralamasına dahil edilmez.</p>
   </div>
 
   <div class="card" id="puan">
@@ -314,21 +324,27 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
     <ul>
       <li>Her katılımcı toplantıya ortalama <b>15 km mesafeden kendi otomobiliyle</b> gelir (gidiş-dönüş 30 km).</li>
       <li>Araç türü bilinmediği için DEFRA 2025 <b>ortalama otomobil</b> faktörü kullanılır: 0,167 kg CO₂e/km.</li>
-      <li>Öğün, kişisel hesaplayıcıdaki beslenme kaynağından türetilir (Scarborough ve ark. 2014, orta düzey et tüketen diyet, 2.500 kcal'e ölçekli: 7,04 kg/gün).</li>
+      <li>Öğün, kişisel hesaplayıcıdaki beslenme kaynağından türetilir (Scarborough ve ark. 2014, 2.500 kcal'e ölçekli: etli diyet 7,04 kg/gün, vejetaryen diyet 4,76 kg/gün).</li>
+      <li>Araç paylaşımı belirtilirse ulaşım kalemi araç başına kişi sayısına bölünür.</li>
     </ul>
 
     <h3>10.2 Formüller</h3>
     <div class="formula">ulaşım_kişi  = 30 km × 0,167 = 5,0 kg CO₂e
 kahvaltı_kişi = 7,04 × 0,25 × 1,15 (servis ve israf payı) ≈ 2,0 kg
+öğle_kişi     = 7,04 × 0,30 × 1,15 ≈ 2,4 kg
 akşam_kişi    = 7,04 × 0,35 × 1,15 ≈ 2,8 kg
+vejetaryen menüde aynı paylarla: 1,4 · 1,6 · 1,9 kg
 
-kişi başı eşik: kahvaltı 7,0 kg · akşam yemeği 7,8 kg
+kişi başı eşik (herkes tek başına araçla gelirse):
+  kahvaltı 7,0 · öğle yemeği 7,4 · akşam yemeği 7,8 kg
 toplam = katılımcı sayısı × kişi başı eşik
 fidan  = yukarı_yuvarla(toplam ÷ 840), en az 1
 tutar  = fidan × 120 TL</div>
     <table class="mtable"><tbody>
       <tr><td>Kahvaltı — kişi başı</td><td>7,0 kg CO₂e</td></tr>
+      <tr><td>Öğle yemeği — kişi başı</td><td>7,4 kg CO₂e</td></tr>
       <tr><td>Akşam yemeği — kişi başı</td><td>7,8 kg CO₂e</td></tr>
+      <tr><td>Vejetaryen menüde öğün payı</td><td>1,4 · 1,6 · 1,9 kg</td></tr>
       <tr><td>30 kişilik kahvaltı</td><td>210 kg → 1 fidan · 120 TL</td></tr>
       <tr><td>60 kişilik akşam yemeği</td><td>469 kg → 1 fidan · 120 TL</td></tr>
       <tr><td>120 kişilik akşam yemeği</td><td>937 kg → 2 fidan · 240 TL</td></tr>
@@ -384,7 +400,9 @@ tutar  = fidan × 120 TL</div>
     <h2><span class="no">14.</span> Veri ve gizlilik</h2>
     <ul>
       <li>Hesaplama tarayıcıda yapılır; kullanıcı kaydetmedikçe hiçbir veri gönderilmez.</li>
-      <li>"Skorboard'a kaydet" denildiğinde ad, e-posta (Google girişi), kulüp, ayak izi, skor, rozet ve taahhüt bilgileri skorboard için saklanır.</li>
+      <li>"Skorboard'a kaydet" denildiğinde ad, kulüp, ayak izi, skor, rozet ve taahhüt bilgileri saklanır. Skorboard <b>herkese açıktır</b>; <b>e-posta adresi saklanmaz</b> (Google girişi yalnız kimlik doğrulama için kullanılır). Bu nedenle üyelere doğrudan hatırlatma gönderilmez, hatırlatmalar kulüp başkanları üzerinden yapılır.</li>
+      <li>Kullanıcı isterse "3 ay sonra hatırlat" düğmesiyle kendi takvimine hatırlatma ekler; bu işlem tamamen tarayıcıda olur, hiçbir veri gönderilmez.</li>
+      <li>Aydınlatma metni: <a href="https://commited.app/tr/policies/kvkk-disclosure" target="_blank" rel="noopener">commited.app/tr/policies/kvkk-disclosure</a></li>
       <li>Bağış bildirimi yapıldığında iletişim bilgileri yönetime e-posta olarak iletilir ve bağış kayıtlarında tutulur.</li>
       <li>Ödeme bu sayfada alınmaz; bağışlar banka havalesi/EFT ile yapılır.</li>
       <li>Bağışlar skorborda otomatik yansımaz; yönetim tarafından <b>haftalık</b> olarak işlenir ve son işleme tarihi skorboard sekmesinde gösterilir.</li>
@@ -404,7 +422,7 @@ tutar  = fidan × 120 TL</div>
       <li>GHG Protocol — Corporate Accounting and Reporting Standard ve Corporate Value Chain (Scope 3) Standard (kapsam benzetmesi için atıf yapılmıştır; kurumlar içindir).</li>
       <li>ISO 14064-1 ve ISO 14067 (bu araç kapsamında <b>uygulanmamıştır</b>; kurumsal ve ürün bazlı ölçümün referansıdır).</li>
     </ul>
-    <p class="mini"><b>Sürüm 1.1 — 19 Aralık 2026.</b> Bu sürümde ulaşım faktörleri DEFRA 2025 değerlerine, beslenme kademeleri Scarborough ve ark. (2014) çalışmasına oturtuldu; elektrikli araç Türkiye şebekesinden yeniden türetildi; uçuş değerleri temsilî mesafelerle gösterildi. Bu nedenle 19 Aralık 2026'dan önce yapılan ölçümler yeni ölçümlerle birebir karşılaştırılamaz (fark tipik olarak %1–3). Sürüm 1.0: 19 Aralık 2026. Faktörler veya tarifeler güncellendiğinde bu sayfa ve hesaplayıcı birlikte güncellenir. Soru ve geri bildirim: levent.koseoglu@commited.app</p>
+    <p class="mini"><b>Sürüm 1.2 — 20 Aralık 2026.</b> Doğalgaz faturasına mevsim düzeltmesi, otomobilde araç paylaşımı, skorborda katılım oranı sıralaması; toplantı hesabına öğle yemeği ve vejetaryen menü seçenekleri eklendi.<br><b>Sürüm 1.1 — 19 Aralık 2026.</b> Bu sürümde ulaşım faktörleri DEFRA 2025 değerlerine, beslenme kademeleri Scarborough ve ark. (2014) çalışmasına oturtuldu; elektrikli araç Türkiye şebekesinden yeniden türetildi; uçuş değerleri temsilî mesafelerle gösterildi. Bu nedenle 19 Aralık 2026'dan önce yapılan ölçümler yeni ölçümlerle birebir karşılaştırılamaz (fark tipik olarak %1–3). Sürüm 1.0: 19 Aralık 2026. Faktörler veya tarifeler güncellendiğinde bu sayfa ve hesaplayıcı birlikte güncellenir. Soru ve geri bildirim: levent.koseoglu@commited.app</p>
     <p style="margin-top:18px"><a class="btn" href="karbon-mavisehir-rotary.html">← Hesaplayıcıya dön</a></p>
   </div>
 

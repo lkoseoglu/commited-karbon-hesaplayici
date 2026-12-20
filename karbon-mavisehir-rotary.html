@@ -189,7 +189,8 @@ footer a{color:var(--rotary);text-decoration:none}
       <h3>🏠 Ev (aylık)</h3>
       <div class="grid2">
         <div class="field"><label>Elektrik faturası <small>(TL/ay)</small></label><input type="number" id="f_elec" min="0" placeholder="ör. 900"><small class="mini">Ortalama hane ~700-1300 TL/ay (EPDK, Nisan 2026 tarifesi)</small></div>
-        <div class="field"><label>Doğal gaz faturası <small>(TL/ay)</small></label><input type="number" id="f_gas" min="0" placeholder="ör. 800"><small class="mini">Kışın ısıtma aylarında daha yüksek olabilir</small></div>
+        <div class="field"><label>Doğal gaz faturası <small>(TL/ay)</small></label><input type="number" id="f_gas" min="0" placeholder="ör. 800"><small class="mini">Yaz faturası ısıtma içermez; mümkünse kış faturanı gir</small></div>
+        <div class="field"><label>Gaz faturası hangi döneme ait?</label><select id="f_gasSeason"><option value="1" selected>Yıllık ortalama / bilmiyorum</option><option value="0.48">Kış ayı (Aralık–Mart)</option><option value="1.52">Bahar veya güz ayı</option></select><small class="mini">Tek ay 12 ile çarpıldığı için mevsim düzeltmesi uygulanır</small></div>
         <div class="field"><label>Hanedeki kişi sayısı</label><input type="number" id="f_house" min="1" value="1"><small class="mini">Ev emisyonu kişilere bölünür</small></div>
         <div class="field"><label>Yeşil/yenilenebilir elektrik?</label><select id="f_green"><option value="0">Hayır</option><option value="1">Evet (sertifikalı)</option></select></div>
       </div>
@@ -198,6 +199,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <div class="grid2">
         <div class="field"><label>Özel araç <small>(km/ay)</small></label><input type="number" id="f_carkm" min="0" placeholder="ör. 1000"></div>
         <div class="field"><label>Araç yakıtı</label><select id="f_fuel"><option value="0.163">Benzin</option><option value="0.173">Dizel</option><option value="0.128">Hibrit</option><option value="0.08">Elektrikli</option><option value="0">Araç yok</option></select></div>
+        <div class="field"><label>Araçta ortalama kaç kişi?</label><select id="f_occ"><option value="1" selected>1 (tek başıma)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><small class="mini">Paylaşılan yolculukta emisyon kişi sayısına bölünür</small></div>
         <div class="field"><label>Motosiklet <small>(km/ay)</small></label><input type="number" id="f_moto" min="0" placeholder="ör. 0"></div>
         <div class="field"><label>Toplu taşıma <small>(km/hafta)</small></label><input type="number" id="f_transit" min="0" placeholder="ör. 0"></div>
       </div>
@@ -254,8 +256,10 @@ footer a{color:var(--rotary);text-decoration:none}
       <div class="btnrow">
         <button class="btn gold" id="saveBtn">🏆 Skorboard'a kaydet</button>
         <button class="btn sec" id="editBtn">‹ Girdileri düzenle</button>
+        <button class="btn sec" id="remindBtn">🗓️ 3 ay sonra hatırlat</button>
       </div>
       <p class="mini" id="saveMsg" style="margin-top:8px"></p>
+      <p class="mini" style="margin-top:4px">Kaydettiğinde adın, kulübün ve ölçüm sonucun <b>herkese açık</b> skorborda saklanır; e-posta adresin kaydedilmez. <a href="https://commited.app/tr/policies/kvkk-disclosure" target="_blank" rel="noopener">Aydınlatma metni</a></p>
     </div>
 
     <!-- ---------- SIMULATOR ---------- -->
@@ -334,6 +338,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <div class="btnrow">
         <button class="btn leaf" id="donateBtn">Bağışımı bildir</button>
       </div>
+      <p class="mini">Bağış bildiriminde ad, e-posta ve telefon bilgin yalnızca yönetimle paylaşılır, skorborda görünmez. <a href="https://commited.app/tr/policies/kvkk-disclosure" target="_blank" rel="noopener">Aydınlatma metni</a></p>
       <p class="mini" id="donateMsg" style="margin-top:8px"></p>
     </div>
   </div>
@@ -352,6 +357,7 @@ footer a{color:var(--rotary);text-decoration:none}
         <div class="lbtab active" data-lb="score">🟢 Yeşil Skor</div>
         <div class="lbtab" data-lb="points">⚡ Azaltım + Eylem</div>
         <div class="lbtab" data-lb="team">👥 Kulüpler</div>
+        <div class="lbtab" data-lb="part">📊 Katılım</div>
       </div>
       <div id="lbWrap">
         <table><thead><tr><th>#</th><th id="lbcol0">Üye</th><th id="lbcol">Skor</th><th id="lbcol2">Rozet</th></tr></thead><tbody id="lbBody"><tr><td colspan="4" class="mini">Yükleniyor…</td></tr></tbody></table>
@@ -619,8 +625,8 @@ function tlToKwh(tl){ if(tl<=0) return 0; const t1Cost=ELEC_T1_KWH*ELEC_T1_PRICE
 function readInputs(){
   return {
     house:Math.max(1,num('f_house')), green:val('f_green')==='1',
-    elecTL:num('f_elec'), gasTL:num('f_gas'),
-    carkm:num('f_carkm'), fuel:parseFloat(val('f_fuel'))||0,
+    elecTL:num('f_elec'), gasTL:num('f_gas'), gasSeason:parseFloat(val('f_gasSeason'))||1,
+    carkm:num('f_carkm'), fuel:parseFloat(val('f_fuel'))||0, occ:Math.max(1,parseFloat(val('f_occ'))||1),
     moto:num('f_moto'), transit:num('f_transit'),
     flyS:num('f_flyS'), flyM:num('f_flyM'), flyL:num('f_flyL'),
     diet:parseFloat(val('f_diet')), shop:parseFloat(val('f_shop')),
@@ -636,13 +642,13 @@ function computeFrom(i, mod){
   const dietV   = mod.diet!=null ? mod.diet : i.diet;
 
   const elecKwhYear=tlToKwh(i.elecTL)*12*homeMul;
-  const gasM3Year=(i.gasTL/GAS_PRICE)*12*homeMul;
+  const gasM3Year=(i.gasTL/GAS_PRICE)*12*(i.gasSeason||1)*homeMul;
   const elecKg=(green?0:elecKwhYear*EF.elec);
   const gasKg=gasM3Year*EF.gas;
   const home=(elecKg+gasKg)/i.house/1000;
 
   const carkmYear=i.carkm*12*carMul;
-  const car=carkmYear*i.fuel/1000;
+  const car=carkmYear*i.fuel/1000/(i.occ||1);
   const moto=i.moto*12*MOTO_EF/1000;
   const trans=i.transit*52*TRANSIT_EF/1000;
   const transport=car+moto+trans;
@@ -819,6 +825,30 @@ SIM.forEach(([id])=>document.getElementById(id).addEventListener('input',runSim)
 document.getElementById('s_diet').addEventListener('change',runSim);
 document.getElementById('s_green').addEventListener('change',runSim);
 document.getElementById('d_count').addEventListener('input',syncDonateAmount);
+
+/* 3 ay sonra 'tekrar olc' hatirlatmasi: takvim dosyasi (.ics) indirir */
+document.getElementById('remindBtn').addEventListener('click',()=>{
+  const d=new Date(); d.setMonth(d.getMonth()+3);
+  const z=n=>String(n).padStart(2,'0');
+  const day=d.getUTCFullYear()+z(d.getUTCMonth()+1)+z(d.getUTCDate());
+  const url='https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs';
+  const ics=[
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Commited//Rotary 2440//TR','CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:'+day+'-rotary-karbon@commitedevents.app',
+    'DTSTAMP:'+day+'T090000Z',
+    'DTSTART;VALUE=DATE:'+day,
+    'SUMMARY:Karbon ayak izini tekrar ölç — Rotary 2440',
+    'DESCRIPTION:Üç ay önce ölçtüğün ayak izini yenile ve azaltımını skorborda gör.\\n'+url,
+    'URL:'+url,
+    'BEGIN:VALARM','TRIGGER:-PT9H','ACTION:DISPLAY','DESCRIPTION:Karbon ayak izini tekrar ölç','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download='karbon-olcumu-hatirlatma.ics'; document.body.appendChild(a); a.click(); a.remove();
+  const m=document.getElementById('saveMsg');
+  if(m) m.textContent='🗓️ Takvim hatırlatması indirildi — dosyayı açıp takvimine ekleyebilirsin.';
+});
 
 /* Kurumsal bagis: admin adreslerine hazir e-posta acar (odeme/bagis dogrudan Ege Orman Vakfi'na). */
 function corpMailUrl(){
@@ -1153,8 +1183,28 @@ function teamRows(){
 }
 function renderBoard(){
   const body=document.getElementById('lbBody');
-  document.getElementById('lbcol0').textContent = lbMode==='team'?'Kulüp':'Üye';
-  document.getElementById('lbcol2').textContent = lbMode==='team'?'Ortalama iz':'Rozet';
+  document.getElementById('lbcol0').textContent = (lbMode==='team'||lbMode==='part')?'Kulüp':'Üye';
+  document.getElementById('lbcol2').textContent = lbMode==='team'?'Ortalama iz':(lbMode==='part'?'Katılım':'Rozet');
+
+  if(lbMode==='part'){
+    document.getElementById('lbcol').textContent='Ölçen üye';
+    const members=(boardMeta&&boardMeta.members)||{};
+    const cnt={};
+    lbCache.forEach(d=>{ const c=d.committee; if(c&&CLUB_SET.has(c)) cnt[c]=(cnt[c]||0)+1; });
+    Object.keys(members).forEach(c=>{ if(cnt[c]==null) cnt[c]=0; });
+    const rows=Object.keys(cnt).map(c=>{
+      const tot=Number(members[c])||0;
+      return { name:c, n:cnt[c], tot:tot, rate: tot? cnt[c]/tot : -1 };
+    }).sort((a,b)=> (b.rate-a.rate) || (b.n-a.n));
+    body.innerHTML = rows.map((t,i)=>{
+      const rk=i+1, cls=rk===1?'top1':rk===2?'top2':rk===3?'top3':'';
+      const me = myDoc && myDoc.committee===t.name ? 'me':'';
+      const oran = t.rate>=0 ? '<b>%'+Math.round(t.rate*100)+'</b>' : '<span class="mini">üye sayısı girilmedi</span>';
+      return `<tr class="${me}"><td class="rk ${cls}">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk}</td><td><b>${esc(t.name)}</b>${t.tot?`<div class="mini">${t.tot} üyeden ${t.n}'i ölçtü</div>`:''}</td><td><b>${t.n}</b></td><td>${oran}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" class="mini">Henüz ölçüm yok.</td></tr>';
+    postHeight(); return;
+  }
+
   if(lbMode==='team'){
     document.getElementById('lbcol').textContent='Ortalama skor';
     const rows=teamRows();
