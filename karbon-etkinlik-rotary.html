@@ -352,7 +352,8 @@ function drawCert(){
   const club  = esc($('club').value) || 'Kulübümüz';
   const sub   = esc($('cSub').value);
   const ev    = esc($('evName').value);
-  const parca = (sub || (ev ? ev + ' etkinliğimize katkınız' : 'katkınız')) + ' için,';
+  const parca = sub ? (sub.replace(/[.,;]\s*$/,'') + ',')
+                    : ((ev ? ev + ' etkinliğimize katkınız' : 'katkınız') + ' için,');
   x.fillStyle='#12261d'; x.font='500 34px Inter, Arial, sans-serif';
   let yy = 758;
   wrap(x, parca, W-520).forEach(l=>{ x.fillText(l, cx, yy); yy += 48; });
