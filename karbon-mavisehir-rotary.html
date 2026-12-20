@@ -35,9 +35,11 @@ body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;backgrou
 .tab:hover{transform:translateY(-1px);border-color:var(--rotary)}
 .tab.active{background:linear-gradient(135deg,var(--rotary),#2f66c0);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(23,69,143,.3)}
 .tab.ext{background:linear-gradient(135deg,#7A3CB8,#A855F7);color:#fff;border-color:transparent;text-decoration:none;display:inline-flex;align-items:center;gap:7px;margin-left:auto;box-shadow:0 8px 20px rgba(122,60,184,.32)}
+.tab.ext2{background:linear-gradient(135deg,#0E7C5A,#1FB673);color:#fff;border-color:transparent;text-decoration:none;display:inline-flex;align-items:center;gap:7px;box-shadow:0 8px 20px rgba(14,124,90,.3)}
+.tab.ext2:hover{filter:brightness(1.07)}
 .tab.ext:hover{filter:brightness(1.07)}
 .tab.ext .nw{background:rgba(255,255,255,.22);border-radius:999px;font-size:.68rem;font-weight:800;padding:2px 8px;letter-spacing:.03em}
-@media(max-width:620px){ .tab.ext{margin-left:0;width:100%;justify-content:center} }
+@media(max-width:620px){ .tab.ext,.tab.ext2{margin-left:0;width:100%;justify-content:center} }
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 28px;margin-bottom:18px}
 .card h2{font-size:1.22rem;letter-spacing:-.01em;margin:0 0 6px;position:relative;padding-bottom:12px}
 .card h2::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-d))}
@@ -178,6 +180,7 @@ footer a{color:var(--rotary);text-decoration:none}
     <button class="tab" data-tab="board">🏆 Skorboard</button>
     <button class="tab" data-tab="how">ℹ️ Nasıl çalışır</button>
     <a class="tab ext" href="karbon-etkinlik-rotary.html" target="_blank" rel="noopener">🍽️ Toplantı Hesabı <span class="nw">ÜCRETSİZ</span></a>
+    <a class="tab ext2" href="karbon-etkinlik-rotary.html#masa" target="_blank" rel="noopener">🪧 Masa Kartı Bas</a>
   </div>
 
   <!-- ================= CALC ================= -->

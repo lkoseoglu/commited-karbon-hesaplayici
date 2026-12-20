@@ -154,30 +154,9 @@ a{color:var(--rotary)}
     <div class="callout mini">Kişi başı eşik değer (herkes tek başına araçla gelirse): <b>kahvaltı 7,0</b> · <b>öğle yemeği 7,4</b> · <b>akşam yemeği 7,8 kg CO₂e</b>. Fidan sayısı, toplam ayak izinin bir fidanın ömür boyu tutacağı 840 kg'a bölünüp yukarı yuvarlanmasıyla bulunur; her toplantı en az 1 fidana denk gelir. Her toplantı için ayrı bağış yaparsanız yıl sonunda 48 fidan olur; yukarıdaki yıllık rakam ise toplam ayak izinin karşılığıdır.</div>
   </div>
 
-  <!-- ============ 2) BAĞIŞ ============ -->
-  <div class="card">
-    <h2>2️⃣ Bağışınızı yapın ve bildirin</h2>
-    <div class="rule"></div>
-
-    <div class="bank">
-      <div class="bankrow"><div><div class="mini">Hesap sahibi</div><b>İzmir Mavişehir Rotary Derneği</b></div></div>
-      <div class="bankrow"><div><div class="mini">IBAN</div><div class="iban">TR46 0006 4000 0013 4850 0867 71</div></div><button class="btn sec" id="copyIban" style="padding:8px 14px">Kopyala</button></div>
-      <div class="bankrow"><div><div class="mini">Açıklama</div><b id="descTxt">Etkinlik fidan bağışı</b></div><button class="btn sec" id="copyDesc" style="padding:8px 14px">Kopyala</button></div>
-    </div>
-
-    <div class="btnrow">
-      <a class="btn leaf" id="reportBtn" href="#" target="_blank" rel="noopener">✉️ Bu toplantının bağışını bildir</a>
-      <a class="btn sec" id="yearBtn" href="#" target="_blank" rel="noopener">📅 Yıllık taahhüt olarak bildir</a>
-      <a class="btn sec" href="karbon-mavisehir-rotary.html" target="_blank" rel="noopener">Kişisel hesaplayıcı →</a>
-    </div>
-    <div class="mini" id="reportMsg" style="margin-top:8px">Bildirim, yönetime e-posta olarak gider; bağışlar skorborda <b>haftalık</b> olarak kulübünüzün toplamına işlenir. <b>Yıllık taahhüt</b>, tüm yılın toplantılarını tek seferde bağışlamak isteyen kulüpler içindir.</div>
-
-    <div class="callout blue mini"><b>Kurumsal bağış:</b> Vergi avantajından yararlanmak isteyen kurumların bağışı doğrudan <b>Ege Orman Vakfı</b>'na yapması gerekir (Bakanlar Kurulu kararıyla vergi muafiyeti tanınan vakıflar arasındadır). Süreç için bize yazın.</div>
-  </div>
-
-  <!-- ============ QR ============ -->
-  <div class="card">
-    <h2>📱 Masa kartı: her toplantıda masaların kenarında dursun</h2>
+  <!-- ============ 2) MASA KARTI ============ -->
+  <div class="card" id="masa">
+    <h2>2️⃣ 📱 Masa kartı: her toplantıda masaların kenarında dursun</h2>
     <div class="rule"></div>
     <p class="hint">A4'e basıp ortadan katlayın — iki yüzü de aynı görünen bir masa dikmesi olur. Karekodu okutan üye doğrudan kişisel karbon ayak izi hesaplayıcısına gider ve skoru kulübünüzün sıralamasına eklenir. Kulüp seçerseniz kartın üstünde kulübünüzün adı yazar.</p>
 
@@ -200,9 +179,30 @@ a{color:var(--rotary)}
     </div>
   </div>
 
-  <!-- ============ 3) SERTİFİKA ============ -->
+  <!-- ============ 3) BAĞIŞ ============ -->
   <div class="card">
-    <h2>3️⃣ Konuşmacı / misafir sertifikası</h2>
+    <h2>3️⃣ Bağışınızı yapın ve bildirin</h2>
+    <div class="rule"></div>
+
+    <div class="bank">
+      <div class="bankrow"><div><div class="mini">Hesap sahibi</div><b>İzmir Mavişehir Rotary Derneği</b></div></div>
+      <div class="bankrow"><div><div class="mini">IBAN</div><div class="iban">TR46 0006 4000 0013 4850 0867 71</div></div><button class="btn sec" id="copyIban" style="padding:8px 14px">Kopyala</button></div>
+      <div class="bankrow"><div><div class="mini">Açıklama</div><b id="descTxt">Etkinlik fidan bağışı</b></div><button class="btn sec" id="copyDesc" style="padding:8px 14px">Kopyala</button></div>
+    </div>
+
+    <div class="btnrow">
+      <a class="btn leaf" id="reportBtn" href="#" target="_blank" rel="noopener">✉️ Bu toplantının bağışını bildir</a>
+      <a class="btn sec" id="yearBtn" href="#" target="_blank" rel="noopener">📅 Yıllık taahhüt olarak bildir</a>
+      <a class="btn sec" href="karbon-mavisehir-rotary.html" target="_blank" rel="noopener">Kişisel hesaplayıcı →</a>
+    </div>
+    <div class="mini" id="reportMsg" style="margin-top:8px">Bildirim, yönetime e-posta olarak gider; bağışlar skorborda <b>haftalık</b> olarak kulübünüzün toplamına işlenir. <b>Yıllık taahhüt</b>, tüm yılın toplantılarını tek seferde bağışlamak isteyen kulüpler içindir.</div>
+
+    <div class="callout blue mini"><b>Kurumsal bağış:</b> Vergi avantajından yararlanmak isteyen kurumların bağışı doğrudan <b>Ege Orman Vakfı</b>'na yapması gerekir (Bakanlar Kurulu kararıyla vergi muafiyeti tanınan vakıflar arasındadır). Süreç için bize yazın.</div>
+  </div>
+
+  <!-- ============ 4) SERTİFİKA ============ -->
+  <div class="card">
+    <h2>4️⃣ Konuşmacı / misafir sertifikası</h2>
     <div class="rule"></div>
     <p class="hint">Etkinlik sonunda konuşmacınıza ya da misafirinize verebileceğiniz fidan bağışı sertifikası. Bilgileri girin, indirin, yazdırın.</p>
 
