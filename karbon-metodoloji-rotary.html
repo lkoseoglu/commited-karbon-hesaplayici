@@ -74,11 +74,12 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
       <a href="#skor">7. Yeşil Skor ve rütbeler</a>
       <a href="#puan">8. Rozetler ve puanlama</a>
       <a href="#fidan">9. Fidan karşılığı</a>
-      <a href="#ornek">10. Örnek hesap</a>
-      <a href="#karsilastirma">11. Karşılaştırma değerleri</a>
-      <a href="#belirsizlik">12. Belirsizlik ve sınırlar</a>
-      <a href="#veri">13. Veri ve gizlilik</a>
-      <a href="#kaynak">14. Kaynaklar</a>
+      <a href="#etkinlik">10. Toplantı ve etkinlik hesabı</a>
+      <a href="#ornek">11. Örnek hesap</a>
+      <a href="#karsilastirma">12. Karşılaştırma değerleri</a>
+      <a href="#belirsizlik">13. Belirsizlik ve sınırlar</a>
+      <a href="#veri">14. Veri ve gizlilik</a>
+      <a href="#kaynak">15. Kaynaklar</a>
     </div>
   </div>
 
@@ -305,8 +306,43 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
     <p class="mini">120 TL, Rotary 2440. Bölge ile Ege Orman Vakfı arasındaki protokolde geçerli fidan bağış bedelidir. Kurumsal bağışlarda vergi avantajı için bağışın doğrudan Ege Orman Vakfı'na yapılması gerekir.</p>
   </div>
 
+  <div class="card" id="etkinlik">
+    <h2><span class="no">10.</span> Toplantı ve etkinlik hesabı</h2>
+    <p class="lead">Kulüplerin haftalık toplantıları için ayrı ve bilinçli olarak basit tutulmuş bir hesap kullanılır (<a href="karbon-etkinlik-rotary.html" target="_blank" rel="noopener">Toplantı &amp; Etkinlik Hesabı</a>). Kullanıcıya yalnızca iki soru sorulur: öğün türü ve katılımcı sayısı.</p>
+
+    <h3>10.1 Varsayımlar</h3>
+    <ul>
+      <li>Her katılımcı toplantıya ortalama <b>15 km mesafeden kendi otomobiliyle</b> gelir (gidiş-dönüş 30 km).</li>
+      <li>Araç türü bilinmediği için DEFRA 2025 <b>ortalama otomobil</b> faktörü kullanılır: 0,167 kg CO₂e/km.</li>
+      <li>Öğün, kişisel hesaplayıcıdaki beslenme kaynağından türetilir (Scarborough ve ark. 2014, orta düzey et tüketen diyet, 2.500 kcal'e ölçekli: 7,04 kg/gün).</li>
+    </ul>
+
+    <h3>10.2 Formüller</h3>
+    <div class="formula">ulaşım_kişi  = 30 km × 0,167 = 5,0 kg CO₂e
+kahvaltı_kişi = 7,04 × 0,25 × 1,15 (servis ve israf payı) ≈ 2,0 kg
+akşam_kişi    = 7,04 × 0,35 × 1,15 ≈ 2,8 kg
+
+kişi başı eşik: kahvaltı 7,0 kg · akşam yemeği 7,8 kg
+toplam = katılımcı sayısı × kişi başı eşik
+fidan  = yukarı_yuvarla(toplam ÷ 840), en az 1
+tutar  = fidan × 120 TL</div>
+    <table class="mtable"><tbody>
+      <tr><td>Kahvaltı — kişi başı</td><td>7,0 kg CO₂e</td></tr>
+      <tr><td>Akşam yemeği — kişi başı</td><td>7,8 kg CO₂e</td></tr>
+      <tr><td>30 kişilik kahvaltı</td><td>210 kg → 1 fidan · 120 TL</td></tr>
+      <tr><td>60 kişilik akşam yemeği</td><td>469 kg → 1 fidan · 120 TL</td></tr>
+      <tr><td>120 kişilik akşam yemeği</td><td>937 kg → 2 fidan · 240 TL</td></tr>
+    </tbody></table>
+
+    <h3>10.3 Kapsam dışı ve sınırlar</h3>
+    <p class="mini">Mekânın enerjisi, içecekler, baskı ve ikram malzemeleri, konaklama, toplu taşımayla veya araç paylaşarak gelen katılımcılar hesaba katılmaz; herkesin tek başına araçla geldiği varsayıldığı için ulaşım kalemi gerçekte olduğundan yüksek, mekân ve ikram kalemleri ise eksik kalır. Amaç kesin bir etkinlik envanteri değil, <b>her toplantıda tekrarlanabilir ve anlaşılır bir katkı eşiği</b> üretmektir. Daha ayrıntılı etkinlik ölçümü gerekiyorsa (büyük organizasyonlar, konaklamalı etkinlikler) ayrı bir kapsam ve veri toplama gerekir.</p>
+
+    <h3>10.4 Konuşmacı sertifikası</h3>
+    <p class="mini">Etkinlik sonunda konuşmacı veya misafire verilen sertifika, o kişi adına yapılan fidan bağışını belgeler. Sertifikada açıkça şu ifade yer alır: bu belge bir <b>karbon kredisi veya dengeleme belgesi değildir</b>. Sertifikanın doğruluğu, bağışı yapan kulübün sorumluluğundadır.</p>
+  </div>
+
   <div class="card" id="ornek">
-    <h2><span class="no">10.</span> Uçtan uca örnek hesap</h2>
+    <h2><span class="no">11.</span> Uçtan uca örnek hesap</h2>
     <p class="mini">Girdiler: elektrik 900 TL/ay, doğalgaz 800 TL/ay, hane 1 kişi, yeşil elektrik yok, araç/motosiklet/toplu taşıma yok, uçuş yok, beslenme "ortalama", tüketim "orta", düzenli geri dönüşüm var.</p>
     <table><thead><tr><th>Adım</th><th>Hesap</th><th>Sonuç</th></tr></thead><tbody>
       <tr><td>Elektrik → kWh</td><td>240 + (900 − 700,80) ÷ 4,32 = 286,1 kWh/ay → ×12</td><td class="num">3.433 kWh/yıl</td></tr>
@@ -322,7 +358,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="karsilastirma">
-    <h2><span class="no">11.</span> Karşılaştırma değerleri</h2>
+    <h2><span class="no">12.</span> Karşılaştırma değerleri</h2>
     <p>Sonuç ekranında ayak izi iki referansla karşılaştırılır:</p>
     <ul>
       <li><b>5,5 ton CO₂e/yıl</b> — aracın kişisel tüketim kapsamı için kullandığı Türkiye referans değeri. Yeşil Skor da buna göre kalibre edilmiştir (5,5 ton ≈ 500 puan).</li>
@@ -332,7 +368,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="belirsizlik">
-    <h2><span class="no">12.</span> Belirsizlik ve sınırlar</h2>
+    <h2><span class="no">13.</span> Belirsizlik ve sınırlar</h2>
     <ul>
       <li><b>Faturadan tahmin:</b> Ev enerjisi sayaç okumasıyla değil, fatura tutarının tarifeye bölünmesiyle bulunur. Sabit bedeller, dağıtım bedeli, farklı abone grubu veya geçmiş dönem borcu içeren faturalar tüketimi olduğundan yüksek gösterir.</li>
       <li><b>Mevsimsellik:</b> Kullanıcı tek bir aylık fatura girer, bu değer 12 ile çarpılır. Kış aylarının faturası girilirse doğalgaz kalemi belirgin şekilde yüksek, yaz faturası girilirse düşük çıkar.</li>
@@ -345,7 +381,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="veri">
-    <h2><span class="no">13.</span> Veri ve gizlilik</h2>
+    <h2><span class="no">14.</span> Veri ve gizlilik</h2>
     <ul>
       <li>Hesaplama tarayıcıda yapılır; kullanıcı kaydetmedikçe hiçbir veri gönderilmez.</li>
       <li>"Skorboard'a kaydet" denildiğinde ad, e-posta (Google girişi), kulüp, ayak izi, skor, rozet ve taahhüt bilgileri skorboard için saklanır.</li>
@@ -356,7 +392,7 @@ bağış_tutarı = fidan_sayısı × 120 TL</div>
   </div>
 
   <div class="card" id="kaynak">
-    <h2><span class="no">14.</span> Kaynaklar ve sürüm</h2>
+    <h2><span class="no">15.</span> Kaynaklar ve sürüm</h2>
     <ul>
       <li>T.C. Enerji ve Tabii Kaynaklar Bakanlığı (EVÇED) — Türkiye Elektrik Üretimi ve Elektrik Tüketim Noktası Emisyon Faktörleri bilgi formu (2022: 0,442 tCO₂e/MWh).</li>
       <li>EPDK — mesken elektrik tarifesi, 4 Nisan 2026.</li>
