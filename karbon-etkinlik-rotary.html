@@ -177,14 +177,24 @@ a{color:var(--rotary)}
 
   <!-- ============ QR ============ -->
   <div class="card">
-    <h2>📱 Toplantıda ekrana yansıtın: üyeler kendi izini ölçsün</h2>
+    <h2>📱 Masa kartı: her toplantıda masaların kenarında dursun</h2>
     <div class="rule"></div>
-    <p class="hint">Bu kareyi sunuma koyun ya da masalara bırakın; okutan üye doğrudan kişisel karbon ayak izi hesaplayıcısına gider ve skoru kulübünüzün sıralamasına eklenir.</p>
+    <p class="hint">A4'e basıp ortadan katlayın — iki yüzü de aynı görünen bir masa dikmesi olur. Okutan üye doğrudan kişisel karbon ayak izi hesaplayıcısına gider ve skoru kulübünüzün sıralamasına eklenir. Kulüp seçerseniz kartın üstünde kulübünüzün adı yazar.</p>
+
     <div style="text-align:center">
-      <canvas id="qr" width="640" height="640" style="width:240px;height:240px"></canvas>
+      <canvas id="tent" width="1654" height="2339" style="width:100%;max-width:300px;border:1px solid var(--line);border-radius:10px;background:#fff"></canvas>
+      <div class="btnrow" style="justify-content:center">
+        <button class="btn primary" id="dlTent">⬇️ Masa kartını indir (A4)</button>
+        <button class="btn sec" id="printTent">🖨️ Masa kartını yazdır</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)">
+      <div class="mini" style="margin-bottom:8px">Sadece karekod (sunum slaytı, ekran, WhatsApp için)</div>
+      <canvas id="qr" width="640" height="640" style="width:170px;height:170px"></canvas>
       <div class="mini" id="qrUrl" style="margin-top:8px"></div>
       <div class="btnrow" style="justify-content:center">
-        <button class="btn primary" id="dlQr">⬇️ Kareyi indir</button>
+        <button class="btn sec" id="dlQr">⬇️ Kareyi indir</button>
         <button class="btn sec" id="copyUrl">Bağlantıyı kopyala</button>
       </div>
     </div>
@@ -310,6 +320,7 @@ function calc(){
   const yearKg = +(kg * meetings).toFixed(0);
   const yearTrees = pax ? Math.max(1, Math.ceil(yearKg / TREE_KG_LIFE)) : 0;
   $('vegWrap').classList.toggle('on', $('veg').checked);
+  drawTent();
   $('bMeetings').textContent = meetings;
 
   $('rKg').textContent  = fmt(kg);
@@ -379,6 +390,79 @@ function drawQR(){
   x.fillStyle='#fff'; x.fillRect(0,0,S,S);
   x.fillStyle='#17458F';
   for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) x.fillRect(Math.round(pad+c*cell), Math.round(pad+r*cell), Math.ceil(cell), Math.ceil(cell));
+}
+
+/* ===================== MASA KARTI (A4, ortadan katlanir) ===================== */
+function drawTent(){
+  const cv=$('tent'); if(!cv) return;
+  const x=cv.getContext('2d'), W=cv.width, H=cv.height, HH=Math.floor(H/2);
+
+  // tek yuzu offscreen ciz, sonra biri duz biri 180 derece donuk yerlestir
+  const off=document.createElement('canvas'); off.width=W; off.height=HH;
+  const o=off.getContext('2d');
+
+  o.fillStyle='#FBFAF7'; o.fillRect(0,0,W,HH);
+  const g=o.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'#17458F'); g.addColorStop(.5,'#2f66c0'); g.addColorStop(1,'#17458F');
+  o.fillStyle=g; o.fillRect(0,0,W,22);
+  o.fillStyle='#F7A81B'; o.fillRect(0,22,W,6);
+
+  const cx=W/2;
+  o.textAlign='center';
+
+  // cark
+  const gy=120;
+  o.strokeStyle='#F7A81B'; o.lineWidth=9; o.beginPath(); o.arc(cx,gy,32,0,7); o.stroke();
+  o.fillStyle='#F7A81B'; o.beginPath(); o.arc(cx,gy,10,0,7); o.fill();
+  for(let k=0;k<8;k++){ const a=k*Math.PI/4; o.beginPath(); o.moveTo(cx+Math.cos(a)*40,gy+Math.sin(a)*40); o.lineTo(cx+Math.cos(a)*53,gy+Math.sin(a)*53); o.stroke(); }
+
+  o.fillStyle='#17458F'; o.font='800 30px Inter, Arial, sans-serif';
+  o.fillText('ROTARY 2440. BÖLGE × COMMITED', cx, 205);
+  const club=esc($('club').value);
+  if(club){ o.fillStyle='#5c6b7a'; o.font='600 26px Inter, Arial, sans-serif'; o.fillText(club, cx, 246); }
+
+  o.fillStyle='#12261d'; o.font='900 62px Inter, Arial, sans-serif';
+  o.fillText('Karbon ayak izini', cx, club?330:318);
+  o.fillText('2 dakikada ölç', cx, club?400:388);
+
+  o.fillStyle='#12915b'; o.font='700 30px Inter, Arial, sans-serif';
+  o.fillText('Kareyi telefonunla okut · Yeşil Skor\'unu kazan', cx, club?452:440);
+
+  // QR
+  const qs=460, qx=cx-qs/2, qy=club?490:478;
+  o.fillStyle='#fff'; o.strokeStyle='#E6E1D4'; o.lineWidth=3;
+  o.fillRect(qx-18,qy-18,qs+36,qs+36); o.strokeRect(qx-18,qy-18,qs+36,qs+36);
+  if(typeof qrcode!=='undefined'){
+    const q=qrcode(0,'M'); q.addData(CALC_URL); q.make();
+    const n=q.getModuleCount(), cell=qs/n;
+    o.fillStyle='#17458F';
+    for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) o.fillRect(Math.round(qx+c*cell),Math.round(qy+r*cell),Math.ceil(cell),Math.ceil(cell));
+  }
+
+  o.fillStyle='#5c6b7a'; o.font='600 24px Inter, Arial, sans-serif';
+  o.fillText('commitedevents.app · %100 ücretsiz, 2 dakika', cx, qy+qs+66);
+  o.fillStyle='#17458F'; o.font='800 28px Inter, Arial, sans-serif';
+  o.fillText('Karbonsuz Mutluyum', cx, qy+qs+108);
+
+  // ana tuvale yerlestir
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  x.drawImage(off,0,HH);                       // alt yuz: duz
+  x.save(); x.translate(W,HH); x.rotate(Math.PI); x.drawImage(off,0,0); x.restore();  // ust yuz: ters
+
+  // katlama cizgisi
+  x.save(); x.strokeStyle='#C9D3E2'; x.lineWidth=2; x.setLineDash([14,12]);
+  x.beginPath(); x.moveTo(40,HH); x.lineTo(W-40,HH); x.stroke(); x.restore();
+  x.fillStyle='#8a97a6'; x.font='500 20px Inter, Arial, sans-serif'; x.textAlign='center';
+  x.fillText('katlama çizgisi', W/2, HH-12);
+}
+
+/* Yazdirma: A4 yonunu ayarlayip tek gorseli bas */
+function printImage(dataUrl, orientation){
+  let st=document.getElementById('pgStyle');
+  if(!st){ st=document.createElement('style'); st.id='pgStyle'; document.head.appendChild(st); }
+  st.textContent='@page{size:A4 '+orientation+';margin:8mm}';
+  $('printArea').innerHTML='<img src="'+dataUrl+'" alt="">';
+  window.print();
 }
 
 /* Sertifika dogrulama numarasi: girdilerden turetilen kisa kod */
@@ -499,11 +583,7 @@ $('dlCert').addEventListener('click', ()=>{
   else $('cert').toBlob(b=>{ certBlob=b; done(URL.createObjectURL(b)); },'image/png');
 });
 
-$('printCert').addEventListener('click', ()=>{
-  const pa=$('printArea');
-  pa.innerHTML = '<img src="'+$('cert').toDataURL('image/png')+'" alt="Sertifika">';
-  window.print();
-});
+$('printCert').addEventListener('click', ()=> printImage($('cert').toDataURL('image/png'),'landscape'));
 
 function copyTo(btn, text){
   btn.addEventListener('click', async ()=>{
@@ -513,6 +593,14 @@ function copyTo(btn, text){
     const old=btn.textContent; btn.textContent='Kopyalandı ✓'; setTimeout(()=>btn.textContent=old,1400);
   });
 }
+$('dlTent').addEventListener('click', ()=>{
+  $('tent').toBlob(b=>{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download='rotary-masa-karti-a4.png'; document.body.appendChild(a); a.click(); a.remove();
+  },'image/png');
+});
+$('printTent').addEventListener('click', ()=> printImage($('tent').toDataURL('image/png'),'portrait'));
+
 $('dlQr').addEventListener('click', ()=>{
   $('qr').toBlob(b=>{
     const a=document.createElement('a'); a.href=URL.createObjectURL(b);
@@ -529,6 +617,7 @@ copyTo($('copyDesc'), ()=> $('descTxt').textContent);
   const t=new Date(); $('evDate').value = t.toISOString().slice(0,10);
   calc();
   drawQR();
+  drawTent();
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawCert);
 })();
 </script>
