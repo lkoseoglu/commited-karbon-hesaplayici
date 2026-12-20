@@ -539,17 +539,17 @@ function drawCert(){
   // imza
   const sign = esc($('cSign').value);
   x.strokeStyle='#C9D3E2'; x.lineWidth=2;
-  x.beginPath(); x.moveTo(cx-260, H-215); x.lineTo(cx+260, H-215); x.stroke();
-  if(sign){ x.fillStyle='#12261d'; x.font='700 30px Inter, Arial, sans-serif'; x.fillText(sign, cx, H-172); }
+  x.beginPath(); x.moveTo(cx-260, H-250); x.lineTo(cx+260, H-250); x.stroke();
+  if(sign){ x.fillStyle='#12261d'; x.font='700 30px Inter, Arial, sans-serif'; x.fillText(sign, cx, H-208); }
 
   x.textAlign='left';
   x.fillStyle='#8a97a6'; x.font='600 21px Inter, Arial, sans-serif';
-  x.fillText('Belge no: '+certNo(), 130, H-100);
+  x.fillText('Belge no: '+certNo(), 130, H-110);
   x.textAlign='center';
   x.fillStyle='#8a97a6'; x.font='500 22px Inter, Arial, sans-serif';
-  x.fillText('Bu sertifika Ege Orman Vakfı\'na yapılan fidan bağışını belgeler; karbon kredisi veya dengeleme belgesi değildir.', cx, H-145);
+  x.fillText('Bu sertifika Ege Orman Vakfı\'na yapılan fidan bağışını belgeler; karbon kredisi veya dengeleme belgesi değildir.', cx, H-150);
   x.fillStyle='#17458F'; x.font='600 22px Inter, Arial, sans-serif';
-  x.fillText('Rotary 2440. Bölge', cx, H-100);
+  x.fillText('Rotary 2440. Bölge', cx, H-110);
 
   cv.toBlob(b => { certBlob = b; }, 'image/png');
 }
