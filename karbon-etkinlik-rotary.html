@@ -431,6 +431,11 @@ function drawTent(){
     const n=q.getModuleCount(), cell=qs/n;
     o.fillStyle='#17458F';
     for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) o.fillRect(Math.round(qx+c*cell),Math.round(qy+r*cell),Math.ceil(cell),Math.ceil(cell));
+  } else {
+    /* karekod kutuphanesi yuklenemediyse kart karekodsuz basilmasin */
+    o.fillStyle='#b4232a'; o.font='700 26px Inter, Arial, sans-serif';
+    o.fillText('Karekod yüklenemedi — sayfayı yenileyip', cx, qy+qs/2-16);
+    o.fillText('kartı yeniden indirin.', cx, qy+qs/2+22);
   }
 
   o.fillStyle='#12261d'; o.font='700 27px Inter, Arial, sans-serif';
