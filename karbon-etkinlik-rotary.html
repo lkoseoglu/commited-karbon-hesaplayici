@@ -410,28 +410,20 @@ function drawTent(){
   const cx=W/2;
   o.textAlign='center';
 
-  // cark
-  const gy=120;
-  o.strokeStyle='#F7A81B'; o.lineWidth=9; o.beginPath(); o.arc(cx,gy,32,0,7); o.stroke();
-  o.fillStyle='#F7A81B'; o.beginPath(); o.arc(cx,gy,10,0,7); o.fill();
-  for(let k=0;k<8;k++){ const a=k*Math.PI/4; o.beginPath(); o.moveTo(cx+Math.cos(a)*40,gy+Math.sin(a)*40); o.lineTo(cx+Math.cos(a)*53,gy+Math.sin(a)*53); o.stroke(); }
-
-  o.fillStyle='#17458F'; o.font='800 32px Inter, Arial, sans-serif';
-  o.fillText('ROTARY 2440. BÖLGE', cx, 203);
-  o.fillStyle='#5c6b7a'; o.font='600 24px Inter, Arial, sans-serif';
-  o.fillText('Sürdürülebilir Dünya Komitesi', cx, 238);
+  o.fillStyle='#17458F'; o.font='800 40px Inter, Arial, sans-serif';
+  o.fillText('ROTARY 2440. BÖLGE', cx, 118);
   const club=esc($('club').value);
-  if(club){ o.fillStyle='#17458F'; o.font='700 27px Inter, Arial, sans-serif'; o.fillText(club, cx, 280); }
+  if(club){ o.fillStyle='#5c6b7a'; o.font='600 27px Inter, Arial, sans-serif'; o.fillText(club, cx, 162); }
 
-  o.fillStyle='#12261d'; o.font='900 62px Inter, Arial, sans-serif';
-  o.fillText('Karbon ayak izini', cx, club?352:330);
-  o.fillText('2 dakikada ölç', cx, club?422:400);
+  o.fillStyle='#12261d'; o.font='900 64px Inter, Arial, sans-serif';
+  o.fillText('Karbon ayak izini', cx, club?250:224);
+  o.fillText('2 dakikada ölç', cx, club?322:296);
 
   o.fillStyle='#12915b'; o.font='700 30px Inter, Arial, sans-serif';
-  o.fillText('Karekodu telefonunla okut · Yeşil Skor\'unu kazan', cx, club?472:450);
+  o.fillText('Karekodu telefonunla okut · Yeşil Skor\'unu kazan', cx, club?376:350);
 
   // QR
-  const qs=430, qx=cx-qs/2, qy=club?506:484;
+  const qs=500, qx=cx-qs/2, qy=club?412:386;
   o.fillStyle='#fff'; o.strokeStyle='#E6E1D4'; o.lineWidth=3;
   o.fillRect(qx-18,qy-18,qs+36,qs+36); o.strokeRect(qx-18,qy-18,qs+36,qs+36);
   if(typeof qrcode!=='undefined'){
