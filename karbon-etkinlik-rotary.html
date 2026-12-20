@@ -179,7 +179,7 @@ a{color:var(--rotary)}
   <div class="card">
     <h2>📱 Masa kartı: her toplantıda masaların kenarında dursun</h2>
     <div class="rule"></div>
-    <p class="hint">A4'e basıp ortadan katlayın — iki yüzü de aynı görünen bir masa dikmesi olur. Okutan üye doğrudan kişisel karbon ayak izi hesaplayıcısına gider ve skoru kulübünüzün sıralamasına eklenir. Kulüp seçerseniz kartın üstünde kulübünüzün adı yazar.</p>
+    <p class="hint">A4'e basıp ortadan katlayın — iki yüzü de aynı görünen bir masa dikmesi olur. Karekodu okutan üye doğrudan kişisel karbon ayak izi hesaplayıcısına gider ve skoru kulübünüzün sıralamasına eklenir. Kulüp seçerseniz kartın üstünde kulübünüzün adı yazar.</p>
 
     <div style="text-align:center">
       <canvas id="tent" width="1654" height="2339" style="width:100%;max-width:300px;border:1px solid var(--line);border-radius:10px;background:#fff"></canvas>
@@ -194,7 +194,7 @@ a{color:var(--rotary)}
       <canvas id="qr" width="640" height="640" style="width:170px;height:170px"></canvas>
       <div class="mini" id="qrUrl" style="margin-top:8px"></div>
       <div class="btnrow" style="justify-content:center">
-        <button class="btn sec" id="dlQr">⬇️ Kareyi indir</button>
+        <button class="btn sec" id="dlQr">⬇️ Karekodu indir</button>
         <button class="btn sec" id="copyUrl">Bağlantıyı kopyala</button>
       </div>
     </div>
@@ -416,20 +416,22 @@ function drawTent(){
   o.fillStyle='#F7A81B'; o.beginPath(); o.arc(cx,gy,10,0,7); o.fill();
   for(let k=0;k<8;k++){ const a=k*Math.PI/4; o.beginPath(); o.moveTo(cx+Math.cos(a)*40,gy+Math.sin(a)*40); o.lineTo(cx+Math.cos(a)*53,gy+Math.sin(a)*53); o.stroke(); }
 
-  o.fillStyle='#17458F'; o.font='800 30px Inter, Arial, sans-serif';
-  o.fillText('ROTARY 2440. BÖLGE × COMMITED', cx, 205);
+  o.fillStyle='#17458F'; o.font='800 32px Inter, Arial, sans-serif';
+  o.fillText('ROTARY 2440. BÖLGE', cx, 203);
+  o.fillStyle='#5c6b7a'; o.font='600 24px Inter, Arial, sans-serif';
+  o.fillText('Sürdürülebilir Dünya Komitesi', cx, 238);
   const club=esc($('club').value);
-  if(club){ o.fillStyle='#5c6b7a'; o.font='600 26px Inter, Arial, sans-serif'; o.fillText(club, cx, 246); }
+  if(club){ o.fillStyle='#17458F'; o.font='700 27px Inter, Arial, sans-serif'; o.fillText(club, cx, 280); }
 
   o.fillStyle='#12261d'; o.font='900 62px Inter, Arial, sans-serif';
-  o.fillText('Karbon ayak izini', cx, club?330:318);
-  o.fillText('2 dakikada ölç', cx, club?400:388);
+  o.fillText('Karbon ayak izini', cx, club?352:330);
+  o.fillText('2 dakikada ölç', cx, club?422:400);
 
   o.fillStyle='#12915b'; o.font='700 30px Inter, Arial, sans-serif';
-  o.fillText('Kareyi telefonunla okut · Yeşil Skor\'unu kazan', cx, club?452:440);
+  o.fillText('Karekodu telefonunla okut · Yeşil Skor\'unu kazan', cx, club?472:450);
 
   // QR
-  const qs=460, qx=cx-qs/2, qy=club?490:478;
+  const qs=430, qx=cx-qs/2, qy=club?506:484;
   o.fillStyle='#fff'; o.strokeStyle='#E6E1D4'; o.lineWidth=3;
   o.fillRect(qx-18,qy-18,qs+36,qs+36); o.strokeRect(qx-18,qy-18,qs+36,qs+36);
   if(typeof qrcode!=='undefined'){
@@ -439,10 +441,12 @@ function drawTent(){
     for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) o.fillRect(Math.round(qx+c*cell),Math.round(qy+r*cell),Math.ceil(cell),Math.ceil(cell));
   }
 
-  o.fillStyle='#5c6b7a'; o.font='600 24px Inter, Arial, sans-serif';
-  o.fillText('commitedevents.app · %100 ücretsiz, 2 dakika', cx, qy+qs+66);
-  o.fillStyle='#17458F'; o.font='800 28px Inter, Arial, sans-serif';
-  o.fillText('Karbonsuz Mutluyum', cx, qy+qs+108);
+  o.fillStyle='#12261d'; o.font='700 27px Inter, Arial, sans-serif';
+  o.fillText('Yıllık ayak izini dengelemek için fidan bağışı yap;', cx, qy+qs+58);
+  o.fillStyle='#12915b'; o.font='800 29px Inter, Arial, sans-serif';
+  o.fillText('🌳 kulübün adına orman oluşsun', cx, qy+qs+98);
+  o.fillStyle='#8a97a6'; o.font='600 23px Inter, Arial, sans-serif';
+  o.fillText('%100 ücretsiz · 2 dakika · Ege Orman Vakfı iş birliğiyle', cx, qy+qs+146);
 
   // ana tuvale yerlestir
   x.fillStyle='#fff'; x.fillRect(0,0,W,H);
@@ -498,7 +502,7 @@ function drawCert(){
   x.fillStyle='#17458F'; x.font='800 34px Inter, Arial, sans-serif';
   x.fillText('ROTARY 2440. BÖLGE', cx, 330);
   x.fillStyle='#5c6b7a'; x.font='600 25px Inter, Arial, sans-serif';
-  x.fillText('Sürdürülebilir Dünya Komitesi · Commited · Ege Orman Vakfı', cx, 372);
+  x.fillText('Sürdürülebilir Dünya Komitesi · Ege Orman Vakfı iş birliğiyle', cx, 372);
 
   // başlık
   x.fillStyle='#12261d'; x.font='900 76px Inter, Arial, sans-serif';
@@ -553,7 +557,7 @@ function drawCert(){
   x.fillStyle='#8a97a6'; x.font='500 22px Inter, Arial, sans-serif';
   x.fillText('Bu sertifika Ege Orman Vakfı\'na yapılan fidan bağışını belgeler; karbon kredisi veya dengeleme belgesi değildir.', cx, H-110);
   x.fillStyle='#17458F'; x.font='600 22px Inter, Arial, sans-serif';
-  x.fillText('commitedevents.app', cx, H-72);
+  x.fillText('Rotary 2440. Bölge · Sürdürülebilir Dünya Komitesi', cx, H-72);
 
   cv.toBlob(b => { certBlob = b; }, 'image/png');
 }
@@ -604,7 +608,7 @@ $('printTent').addEventListener('click', ()=> printImage($('tent').toDataURL('im
 $('dlQr').addEventListener('click', ()=>{
   $('qr').toBlob(b=>{
     const a=document.createElement('a'); a.href=URL.createObjectURL(b);
-    a.download='rotary-karbon-hesaplayici-qr.png'; document.body.appendChild(a); a.click(); a.remove();
+    a.download='rotary-karbon-hesaplayici-karekod.png'; document.body.appendChild(a); a.click(); a.remove();
   },'image/png');
 });
 copyTo($('copyUrl'), CALC_URL);
