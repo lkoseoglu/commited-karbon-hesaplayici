@@ -36,7 +36,12 @@ label{font-size:.86rem;font-weight:700}
 label small{font-weight:500;color:var(--muted)}
 input,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;background:#fff;color:var(--ink)}
 input:focus,select:focus{outline:none;border-color:var(--rotary)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chk{display:flex;align-items:center;gap:9px;background:#f7faff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:10px;cursor:pointer;font-size:.9rem;font-weight:600}
+.chk input{width:18px;height:18px;accent-color:var(--green);cursor:pointer}
+.chk.on{border-color:var(--green);background:#eefaf4;color:#0d6b43}
+canvas#qr{background:#fff;border-radius:12px;border:1px solid var(--line);padding:10px}
+@media(max-width:560px){ .seg{grid-template-columns:1fr} }
 .seg button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px 10px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink);transition:.15s}
 .seg button .em{display:block;font-size:1.5rem;margin-bottom:2px}
 .seg button.on{border-color:var(--rotary);background:#eef4ff;color:var(--rotary)}
@@ -96,9 +101,11 @@ a{color:var(--rotary)}
 
     <h3>Öğün</h3>
     <div class="seg">
-      <button type="button" id="mKahvalti" class="on" data-meal="kahvalti"><span class="em">🥐</span>Kahvaltı</button>
-      <button type="button" id="mAksam" data-meal="aksam"><span class="em">🍽️</span>Akşam yemeği</button>
+      <button type="button" class="on" data-meal="kahvalti"><span class="em">🥐</span>Kahvaltı</button>
+      <button type="button" data-meal="ogle"><span class="em">🥗</span>Öğle yemeği</button>
+      <button type="button" data-meal="aksam"><span class="em">🍽️</span>Akşam yemeği</button>
     </div>
+    <label class="chk" id="vegWrap"><input type="checkbox" id="veg"> 🌱 Vejetaryen menü (etsiz)</label>
 
     <div class="grid" style="margin-top:14px">
       <div class="f">
@@ -117,6 +124,14 @@ a{color:var(--rotary)}
         <label>Tarih</label>
         <input type="date" id="evDate">
       </div>
+      <div class="f">
+        <label>Araç başına ortalama kişi <small>(birlikte gelenler)</small></label>
+        <select id="occ"><option value="1" selected>1 kişi (herkes tek)</option><option value="2">2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select>
+      </div>
+      <div class="f">
+        <label>Yıllık toplantı sayısı <small>(yıllık plan için)</small></label>
+        <input type="number" id="meetings" min="1" step="1" value="48">
+      </div>
     </div>
 
     <div class="res" id="res">
@@ -130,13 +145,13 @@ a{color:var(--rotary)}
     </div>
 
     <div class="brk">
-      <div><b id="bTravel">0 kg</b><span>Ulaşım (30 km × 0,167 kg/km)</span></div>
+      <div><b id="bTravel">0 kg</b><span id="bTravelLbl">Ulaşım</span></div>
       <div><b id="bMeal">0 kg</b><span id="bMealLbl">Yemek</span></div>
-      <div><b id="bYear">0 kg</b><span>48 toplantının ayak izi</span></div>
+      <div><b id="bYear">0 kg</b><span><span id="bMeetings">48</span> toplantının ayak izi</span></div>
       <div><b id="bYearTree">0 fidan</b><span>Yıllık ayak izinin karşılığı · <span id="bYearTl">0</span> TL</span></div>
     </div>
 
-    <div class="callout mini">Kişi başı eşik değer: <b>kahvaltı 7,0 kg CO₂e</b> · <b>akşam yemeği 7,8 kg CO₂e</b>. Fidan sayısı, toplam ayak izinin bir fidanın ömür boyu tutacağı 840 kg'a bölünüp yukarı yuvarlanmasıyla bulunur; her toplantı en az 1 fidana denk gelir. Her toplantı için ayrı bağış yaparsanız yıl sonunda 48 fidan olur; yukarıdaki yıllık rakam ise toplam ayak izinin karşılığıdır.</div>
+    <div class="callout mini">Kişi başı eşik değer (herkes tek başına araçla gelirse): <b>kahvaltı 7,0</b> · <b>öğle yemeği 7,4</b> · <b>akşam yemeği 7,8 kg CO₂e</b>. Fidan sayısı, toplam ayak izinin bir fidanın ömür boyu tutacağı 840 kg'a bölünüp yukarı yuvarlanmasıyla bulunur; her toplantı en az 1 fidana denk gelir. Her toplantı için ayrı bağış yaparsanız yıl sonunda 48 fidan olur; yukarıdaki yıllık rakam ise toplam ayak izinin karşılığıdır.</div>
   </div>
 
   <!-- ============ 2) BAĞIŞ ============ -->
@@ -151,12 +166,28 @@ a{color:var(--rotary)}
     </div>
 
     <div class="btnrow">
-      <a class="btn leaf" id="reportBtn" href="#" target="_blank" rel="noopener">✉️ Bağışı bildir</a>
+      <a class="btn leaf" id="reportBtn" href="#" target="_blank" rel="noopener">✉️ Bu toplantının bağışını bildir</a>
+      <a class="btn sec" id="yearBtn" href="#" target="_blank" rel="noopener">📅 Yıllık taahhüt olarak bildir</a>
       <a class="btn sec" href="karbon-mavisehir-rotary.html" target="_blank" rel="noopener">Kişisel hesaplayıcı →</a>
     </div>
-    <div class="mini" id="reportMsg" style="margin-top:8px">Bildirim, yönetime e-posta olarak gider; bağışlar skorborda <b>haftalık</b> olarak kulübünüzün toplamına işlenir.</div>
+    <div class="mini" id="reportMsg" style="margin-top:8px">Bildirim, yönetime e-posta olarak gider; bağışlar skorborda <b>haftalık</b> olarak kulübünüzün toplamına işlenir. <b>Yıllık taahhüt</b>, tüm yılın toplantılarını tek seferde bağışlamak isteyen kulüpler içindir.</div>
 
     <div class="callout blue mini"><b>Kurumsal bağış:</b> Vergi avantajından yararlanmak isteyen kurumların bağışı doğrudan <b>Ege Orman Vakfı</b>'na yapması gerekir (Bakanlar Kurulu kararıyla vergi muafiyeti tanınan vakıflar arasındadır). Süreç için bize yazın.</div>
+  </div>
+
+  <!-- ============ QR ============ -->
+  <div class="card">
+    <h2>📱 Toplantıda ekrana yansıtın: üyeler kendi izini ölçsün</h2>
+    <div class="rule"></div>
+    <p class="hint">Bu kareyi sunuma koyun ya da masalara bırakın; okutan üye doğrudan kişisel karbon ayak izi hesaplayıcısına gider ve skoru kulübünüzün sıralamasına eklenir.</p>
+    <div style="text-align:center">
+      <canvas id="qr" width="640" height="640" style="width:240px;height:240px"></canvas>
+      <div class="mini" id="qrUrl" style="margin-top:8px"></div>
+      <div class="btnrow" style="justify-content:center">
+        <button class="btn primary" id="dlQr">⬇️ Kareyi indir</button>
+        <button class="btn sec" id="copyUrl">Bağlantıyı kopyala</button>
+      </div>
+    </div>
   </div>
 
   <!-- ============ 3) SERTİFİKA ============ -->
@@ -200,8 +231,8 @@ a{color:var(--rotary)}
     <h2>Nasıl hesaplanıyor?</h2>
     <div class="rule"></div>
     <p class="mini">
-      <b>Ulaşım:</b> kişi başı 15 km tek yön → 30 km gidiş-dönüş × 0,167 kg CO₂e/km (DEFRA 2025 ortalama otomobil, yakıt bilinmiyor) = <b>5,0 kg</b>.<br>
-      <b>Yemek:</b> Scarborough ve ark. (2014) günlük diyet emisyonundan türetilmiştir — kahvaltı günlük alımın ~%25'i, akşam yemeği ~%35'i; hazırlık, servis ve gıda israfı için %15 pay eklenmiştir. Kahvaltı <b>2,0 kg</b>, akşam yemeği <b>2,8 kg</b>.<br>
+      <b>Ulaşım:</b> kişi başı 15 km tek yön → 30 km gidiş-dönüş × 0,167 kg CO₂e/km (DEFRA 2025 ortalama otomobil, yakıt bilinmiyor) = <b>5,0 kg</b>; araç başına birden fazla kişi seçilirse bu değer doluluğa bölünür.<br>
+      <b>Yemek:</b> Scarborough ve ark. (2014) günlük diyet emisyonundan türetilmiştir — kahvaltı günlük alımın ~%25'i, akşam yemeği ~%35'i; hazırlık, servis ve gıda israfı için %15 pay eklenmiştir. Kahvaltı <b>2,0 kg</b>, öğle yemeği <b>2,4 kg</b>, akşam yemeği <b>2,8 kg</b>; vejetaryen menüde sırasıyla <b>1,4 · 1,6 · 1,9 kg</b>.<br>
       <b>Fidan:</b> toplam kg ÷ 840 kg (bir fidanın ~40 yıllık ömründe tuttuğu karbon), yukarı yuvarlanır. Bağış bedeli fidan başına 120 TL.
     </p>
     <p class="mini">Bu hesap bilinçli olarak basittir: mekânın enerjisi, içecekler, baskı/ikram malzemeleri ve toplu taşımayla ya da araç paylaşarak gelenler hesaba katılmaz. Amaç kesin envanter değil, etkinlik başına anlamlı ve tekrarlanabilir bir katkı eşiği üretmektir. Ayrıntı için <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener">metodoloji belgesine</a> bakın.</p>
@@ -212,16 +243,24 @@ a{color:var(--rotary)}
   <footer>Rotary 2440. Bölge · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı · <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener">Metodoloji</a></footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /* ===================== SABİTLER ===================== */
 const CAR_EF   = 0.167;   // DEFRA 2025 ortalama otomobil (yakit bilinmiyor), kg CO2e/km
 const TRIP_KM  = 30;      // 15 km tek yon x 2
 const TRAVEL_PP = +(TRIP_KM * CAR_EF).toFixed(2);          // 5,01 kg/kisi
-const MEAL = { kahvalti: 2.0, aksam: 2.8 };                 // kg CO2e/kisi
-const MEAL_LBL = { kahvalti: 'Kahvaltı', aksam: 'Akşam yemeği' };
+/* Ogun degerleri: Scarborough ve ark. (2014) gunluk diyet emisyonundan
+   (2.500 kcal'e olcekli: etli 7,04 kg/gun · vejetaryen 4,76 kg/gun)
+   ogun payi (kahvalti %25, ogle %30, aksam %35) ve %15 servis/israf payiyla turetildi. */
+const MEAL = {
+  etli:       { kahvalti: 2.0, ogle: 2.4, aksam: 2.8 },
+  vejetaryen: { kahvalti: 1.4, ogle: 1.6, aksam: 1.9 }
+};
+const MEAL_LBL = { kahvalti: 'Kahvaltı', ogle: 'Öğle yemeği', aksam: 'Akşam yemeği' };
+const CALC_URL = 'https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs';
 const TREE_KG_LIFE  = 840;
 const TREE_PRICE_TL = 120;
-const MEETINGS_YEAR = 48;
+
 const ADMIN_EMAIL = "levent.koseoglu@commited.app";
 const CC_EMAIL    = "aslimusal@egesis.com.tr";
 
@@ -258,14 +297,20 @@ function wrap(x, text, maxW){
 }
 
 /* ===================== HESAP ===================== */
+function mealKg(){ return MEAL[$('veg').checked ? 'vejetaryen' : 'etli'][meal]; }
+function travelPP(){ const o=Math.max(1, Number($('occ').value)||1); return +(TRIP_KM*CAR_EF/o).toFixed(2); }
+
 function calc(){
   const pax = Math.max(0, Math.round(Number($('pax').value)||0));
-  const perPax = +(TRAVEL_PP + MEAL[meal]).toFixed(2);
+  const meetings = Math.max(1, Math.round(Number($('meetings').value)||48));
+  const perPax = +(travelPP() + mealKg()).toFixed(2);
   const kg = +(pax * perPax).toFixed(1);
   const trees = pax ? Math.max(1, Math.ceil(kg / TREE_KG_LIFE)) : 0;
   const tl = trees * TREE_PRICE_TL;
-  const yearKg = +(kg * MEETINGS_YEAR).toFixed(0);
+  const yearKg = +(kg * meetings).toFixed(0);
   const yearTrees = pax ? Math.max(1, Math.ceil(yearKg / TREE_KG_LIFE)) : 0;
+  $('vegWrap').classList.toggle('on', $('veg').checked);
+  $('bMeetings').textContent = meetings;
 
   $('rKg').textContent  = fmt(kg);
   $('rPax').textContent = fmt(pax);
@@ -273,9 +318,10 @@ function calc(){
   $('rTrees').textContent = fmt(trees);
   $('rTl').textContent  = fmt(tl);
 
-  $('bTravel').textContent  = fmt(+(pax*TRAVEL_PP).toFixed(1))+' kg';
-  $('bMeal').textContent    = fmt(+(pax*MEAL[meal]).toFixed(1))+' kg';
-  $('bMealLbl').textContent = MEAL_LBL[meal]+' ('+MEAL[meal].toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg/kişi)';
+  $('bTravelLbl').textContent = 'Ulaşım (30 km ÷ '+(Number($('occ').value)||1)+' kişi × 0,167)';
+  $('bTravel').textContent  = fmt(+(pax*travelPP()).toFixed(1))+' kg';
+  $('bMeal').textContent    = fmt(+(pax*mealKg()).toFixed(1))+' kg';
+  $('bMealLbl').textContent = MEAL_LBL[meal]+($('veg').checked?' · vejetaryen':'')+' ('+mealKg().toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg/kişi)';
   $('bYear').textContent    = fmt(yearKg)+' kg';
   $('bYearTree').textContent= fmt(yearTrees)+' fidan';
   $('bYearTl').textContent  = fmt(yearTrees*TREE_PRICE_TL);
@@ -284,11 +330,11 @@ function calc(){
   if(ct && !ct.dataset.touched) ct.value = trees || 1;
 
   $('descTxt').textContent = 'Etkinlik fidan bağışı' + (esc($('evName').value) ? ' — '+esc($('evName').value) : '');
-  syncReport(trees, tl, pax, kg);
+  syncReport(trees, tl, pax, kg, meetings, yearTrees, yearKg);
   drawCert();
 }
 
-function syncReport(trees, tl, pax, kg){
+function syncReport(trees, tl, pax, kg, meetings, yearTrees, yearKg){
   const konu = 'Etkinlik fidan bağışı bildirimi — ' + (esc($('club').value) || 'Rotary 2440. Bölge');
   const nl = String.fromCharCode(10);
   const govde =
@@ -305,6 +351,42 @@ function syncReport(trees, tl, pax, kg){
     'Teşekkürler.';
   $('reportBtn').href = 'mailto:' + ADMIN_EMAIL + '?cc=' + encodeURIComponent(CC_EMAIL) +
     '&subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde);
+
+  const yKonu = 'Yıllık fidan bağışı taahhüdü — ' + (esc($('club').value) || 'Rotary 2440. Bölge');
+  const yGovde =
+    'Merhaba,' + nl + nl +
+    'Kulübümüz, bu yılki toplantılarının karbon ayak izi için tek seferde fidan bağışı taahhüt ediyor.' + nl + nl +
+    'Kulüp: ' + esc($('club').value) + nl +
+    'Yıllık toplantı sayısı: ' + meetings + nl +
+    'Toplantı başına ortalama katılımcı: ' + pax + nl +
+    'Öğün: ' + MEAL_LBL[meal] + ($('veg').checked ? ' (vejetaryen menü)' : '') + nl +
+    'Yıllık ayak izi: ' + fmt(yearKg) + ' kg CO₂e' + nl +
+    'Taahhüt edilen fidan: ' + yearTrees + nl +
+    'Toplam tutar: ' + fmt(yearTrees*TREE_PRICE_TL) + ' TL' + nl + nl +
+    'Teşekkürler.';
+  $('yearBtn').href = 'mailto:' + ADMIN_EMAIL + '?cc=' + encodeURIComponent(CC_EMAIL) +
+    '&subject=' + encodeURIComponent(yKonu) + '&body=' + encodeURIComponent(yGovde);
+}
+
+/* ===================== QR ===================== */
+function drawQR(){
+  const cv=$('qr'); if(!cv) return;
+  $('qrUrl').textContent = CALC_URL;
+  if(typeof qrcode === 'undefined'){ cv.style.display='none'; $('dlQr').style.display='none'; return; }
+  const q = qrcode(0,'M'); q.addData(CALC_URL); q.make();
+  const n = q.getModuleCount(), S = cv.width, pad = 32, cell = (S-pad*2)/n;
+  const x = cv.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,S,S);
+  x.fillStyle='#17458F';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) x.fillRect(Math.round(pad+c*cell), Math.round(pad+r*cell), Math.ceil(cell), Math.ceil(cell));
+}
+
+/* Sertifika dogrulama numarasi: girdilerden turetilen kisa kod */
+function certNo(){
+  const base = [esc($('cName').value), esc($('club').value), esc($('evDate').value), $('cTrees').value].join('|');
+  let h=5381; for(let i=0;i<base.length;i++){ h=((h<<5)+h+base.charCodeAt(i))>>>0; }
+  const d=(esc($('evDate').value)||new Date().toISOString().slice(0,10)).replace(/-/g,'');
+  return 'R2440-'+d+'-'+h.toString(36).toUpperCase().padStart(5,'0').slice(-5);
 }
 
 /* ===================== SERTİFİKA ===================== */
@@ -380,6 +462,10 @@ function drawCert(){
   x.beginPath(); x.moveTo(cx-260, H-215); x.lineTo(cx+260, H-215); x.stroke();
   if(sign){ x.fillStyle='#12261d'; x.font='700 30px Inter, Arial, sans-serif'; x.fillText(sign, cx, H-172); }
 
+  x.textAlign='left';
+  x.fillStyle='#8a97a6'; x.font='600 21px Inter, Arial, sans-serif';
+  x.fillText('Belge no: '+certNo(), 130, H-110);
+  x.textAlign='center';
   x.fillStyle='#8a97a6'; x.font='500 22px Inter, Arial, sans-serif';
   x.fillText('Bu sertifika Ege Orman Vakfı\'na yapılan fidan bağışını belgeler; karbon kredisi veya dengeleme belgesi değildir.', cx, H-110);
   x.fillStyle='#17458F'; x.font='600 22px Inter, Arial, sans-serif';
@@ -396,9 +482,10 @@ document.querySelectorAll('.seg button').forEach(b=>{
     calc();
   });
 });
-['pax','club','evName','evDate','cName','cSub','cSign'].forEach(id=>{
+['pax','club','evName','evDate','cName','cSub','cSign','occ','meetings'].forEach(id=>{
   const el=$(id); if(el) el.addEventListener('input', calc);
 });
+$('veg').addEventListener('change', calc);
 $('cTrees').addEventListener('input', ()=>{ $('cTrees').dataset.touched='1'; drawCert(); });
 
 $('dlCert').addEventListener('click', ()=>{
@@ -426,6 +513,13 @@ function copyTo(btn, text){
     const old=btn.textContent; btn.textContent='Kopyalandı ✓'; setTimeout(()=>btn.textContent=old,1400);
   });
 }
+$('dlQr').addEventListener('click', ()=>{
+  $('qr').toBlob(b=>{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download='rotary-karbon-hesaplayici-qr.png'; document.body.appendChild(a); a.click(); a.remove();
+  },'image/png');
+});
+copyTo($('copyUrl'), CALC_URL);
 copyTo($('copyIban'), 'TR460006400000134850086771');
 copyTo($('copyDesc'), ()=> $('descTxt').textContent);
 
@@ -434,6 +528,7 @@ copyTo($('copyDesc'), ()=> $('descTxt').textContent);
   $('club').innerHTML = '<option value="">Kulüp seç…</option>' + CLUBS.map(c=>'<option>'+c+'</option>').join('');
   const t=new Date(); $('evDate').value = t.toISOString().slice(0,10);
   calc();
+  drawQR();
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawCert);
 })();
 </script>
