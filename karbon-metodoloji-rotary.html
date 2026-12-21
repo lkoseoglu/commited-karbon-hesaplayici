@@ -21,7 +21,9 @@
 body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.6;background:radial-gradient(1100px 460px at 82% -10%,#e7effb 0%,transparent 60%),var(--bg);-webkit-font-smoothing:antialiased}
 .wrap{max-width:900px;margin:0 auto;padding:22px 18px 60px}
 .hero{background:linear-gradient(135deg,var(--rotary),var(--rotary-d));color:#fff;border-radius:var(--radius);padding:30px 28px;box-shadow:var(--shadow)}
-.hero .brand{font-size:.82rem;font-weight:700;letter-spacing:.04em;opacity:.9}
+.hero .brand{display:flex;align-items:center;gap:12px;font-size:.82rem;font-weight:700;letter-spacing:.04em;opacity:.95}
+.rlogo{height:40px;width:auto;display:block}
+@media(max-width:620px){.rlogo{height:32px}}
 .hero h1{margin:10px 0 8px;font-size:1.7rem;line-height:1.2}
 .hero p{margin:0;opacity:.92;font-size:.95rem}
 .hero .meta{margin-top:14px;font-size:.8rem;opacity:.85}
@@ -56,7 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
 <div class="wrap">
 
   <div class="hero">
-    <div class="brand">☀️ Rotary 2440. Bölge × Commited</div>
+    <div class="brand"><img class="rlogo" src="assets/rotary2440-beyaz-sari.png" alt="Rotary Bölge 2440" width="690" height="304"><span>× Commited</span></div>
     <h1>Kişisel Karbon Ayak İzi Hesaplayıcısı — Metodoloji</h1>
     <p>Hesaplamada kullanılan bütün formüller, emisyon faktörleri, eşik değerler, varsayımlar ve sınırlar.</p>
     <div class="meta">Sürüm 1.2 · 20 Aralık 2026 · İzmir Mavişehir Rotary Kulübü koordinasyonunda, Commited tarafından hazırlanmıştır.</div>

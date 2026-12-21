@@ -21,7 +21,9 @@
 body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;background:radial-gradient(1100px 460px at 82% -10%,#e7effb 0%,transparent 60%),var(--bg);-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px}
 .hero{background:linear-gradient(135deg,var(--rotary),var(--rotary-d));color:#fff;border-radius:var(--radius);padding:26px 24px;box-shadow:var(--shadow)}
-.hero .brand{font-size:.8rem;font-weight:700;letter-spacing:.04em;opacity:.9}
+.hero .brand{display:flex;align-items:center;gap:12px;font-size:.8rem;font-weight:700;letter-spacing:.04em;opacity:.95}
+.rlogo{height:40px;width:auto;display:block}
+@media(max-width:620px){.rlogo{height:32px}}
 .hero h1{margin:8px 0 6px;font-size:1.5rem;line-height:1.2}
 .hero p{margin:0;opacity:.92;font-size:.93rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0;box-shadow:var(--shadow)}
@@ -88,7 +90,7 @@ a{color:var(--rotary)}
 <div class="wrap">
 
   <div class="hero">
-    <div class="brand">☀️ Rotary 2440. Bölge × Commited</div>
+    <div class="brand"><img class="rlogo" src="assets/rotary2440-beyaz-sari.png" alt="Rotary Bölge 2440" width="690" height="304"><span>× Commited</span></div>
     <h1>Toplantı & Etkinlik Karbon Hesabı</h1>
     <p>İki soruda kulüp toplantınızın karbon ayak izini görün, etkinlik başına fidan bağışlayın ve konuşmacınıza sertifikasını verin.</p>
   </div>
@@ -392,6 +394,11 @@ function drawQR(){
   for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) x.fillRect(Math.round(pad+c*cell), Math.round(pad+r*cell), Math.ceil(cell), Math.ceil(cell));
 }
 
+/* Rotary Bölge 2440 logosu — basılı materyallerde tam renkli sürüm */
+const RLOGO=new Image();
+RLOGO.src='assets/rotary2440-renkli.png';
+RLOGO.onload=()=>{ drawTent(); drawCert(); };
+
 /* ===================== MASA KARTI (A4, ortadan katlanir) ===================== */
 function drawTent(){
   const cv=$('tent'); if(!cv) return;
@@ -410,20 +417,25 @@ function drawTent(){
   const cx=W/2;
   o.textAlign='center';
 
-  o.fillStyle='#17458F'; o.font='800 40px Inter, Arial, sans-serif';
-  o.fillText('ROTARY 2440. BÖLGE', cx, 118);
   const club=esc($('club').value);
-  if(club){ o.fillStyle='#5c6b7a'; o.font='600 27px Inter, Arial, sans-serif'; o.fillText(club, cx, 162); }
+  if(RLOGO.complete && RLOGO.naturalWidth){
+    const lw=300, lh=Math.round(lw*RLOGO.naturalHeight/RLOGO.naturalWidth);
+    o.drawImage(RLOGO, cx-lw/2, 46, lw, lh);
+  } else {
+    o.fillStyle='#17458F'; o.font='800 40px Inter, Arial, sans-serif';
+    o.fillText('ROTARY BÖLGE 2440', cx, 140);
+  }
+  if(club){ o.fillStyle='#5c6b7a'; o.font='600 27px Inter, Arial, sans-serif'; o.fillText(club, cx, 212); }
 
   o.fillStyle='#12261d'; o.font='900 64px Inter, Arial, sans-serif';
-  o.fillText('Karbon ayak izini', cx, club?250:224);
-  o.fillText('2 dakikada ölç', cx, club?322:296);
+  o.fillText('Karbon ayak izini', cx, club?278:254);
+  o.fillText('2 dakikada ölç', cx, club?350:326);
 
   o.fillStyle='#12915b'; o.font='700 30px Inter, Arial, sans-serif';
-  o.fillText('Karekodu telefonunla okut · Yeşil Skor\'unu kazan', cx, club?376:350);
+  o.fillText('Karekodu telefonunla okut · Yeşil Skor\'unu kazan', cx, club?404:380);
 
   // QR
-  const qs=500, qx=cx-qs/2, qy=club?412:386;
+  const qs=480, qx=cx-qs/2, qy=club?440:416;
   o.fillStyle='#fff'; o.strokeStyle='#E6E1D4'; o.lineWidth=3;
   o.fillRect(qx-18,qy-18,qs+36,qs+36); o.strokeRect(qx-18,qy-18,qs+36,qs+36);
   if(typeof qrcode!=='undefined'){
@@ -489,15 +501,15 @@ function drawCert(){
   x.strokeStyle = '#E6E1D4'; x.lineWidth = 3; x.strokeRect(70,70,W-140,H-140);
   x.strokeStyle = 'rgba(247,168,27,.6)'; x.lineWidth = 2; x.strokeRect(86,86,W-172,H-172);
 
-  // çark
-  const cx=1000, cy=215;
-  x.strokeStyle='#F7A81B'; x.lineWidth=11; x.beginPath(); x.arc(cx,cy,40,0,7); x.stroke();
-  x.fillStyle='#F7A81B'; x.beginPath(); x.arc(cx,cy,12,0,7); x.fill();
-  for(let k=0;k<8;k++){ const a=k*Math.PI/4; x.beginPath(); x.moveTo(cx+Math.cos(a)*50,cy+Math.sin(a)*50); x.lineTo(cx+Math.cos(a)*66,cy+Math.sin(a)*66); x.stroke(); }
-
+  const cx=1000;
   x.textAlign='center';
-  x.fillStyle='#17458F'; x.font='800 34px Inter, Arial, sans-serif';
-  x.fillText('ROTARY 2440. BÖLGE', cx, 330);
+  if(RLOGO.complete && RLOGO.naturalWidth){
+    const lw=380, lh=Math.round(lw*RLOGO.naturalHeight/RLOGO.naturalWidth);
+    x.drawImage(RLOGO, cx-lw/2, 150, lw, lh);
+  } else {
+    x.fillStyle='#17458F'; x.font='800 34px Inter, Arial, sans-serif';
+    x.fillText('ROTARY BÖLGE 2440', cx, 300);
+  }
   x.fillStyle='#5c6b7a'; x.font='600 25px Inter, Arial, sans-serif';
   x.fillText('Ege Orman Vakfı iş birliğiyle', cx, 372);
 
