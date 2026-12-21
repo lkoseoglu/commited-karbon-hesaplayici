@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>İZSİAD — Fidan Bağışı Talepleri (Yönetim)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--izsiad:#0E5E92; --izsiad-d:#083F63; --gold:#F5CE12; --ink:#12261d; --muted:#5c6b7a;
+      --line:#e5eaf1; --bg:#f4f7fc; --card:#ffffff; --radius:16px;
+      --font:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 18px 80px}
+.hero{background:linear-gradient(135deg,var(--izsiad-d) 0%,var(--izsiad) 60%,#2592CD 100%);color:#fff;border-radius:24px;padding:26px 28px;box-shadow:0 22px 60px rgba(20,50,100,.16)}
+.hero h1{margin:8px 0 6px;font-size:1.55rem;font-weight:900;letter-spacing:-.01em}
+.hero p{margin:0;opacity:.92;font-size:.95rem}
+.brand{display:flex;align-items:center;gap:12px;font-size:.86rem;font-weight:700;opacity:.9}
+.ilogo{height:42px;width:auto;display:block;background:#fff;border-radius:10px;padding:7px 9px;box-shadow:0 4px 14px rgba(0,0,0,.16);box-sizing:content-box}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.94rem;font-family:inherit}
+.btn.primary{background:var(--gold);color:#3a2a00}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:6px 10px;font-size:.82rem;border-radius:9px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;margin-top:16px;box-shadow:0 10px 34px rgba(20,50,100,.09)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:#fbfdff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:1.7rem;font-weight:900;color:var(--izsiad);line-height:1.2}
+.stat span{font-size:.8rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+tbody tr:hover{background:#fafcff}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:800;white-space:nowrap}
+.s-yeni{background:#fff3d6;color:#8a5b00}
+.s-iletisim{background:#e0ecff;color:#12457f}
+.s-dikildi{background:#dcf5e4;color:#136b31}
+.mini{font-size:.79rem;color:var(--muted)}
+.search{padding:9px 12px;border:1px solid var(--line);border-radius:10px;min-width:240px;font-family:inherit;font-size:.9rem}
+.hidden{display:none!important}
+.scrollx{overflow-x:auto}
+.note{max-width:260px}
+h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
+.s-islendi{background:#e7f0ff;color:#17458f}
+.frm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.frm .search{min-width:150px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="brand"><img class="ilogo" src="assets/izsiad-logo.png" alt="İZSİAD" width="472" height="580"><span>İZSİAD · Yönetim</span></div>
+    <h1>🌳 Fidan Bağışı Talepleri</h1>
+    <p>Yönetim ekranı — kayıtları yalnızca yetkili hesaplar görebilir.</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="loginBtn">Google ile giriş</button>
+      <span id="who" class="brand hidden"></span>
+      <button class="btn sec sm hidden" id="logoutBtn">Çıkış</button>
+    </div>
+  </div>
+
+  <div id="denied" class="card hidden">
+    <b>Bu hesap yetkili değil.</b>
+    <div class="mini">Bağış kayıtlarını görmek için yetkili bir hesapla giriş yapman gerekiyor.</div>
+  </div>
+
+  <div id="loading" class="card hidden mini">Kayıtlar yükleniyor…</div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b id="k_total">0</b><span>Toplam talep</span></div>
+        <div class="stat"><b id="k_trees">0</b><span>Talep edilen fidan</span></div>
+        <div class="stat"><b id="k_open">0</b><span>Bekleyen</span></div>
+        <div class="stat"><b id="k_done">0</b><span>Dikildi</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="partCard">
+      <h2 style="margin:0 0 6px">👥 Katılım ve firma özeti</h2>
+      <div class="mini" style="margin-bottom:12px">
+        Her üye firmanın İZSİAD üye sayısını girin; hesaplayıcının skorboardunda <b>Katılım</b> sıralaması buna göre hesaplanır.
+        Üye e-postaları saklanmadığı için hatırlatmalar firma yetkilileri üzerinden yapılır.
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="p_measured">0</b><span>Ölçüm yapan üye</span></div>
+        <div class="stat"><b id="p_clubs">0</b><span>Ölçüm yapan firma</span></div>
+        <div class="stat"><b id="p_stale">0</b><span>90+ gündür yenilemeyen</span></div>
+      </div>
+
+      <div class="frm">
+        <select class="search" id="p_club" style="min-width:260px"></select>
+        <input class="search" type="number" id="p_count" placeholder="Üye sayısı" style="min-width:130px">
+        <button class="btn primary sm" id="p_save">Üye sayısını kaydet</button>
+        <button class="btn sec sm" id="p_mail">Firma özeti e-postası hazırla</button>
+      </div>
+      <div class="mini" id="p_msg" style="margin-top:6px"></div>
+
+      <div class="scrollx" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Firma</th><th>Üye</th><th>Ölçen</th><th>Katılım</th><th>Ortalama skor</th><th>90+ gün</th></tr></thead>
+          <tbody id="p_rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="boardCard">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h2 style="margin:0">⚙️ Skorboard işleme (haftalık)</h2>
+        <span class="mini" id="b_last">Son işleme: —</span>
+      </div>
+      <div class="mini" style="margin-bottom:12px">
+        Üye skorları hesaplayıcıda canlı güncellenir; <b>fidan bağışları</b> otomatik işlenmez — buradan firma toplamına eklenir.
+        Kaydettiğin anda hesaplayıcı sayfasındaki <b>&ldquo;Son işleme&rdquo;</b> tarihi de güncellenir.
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="b_trees">0</b><span>İşlenmiş fidan</span></div>
+        <div class="stat"><b id="b_amount">0</b><span>İşlenmiş tutar (TL)</span></div>
+        <div class="stat"><b id="b_pending">0</b><span>Skorborda işlenmemiş talep</span></div>
+      </div>
+
+      <div class="frm">
+        <select class="search" id="b_club" style="min-width:260px"></select>
+        <input class="search" type="number" id="b_count" placeholder="Fidan adedi" style="min-width:130px">
+        <input class="search" type="text" id="b_note" placeholder="Not (ör. 15.12 havale)" style="min-width:190px">
+        <button class="btn primary sm" id="b_add">Firmaya ekle</button>
+        <button class="btn sec sm" id="b_stamp">Sadece işleme tarihini güncelle</button>
+      </div>
+      <div class="mini">Bankadan gelen ama sitede bildirilmemiş bağışları buradan girebilirsin. Düzeltme için eksi değer yazabilirsin (ör. -5). Tutar, adet × <b id="b_price">120</b> TL olarak hesaplanır.</div>
+      <div class="mini" id="b_msg" style="margin-top:6px"></div>
+
+      <div class="scrollx" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Firma</th><th>İşlenen fidan</th><th>Tutar (TL)</th><th>Son güncelleme</th></tr></thead>
+          <tbody id="b_rows"></tbody>
+        </table>
+      </div>
+      <div id="b_empty" class="mini" style="padding:12px 4px">Henüz skorborda işlenmiş bağış yok.</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Talepler</h2>
+        <div class="row">
+          <input type="search" class="search" id="q" placeholder="Ad, e-posta veya komite ara…">
+          <button class="btn sec sm" id="csvBtn">⬇️ CSV indir</button>
+          <button class="btn sec sm" id="refreshBtn">↻ Yenile</button>
+        </div>
+      </div>
+      <div class="scrollx">
+        <table>
+          <thead><tr>
+            <th>Tarih</th><th>Üye</th><th>İletişim</th><th>Fidan</th><th>Ayak izi</th><th>Not</th><th>Durum</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="mini hidden" style="padding:14px 4px">Henüz bağış talebi yok.</div>
+    </div>
+  </div>
+
+  <p class="mini" style="text-align:center;margin-top:28px">
+    İZSİAD · commitedevents.app
+  </p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+         setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, query, orderBy, limit, doc, getDoc, setDoc, updateDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* ==========================================================
+   AYARLAR
+   ========================================================== */
+const COL_DONATE = "izsiad_bagis";
+const BOARD_DOC  = "izsiad_board";   // config/<bu doc> — hesaplayici sayfasi bu dokumani okur
+const COL_SCORES = "izsiad";         // uye olcumleri (herkese acik okuma)
+const TREE_PRICE_TL = 120;                     // karbon-izsiad.html ile ayni olmali
+/* Firma listesi karbon-izsiad.html icindeki CLUBS dizisinin kopyasidir;
+   orada bir kulup eklenirse buraya da ekleyin (isimler birebir ayni olmali). */
+const CLUBS = [
+  { group:"İZSİAD Üye Firmaları", items:[
+    "Üye Firma 1",
+    "Üye Firma 2",
+    "Üye Firma 3",
+    "Üye Firma 4",
+    "Üye Firma 5"
+  ]},
+  { group:"Diğer", items:["Diğer / konuk"]}
+];
+const ADMINS = ["levent.koseoglu@commited.app","commitedapp@gmail.com",
+                "lkoseoglu@hotmail.com","aslimusal@egesis.com.tr"];
+const firebaseConfig = {
+  apiKey: "AIzaSyA908koeADcOLR2ROU6R7fARAqjC1v-inc",
+  authDomain: "kobi-karbon-hesaplama.firebaseapp.com",
+  projectId: "kobi-karbon-hesaplama",
+  storageBucket: "kobi-karbon-hesaplama.firebasestorage.app",
+  messagingSenderId: "148732593523",
+  appId: "1:148732593523:web:505abef73a48a29469b106"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+
+const $ = id => document.getElementById(id);
+const LABEL = { yeni:'Yeni', iletisim:'İletişime geçildi', dikildi:'Dikildi', islendi:'Skorborda işlendi' };
+let all = [];
+let board = null;   // config/izsiad_board icerigi
+let scores = [];    // uye olcumleri
+
+$('loginBtn').onclick = async () => {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){ alert('Giriş yapılamadı: ' + e.message); }
+};
+$('logoutBtn').onclick = () => signOut(auth);
+$('refreshBtn').onclick = () => load();
+$('q').oninput = render;
+
+onAuthStateChanged(auth, async u => {
+  const mail = (u && u.email || '').toLowerCase();
+  const ok = !!u && ADMINS.indexOf(mail) !== -1;
+  $('loginBtn').classList.toggle('hidden', !!u);
+  $('who').classList.toggle('hidden', !u);
+  $('logoutBtn').classList.toggle('hidden', !u);
+  if (u) $('who').textContent = 'Merhaba, ' + (u.displayName || mail);
+  $('denied').classList.toggle('hidden', !(u && !ok));
+  $('panel').classList.toggle('hidden', !ok);
+  if (ok) { clubOptions(); clubOptions2(); await loadBoardDoc(); await loadScores(); await load(); }
+});
+
+/* ==========================================================
+   KATILIM: uye sayilari, katilim orani ve kulup ozeti
+   ========================================================== */
+const STALE_DAYS = 90;
+
+function clubOptions2(){
+  const opts = '<option value="">Firma seç…</option>' + CLUBS.map(g =>
+    '<option disabled>── ' + esc(g.group) + ' ──</option>' +
+    g.items.map(c => '<option>' + esc(c) + '</option>').join('')
+  ).join('');
+  $('p_club').innerHTML = opts;
+}
+
+async function loadScores(){
+  try{
+    const snap = await getDocs(query(collection(db, COL_SCORES), orderBy('score','desc'), limit(500)));
+    scores = snap.docs.map(d => d.data());
+  }catch(e){ scores = []; $('p_msg').textContent = 'Ölçümler okunamadı: ' + e.message; }
+  renderPart();
+}
+
+function partRows(){
+  const members = (board && board.members) || {};
+  const now = Date.now(), staleMs = STALE_DAYS*86400000;
+  const map = {};
+  scores.forEach(d => {
+    const c = d.committee; if(!c) return;
+    const m = map[c] || (map[c] = { name:c, n:0, sum:0, stale:0, staleNames:[] });
+    m.n++; m.sum += Number(d.score)||0;
+    if(now - (Number(d.updatedAt)||0) > staleMs){ m.stale++; m.staleNames.push(d.name||'Üye'); }
+  });
+  Object.keys(members).forEach(c => { if(!map[c]) map[c] = { name:c, n:0, sum:0, stale:0, staleNames:[] }; });
+  return Object.values(map).map(m => {
+    const tot = Number(members[m.name]) || 0;
+    return Object.assign(m, { tot, rate: tot ? m.n/tot : -1, avg: m.n ? Math.round(m.sum/m.n) : 0 });
+  }).sort((a,b) => (b.rate - a.rate) || (b.n - a.n));
+}
+
+function renderPart(){
+  const rows = partRows();
+  const now = Date.now(), staleMs = STALE_DAYS*86400000;
+  $('p_measured').textContent = scores.length;
+  $('p_clubs').textContent    = rows.filter(r => r.n > 0).length;
+  $('p_stale').textContent    = scores.filter(d => now - (Number(d.updatedAt)||0) > staleMs).length;
+  $('p_rows').innerHTML = rows.map(r =>
+    '<tr><td><b>' + esc(r.name) + '</b></td>' +
+    '<td>' + (r.tot || '<span class="mini">—</span>') + '</td>' +
+    '<td><b>' + r.n + '</b></td>' +
+    '<td>' + (r.rate >= 0 ? '<b>%' + Math.round(r.rate*100) + '</b>' : '<span class="mini">üye sayısı yok</span>') + '</td>' +
+    '<td class="mini">' + (r.n ? r.avg : '—') + '</td>' +
+    '<td class="mini">' + (r.stale || '—') + '</td></tr>'
+  ).join('') || '<tr><td colspan="6" class="mini">Henüz ölçüm yok.</td></tr>';
+}
+
+$('p_save').onclick = async () => {
+  const name = $('p_club').value, n = Math.max(0, Math.round(Number($('p_count').value)||0));
+  if(!name){ $('p_msg').textContent = 'Önce firma seç.'; return; }
+  if(!n){ $('p_msg').textContent = 'Üye sayısı gir.'; return; }
+  $('p_save').disabled = true; $('p_msg').textContent = 'Kaydediliyor…';
+  try{
+    const members = Object.assign({}, (board && board.members) || {});
+    members[name] = n;
+    const patch = { members:{} }; patch.members[name] = n;
+    await setDoc(doc(db,'config',BOARD_DOC), patch, { merge:true });
+    board = Object.assign({}, board, { members });
+    renderPart();
+    $('p_msg').textContent = '✅ ' + name + ' → ' + n + ' üye kaydedildi.';
+    $('p_count').value = '';
+  }catch(e){ $('p_msg').textContent = 'Kaydedilemedi: ' + e.message; }
+  $('p_save').disabled = false;
+};
+
+$('p_mail').onclick = () => {
+  const name = $('p_club').value;
+  if(!name){ $('p_msg').textContent = 'Önce firma seç.'; return; }
+  const r = partRows().filter(x => x.name === name)[0];
+  if(!r){ $('p_msg').textContent = 'Bu firma için kayıt yok.'; return; }
+  const clubs = (board && board.clubs) || {};
+  const trees = Number((clubs[name]||{}).trees) || 0;
+  const nl = String.fromCharCode(10);
+  const govde =
+    'Sayın Başkanım,' + nl + nl +
+    name + ' için İZSİAD karbon ayak izi programının güncel durumu:' + nl + nl +
+    '• Ölçüm yapan üye: ' + r.n + (r.tot ? ' / ' + r.tot + ' (katılım %' + Math.round(r.rate*100) + ')' : '') + nl +
+    '• Firma ortalama Yeşil Skoru: ' + (r.n ? r.avg : '—') + nl +
+    '• Skorborda işlenmiş fidan bağışı: ' + trees + nl +
+    (r.stale ? '• ' + STALE_DAYS + ' günden uzun süredir ölçümünü yenilemeyen üye: ' + r.stale + nl +
+               '  (' + r.staleNames.slice(0,15).join(', ') + ')' + nl : '') +
+    nl + 'Ölçüm bağlantısı: https://lkoseoglu.github.io/commited-karbon-hesaplayici/karbon-izsiad.html' + nl +
+    'Toplantı hesabı ve konuşmacı sertifikası: https://lkoseoglu.github.io/commited-karbon-hesaplayici/karbon-etkinlik-izsiad.html' + nl + nl +
+    'Sevgi ve saygılarımla.';
+  window.location.href = 'mailto:?subject=' + encodeURIComponent(name + ' — karbon ayak izi programı durumu') +
+    '&body=' + encodeURIComponent(govde);
+  $('p_msg').textContent = 'E-posta taslağı açıldı; alıcı satırına firma yetkilisinin adresini yazın.';
+};
+
+/* ==========================================================
+   SKORBOARD İŞLEME (haftalık)
+   config/izsiad_board dokumani: hesaplayici sayfasi bunu okuyup
+   "Son işleme" tarihini ve kulup bazli islenen fidan sayilarini gosterir.
+   ========================================================== */
+function clubOptions(){
+  $('b_club').innerHTML = '<option value="">Firma seç…</option>' + CLUBS.map(g =>
+    '<option disabled>── ' + esc(g.group) + ' ──</option>' +
+    g.items.map(c => '<option>' + esc(c) + '</option>').join('')
+  ).join('');
+  $('b_price').textContent = TREE_PRICE_TL;
+}
+
+async function loadBoardDoc(){
+  try {
+    const s = await getDoc(doc(db, 'config', BOARD_DOC));
+    board = s.exists() ? (s.data() || {}) : {};
+  } catch(e){
+    board = {};
+    $('b_msg').textContent = 'İşleme kaydı okunamadı: ' + e.message;
+  }
+  renderBoard();
+}
+
+function renderBoard(){
+  const clubs = (board && board.clubs) || {};
+  const keys = Object.keys(clubs).filter(k => (Number(clubs[k].trees)||0) !== 0);
+  let tt = 0;
+  keys.forEach(k => { tt += Number(clubs[k].trees) || 0; });
+  $('b_trees').textContent  = tt.toLocaleString('tr-TR');
+  $('b_amount').textContent = (tt * TREE_PRICE_TL).toLocaleString('tr-TR');
+  $('b_last').textContent   = 'Son işleme: ' + (board && board.lastProcessedAt
+      ? fmt(board.lastProcessedAt) + (board.by ? ' · ' + board.by : '') : '—');
+  $('b_empty').classList.toggle('hidden', keys.length > 0);
+  $('b_rows').innerHTML = keys
+    .sort((a,b) => (Number(clubs[b].trees)||0) - (Number(clubs[a].trees)||0))
+    .map(k => '<tr>' +
+      '<td><b>' + esc(k) + '</b>' + (clubs[k].note ? '<div class="mini">' + esc(clubs[k].note) + '</div>' : '') + '</td>' +
+      '<td><b>' + (Number(clubs[k].trees)||0) + '</b></td>' +
+      '<td class="mini">' + ((Number(clubs[k].trees)||0) * TREE_PRICE_TL).toLocaleString('tr-TR') + '</td>' +
+      '<td class="mini">' + fmt(clubs[k].updatedAt) + '</td></tr>').join('');
+}
+
+async function saveBoard(patch){
+  const payload = Object.assign({
+    lastProcessedAt: Date.now(),
+    by: (auth.currentUser && auth.currentUser.email) || ''
+  }, patch);
+  await setDoc(doc(db, 'config', BOARD_DOC), payload, { merge:true });
+  board = Object.assign({}, board, payload, { clubs: Object.assign({}, (board&&board.clubs)||{}, patch.clubs||{}) });
+  renderBoard();
+}
+
+async function addToClub(name, delta, note){
+  const clubs = Object.assign({}, (board && board.clubs) || {});
+  const cur   = clubs[name] || {};
+  const trees = Math.max(0, (Number(cur.trees)||0) + delta);
+  const entry = { trees:trees, amount:trees*TREE_PRICE_TL, updatedAt:Date.now() };
+  if (note) entry.note = note;
+  clubs[name] = entry;
+  let tt = 0; Object.keys(clubs).forEach(k => { tt += Number(clubs[k].trees)||0; });
+  const patch = { clubs:{}, totalTrees:tt, totalAmount:tt*TREE_PRICE_TL };
+  patch.clubs[name] = entry;
+  await saveBoard(patch);
+}
+
+$('b_add').onclick = async () => {
+  const name = $('b_club').value;
+  const n    = Math.round(Number($('b_count').value) || 0);
+  const note = $('b_note').value.trim();
+  if (!name){ $('b_msg').textContent = 'Önce firma seç.'; return; }
+  if (!n){ $('b_msg').textContent = 'Fidan adedi gir (düzeltme için eksi değer).'; return; }
+  $('b_add').disabled = true; $('b_msg').textContent = 'Kaydediliyor…';
+  try {
+    await addToClub(name, n, note);
+    $('b_msg').textContent = '✅ ' + name + ' → ' + (n>0?'+':'') + n + ' fidan işlendi. Hesaplayıcıdaki "Son işleme" tarihi güncellendi.';
+    $('b_count').value = ''; $('b_note').value = '';
+  } catch(e){ $('b_msg').textContent = 'Kaydedilemedi: ' + e.message; }
+  $('b_add').disabled = false;
+};
+
+$('b_stamp').onclick = async () => {
+  $('b_stamp').disabled = true; $('b_msg').textContent = 'Kaydediliyor…';
+  try {
+    await saveBoard({});
+    $('b_msg').textContent = '✅ İşleme tarihi bugüne çekildi.';
+  } catch(e){ $('b_msg').textContent = 'Kaydedilemedi: ' + e.message; }
+  $('b_stamp').disabled = false;
+};
+
+async function processRow(id){
+  const r = all.filter(x => x.id === id)[0];
+  if (!r) return;
+  const n = Math.round(Number(r.trees) || 0);
+  if (!r.committee){ alert('Bu talepte firma bilgisi yok. Aşağıdaki/yukarıdaki işleme formundan elle ekleyebilirsin.'); return; }
+  if (!n){ alert('Bu talepte fidan adedi yok.'); return; }
+  if (!confirm(r.committee + ' firmasına ' + n + ' fidan eklenecek ve talep "Skorborda işlendi" olarak işaretlenecek. Onaylıyor musun?')) return;
+  try {
+    await addToClub(r.committee, n, (r.name||'') + ' bağışı');
+    await setStatus(id, 'islendi');
+    $('b_msg').textContent = '✅ ' + r.committee + ' → +' + n + ' fidan işlendi.';
+  } catch(e){ alert('İşlenemedi: ' + e.message); }
+}
+
+async function load(){
+  $('loading').classList.remove('hidden');
+  try {
+    const snap = await getDocs(query(collection(db, COL_DONATE), orderBy('createdAt','desc'), limit(500)));
+    all = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  } catch(e){
+    all = [];
+    alert('Kayıtlar okunamadı: ' + e.message + '\n(Firestore kuralları yayınlanmış olmalı.)');
+  }
+  $('loading').classList.add('hidden');
+  render();
+}
+
+function fmt(ts){
+  const d = new Date(Number(ts) || 0);
+  if (isNaN(d.getTime()) || !ts) return '-';
+  return d.toLocaleDateString('tr-TR') + ' ' +
+         d.toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render(){
+  const term = ($('q').value || '').toLowerCase().trim();
+  const list = all.filter(r => !term ||
+    ((r.name||'') + ' ' + (r.email||'') + ' ' + (r.committee||'')).toLowerCase().indexOf(term) !== -1);
+
+  $('k_total').textContent = all.length;
+  $('k_trees').textContent = all.reduce((a,r) => a + (Number(r.trees)||0), 0);
+  $('k_open').textContent  = all.filter(r => (r.status||'yeni') !== 'dikildi').length;
+  $('k_done').textContent  = all.filter(r => r.status === 'dikildi').length;
+  $('empty').classList.toggle('hidden', list.length > 0);
+
+  $('rows').innerHTML = list.map(r => {
+    const st = r.status || 'yeni';
+    return '<tr>' +
+      '<td class="mini">' + fmt(r.createdAt) + '</td>' +
+      '<td><b>' + esc(r.name || 'Üye') + '</b><div class="mini">' + esc(r.committee || '-') + '</div></td>' +
+      '<td class="mini">' + esc(r.email || '-') + '<br>' + esc(r.phone || '-') + '</td>' +
+      '<td><b>' + esc(r.trees) + '</b></td>' +
+      '<td class="mini">' + (r.footprint == null ? '-' : esc(r.footprint) + ' t') + '</td>' +
+      '<td class="mini note">' + esc(r.note || '-') + '</td>' +
+      '<td><span class="pill s-' + st + '">' + LABEL[st] + '</span>' +
+        '<div class="row" style="margin-top:7px;gap:4px">' +
+          '<button class="btn sec sm" data-id="' + r.id + '" data-st="iletisim" title="İletişime geçildi">📞</button>' +
+          '<button class="btn sec sm" data-id="' + r.id + '" data-st="dikildi" title="Dikildi">🌳</button>' +
+          '<button class="btn sec sm" data-id="' + r.id + '" data-st="yeni" title="Yeni olarak işaretle">↺</button>' +
+          '<button class="btn sec sm" data-proc="' + r.id + '" title="Skorborda işle (firma toplamına ekle)">📊</button>' +
+        '</div></td></tr>';
+  }).join('');
+
+  Array.prototype.forEach.call(document.querySelectorAll('#rows button[data-id]'), b => {
+    b.onclick = () => setStatus(b.getAttribute('data-id'), b.getAttribute('data-st'));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#rows button[data-proc]'), b => {
+    b.onclick = () => processRow(b.getAttribute('data-proc'));
+  });
+  const pend = $('b_pending');
+  if (pend) pend.textContent = all.filter(r => (r.status||'yeni') !== 'islendi').length;
+}
+
+async function setStatus(id, st){
+  try {
+    await updateDoc(doc(db, COL_DONATE, id), { status: st, statusAt: Date.now() });
+    const r = all.filter(x => x.id === id)[0];
+    if (r) r.status = st;
+    render();
+  } catch(e){ alert('Güncellenemedi: ' + e.message); }
+}
+
+$('csvBtn').onclick = () => {
+  const head = ['Tarih','Ad','E-posta','Telefon','Komite','Fidan','AyakIzi','Not','Durum'];
+  const rows = all.map(r => [fmt(r.createdAt), r.name, r.email, r.phone, r.committee,
+                             r.trees, r.footprint, r.note, (r.status||'yeni')]);
+  const csv = [head].concat(rows)
+    .map(a => a.map(v => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"').join(';'))
+    .join('\n');
+  const url = URL.createObjectURL(new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'izsiad-fidan-bagis.csv'; a.click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>
