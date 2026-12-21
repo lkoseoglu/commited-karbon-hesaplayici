@@ -419,23 +419,23 @@ function drawTent(){
 
   const club=esc($('club').value);
   if(ILOGO.complete && ILOGO.naturalWidth){
-    const lh=136, lw=Math.round(lh*ILOGO.naturalWidth/ILOGO.naturalHeight);
-    o.drawImage(ILOGO, cx-lw/2, 44, lw, lh);
+    const lh=186, lw=Math.round(lh*ILOGO.naturalWidth/ILOGO.naturalHeight);
+    o.drawImage(ILOGO, cx-lw/2, 40, lw, lh);
   } else {
     o.fillStyle='#0E5E92'; o.font='800 40px Inter, Arial, sans-serif';
     o.fillText('İZSİAD', cx, 140);
   }
-  if(club){ o.fillStyle='#5c6b7a'; o.font='600 27px Inter, Arial, sans-serif'; o.fillText(club, cx, 212); }
+  if(club){ o.fillStyle='#5c6b7a'; o.font='600 27px Inter, Arial, sans-serif'; o.fillText(club, cx, 268); }
 
   o.fillStyle='#12261d'; o.font='900 64px Inter, Arial, sans-serif';
-  o.fillText('Karbon ayak izini', cx, club?278:254);
-  o.fillText('2 dakikada ölç', cx, club?350:326);
+  o.fillText('Karbon ayak izini', cx, club?328:300);
+  o.fillText('2 dakikada ölç', cx, club?400:372);
 
   o.fillStyle='#12915b'; o.font='700 30px Inter, Arial, sans-serif';
-  o.fillText('Karekodu telefonunla okut · Yeşil Skor\'unu kazan', cx, club?404:380);
+  o.fillText('Karekodu telefonunla okut · Yeşil Skor\'unu kazan', cx, club?454:426);
 
   // QR
-  const qs=480, qx=cx-qs/2, qy=club?440:416;
+  const qs=480, qx=cx-qs/2, qy=club?490:462;
   o.fillStyle='#fff'; o.strokeStyle='#E6E1D4'; o.lineWidth=3;
   o.fillRect(qx-18,qy-18,qs+36,qs+36); o.strokeRect(qx-18,qy-18,qs+36,qs+36);
   if(typeof qrcode!=='undefined'){
