@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Toplantı & Etkinlik Karbon Hesabı — Rotary 2440. Bölge × Commited</title>
+<title>Toplantı & Etkinlik Karbon Hesabı — Rotary Bölge 2440 × Commited</title>
 <meta name="description" content="Rotary kulüp toplantılarının karbon ayak izini iki soruda hesaplayın, etkinlik başına fidan bağışı yapın ve konuşmacınıza fidan bağışı sertifikası verin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,6 +117,10 @@ a{color:var(--rotary)}
       <div class="f">
         <label>Kulüp <small>(bağış bildirimi için)</small></label>
         <select id="club"></select>
+      </div>
+      <div class="f hidden" id="otherClubWrap">
+        <label>Kulübünün tam adı</label>
+        <input type="text" id="clubOther" placeholder="ör. Denizli Rotary Kulübü" maxlength="80">
       </div>
       <div class="f">
         <label>Etkinlik / toplantı adı <small>(sertifikada görünür)</small></label>
@@ -252,7 +256,7 @@ a{color:var(--rotary)}
 
   <div id="printArea"></div>
 
-  <footer>Rotary 2440. Bölge · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı · <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener">Metodoloji</a></footer>
+  <footer>Rotary Bölge 2440 · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı · <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener">Metodoloji</a></footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -276,7 +280,10 @@ const TREE_PRICE_TL = 120;
 const ADMIN_EMAIL = "levent.koseoglu@commited.app";
 const CC_EMAIL    = "aslimusal@egesis.com.tr";
 
-const CLUBS = ["İzmir Mavişehir Rotary Kulübü","Çeşme Rotary Kulübü","İzmir 100. Yıl Güzelbahçe Rotary Kulübü","İzmir Agora Rotary Kulübü","İzmir Alsancak Rotary Kulübü","İzmir Bornova Rotary Kulübü","İzmir Bostanlı Rotary Kulübü","İzmir Buca Rotary Kulübü","İzmir Çakabey Rotary Kulübü","İzmir Centennial Rotary Kulübü","İzmir Çiğli Rotary Kulübü","İzmir Denizyıldızı Rotary Kulübü","İzmir Dokuz Eylül Rotary Kulübü","İzmir Efes Rotary Kulübü","İzmir Ege Rotary Kulübü","İzmir Fikir Sanat Rotary Kulübü","İzmir Göztepe Rotary Kulübü","İzmir Gündoğdu Rotary Kulübü","İzmir Güzelyalı Rotary Kulübü","İzmir Karabağlar Çalıkuşu Rotary Kulübü","İzmir Karşıyaka Rotary Kulübü","İzmir Konak Rotary Kulübü","İzmir Kordon Rotary Kulübü","İzmir Kültürel Miras Rotary Kulübü","İzmir Kültürpark Rotary Kulübü","İzmir Kurumsal Rotary Kulübü","İzmir Longevity Sağlıklı Yaşam Rotary Kulübü","İzmir Naturel Rotary Kulübü","İzmir Rotary Kulübü","İzmir Sahilevleri Rotary Kulübü","İzmir Smyrna Rotary Kulübü","İzmir Terra Madre Rotary Kulübü","İzmir Varyant Rotary Kulübü","İzmir Wellbeing Rotary Kulübü","Phokaia Rotary Kulübü","Urla Rotary Kulübü","Mavişehir Rotaract Kulübü","Diğer kulüp / konuk"];
+/* ⚠️ Liste su an IZMIR kulupleridir; Bolge 2440'in resmi tam listesi gelince genisletilecek.
+   O zamana kadar listede olmayan kulupler OTHER_CLUB ile kendi adini yazabilir. */
+const OTHER_CLUB = "Kulübüm listede yok (adını yazacağım)";
+const CLUBS = ["İzmir Mavişehir Rotary Kulübü","Çeşme Rotary Kulübü","İzmir 100. Yıl Güzelbahçe Rotary Kulübü","İzmir Agora Rotary Kulübü","İzmir Alsancak Rotary Kulübü","İzmir Bornova Rotary Kulübü","İzmir Bostanlı Rotary Kulübü","İzmir Buca Rotary Kulübü","İzmir Çakabey Rotary Kulübü","İzmir Centennial Rotary Kulübü","İzmir Çiğli Rotary Kulübü","İzmir Denizyıldızı Rotary Kulübü","İzmir Dokuz Eylül Rotary Kulübü","İzmir Efes Rotary Kulübü","İzmir Ege Rotary Kulübü","İzmir Fikir Sanat Rotary Kulübü","İzmir Göztepe Rotary Kulübü","İzmir Gündoğdu Rotary Kulübü","İzmir Güzelyalı Rotary Kulübü","İzmir Karabağlar Çalıkuşu Rotary Kulübü","İzmir Karşıyaka Rotary Kulübü","İzmir Konak Rotary Kulübü","İzmir Kordon Rotary Kulübü","İzmir Kültürel Miras Rotary Kulübü","İzmir Kültürpark Rotary Kulübü","İzmir Kurumsal Rotary Kulübü","İzmir Longevity Sağlıklı Yaşam Rotary Kulübü","İzmir Naturel Rotary Kulübü","İzmir Rotary Kulübü","İzmir Sahilevleri Rotary Kulübü","İzmir Smyrna Rotary Kulübü","İzmir Terra Madre Rotary Kulübü","İzmir Varyant Rotary Kulübü","İzmir Wellbeing Rotary Kulübü","Phokaia Rotary Kulübü","Urla Rotary Kulübü","Agora Rotaract Kulübü","Alsancak Rotaract Kulübü","Bornova Rotaract Kulübü","Bostanlı Rotaract Kulübü","Buca Rotaract Kulübü","Çalıkuşu Rotaract Kulübü","Çiğli Rotaract Kulübü","Dokuz Eylül Rotaract Kulübü","Efes Rotaract Kulübü","Ege Rotaract Kulübü","Göztepe Rotaract Kulübü","Gündoğdu Rotaract Kulübü","Güzelbahçe Rotaract Kulübü","Güzelyalı Rotaract Kulübü","İyonya Rotaract Kulübü","İzmir Ekonomi Rotaract Kulübü","İzmir Rotaract Kulübü","Karşıyaka Rotaract Kulübü","Konak Rotaract Kulübü","Kordon Rotaract Kulübü","Kültürpark Rotaract Kulübü","Mavişehir Rotaract Kulübü","Naturel Rotaract Kulübü","Smyrna Rotaract Kulübü","Urla Rotaract Kulübü",OTHER_CLUB,"Diğer kulüp / konuk"];
 
 /* ===================== YARDIMCI ===================== */
 const $ = id => document.getElementById(id);
@@ -348,12 +355,12 @@ function calc(){
 }
 
 function syncReport(trees, tl, pax, kg, meetings, yearTrees, yearKg){
-  const konu = 'Etkinlik fidan bağışı bildirimi — ' + (esc($('club').value) || 'Rotary 2440. Bölge');
+  const konu = 'Etkinlik fidan bağışı bildirimi — ' + (esc(clubName()) || 'Rotary Bölge 2440');
   const nl = String.fromCharCode(10);
   const govde =
     'Merhaba,' + nl + nl +
     'Aşağıdaki toplantımız için fidan bağışı yaptık / yapacağız. Skorborda işlenmesini rica ederiz.' + nl + nl +
-    'Kulüp: ' + esc($('club').value) + nl +
+    'Kulüp: ' + esc(clubName()) + nl +
     'Etkinlik: ' + esc($('evName').value) + nl +
     'Tarih: ' + (trDate($('evDate').value) || '') + nl +
     'Öğün: ' + MEAL_LBL[meal] + nl +
@@ -365,11 +372,11 @@ function syncReport(trees, tl, pax, kg, meetings, yearTrees, yearKg){
   $('reportBtn').href = 'mailto:' + ADMIN_EMAIL + '?cc=' + encodeURIComponent(CC_EMAIL) +
     '&subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde);
 
-  const yKonu = 'Yıllık fidan bağışı taahhüdü — ' + (esc($('club').value) || 'Rotary 2440. Bölge');
+  const yKonu = 'Yıllık fidan bağışı taahhüdü — ' + (esc(clubName()) || 'Rotary Bölge 2440');
   const yGovde =
     'Merhaba,' + nl + nl +
     'Kulübümüz, bu yılki toplantılarının karbon ayak izi için tek seferde fidan bağışı taahhüt ediyor.' + nl + nl +
-    'Kulüp: ' + esc($('club').value) + nl +
+    'Kulüp: ' + esc(clubName()) + nl +
     'Yıllık toplantı sayısı: ' + meetings + nl +
     'Toplantı başına ortalama katılımcı: ' + pax + nl +
     'Öğün: ' + MEAL_LBL[meal] + ($('veg').checked ? ' (vejetaryen menü)' : '') + nl +
@@ -417,7 +424,7 @@ function drawTent(){
   const cx=W/2;
   o.textAlign='center';
 
-  const club=esc($('club').value);
+  const club=esc(clubName());
   if(RLOGO.complete && RLOGO.naturalWidth){
     const lw=300, lh=Math.round(lw*RLOGO.naturalHeight/RLOGO.naturalWidth);
     o.drawImage(RLOGO, cx-lw/2, 46, lw, lh);
@@ -451,7 +458,7 @@ function drawTent(){
   }
 
   o.fillStyle='#12261d'; o.font='700 27px Inter, Arial, sans-serif';
-  o.fillText('Yıllık ayak izini dengelemek için fidan bağışı yap;', cx, qy+qs+58);
+  o.fillText('Yıllık ayak izini öğren, fidan bağışıyla katkı sun;', cx, qy+qs+58);
   o.fillStyle='#12915b'; o.font='800 29px Inter, Arial, sans-serif';
   o.fillText('🌳 kulübün adına orman oluşsun', cx, qy+qs+98);
   o.fillStyle='#8a97a6'; o.font='600 23px Inter, Arial, sans-serif';
@@ -480,7 +487,7 @@ function printImage(dataUrl, orientation){
 
 /* Sertifika dogrulama numarasi: girdilerden turetilen kisa kod */
 function certNo(){
-  const base = [esc($('cName').value), esc($('club').value), esc($('evDate').value), $('cTrees').value].join('|');
+  const base = [esc($('cName').value), esc(clubName()), esc($('evDate').value), $('cTrees').value].join('|');
   let h=5381; for(let i=0;i<base.length;i++){ h=((h<<5)+h+base.charCodeAt(i))>>>0; }
   const d=(esc($('evDate').value)||new Date().toISOString().slice(0,10)).replace(/-/g,'');
   return 'R2440-'+d+'-'+h.toString(36).toUpperCase().padStart(5,'0').slice(-5);
@@ -528,7 +535,7 @@ function drawCert(){
 
   // gövde
   const trees = Math.max(1, Math.round(Number($('cTrees').value)||1));
-  const club  = esc($('club').value) || 'Kulübümüz';
+  const club  = esc(clubName()) || 'Kulübümüz';
   const sub   = esc($('cSub').value);
   const ev    = esc($('evName').value);
   const parca = sub ? (sub.replace(/[.,;]\s*$/,'') + ',')
@@ -566,7 +573,7 @@ function drawCert(){
   x.fillStyle='#8a97a6'; x.font='500 22px Inter, Arial, sans-serif';
   x.fillText('Bu sertifika Ege Orman Vakfı\'na yapılan fidan bağışını belgeler; karbon kredisi veya dengeleme belgesi değildir.', cx, H-150);
   x.fillStyle='#17458F'; x.font='600 22px Inter, Arial, sans-serif';
-  x.fillText('Rotary 2440. Bölge', cx, H-110);
+  x.fillText('Rotary Bölge 2440', cx, H-110);
 
   cv.toBlob(b => { certBlob = b; }, 'image/png');
 }
@@ -625,8 +632,16 @@ copyTo($('copyIban'), 'TR460006400000134850086771');
 copyTo($('copyDesc'), ()=> $('descTxt').textContent);
 
 /* ===================== BAŞLANGIÇ ===================== */
+function clubName(){ const v=document.getElementById('club').value;
+  if(v!==OTHER_CLUB) return v;
+  return (($('clubOther')||{}).value||'').trim().replace(/\s+/g,' ') || OTHER_CLUB; }
+
 (function init(){
   $('club').innerHTML = '<option value="">Kulüp seç…</option>' + CLUBS.map(c=>'<option>'+c+'</option>').join('');
+  $('club').addEventListener('change', function(){
+    $('otherClubWrap').classList.toggle('hidden', document.getElementById('club').value!==OTHER_CLUB);
+  });
+  $('clubOther').addEventListener('input', function(){ calc(); drawTent(); drawCert(); });
   const t=new Date(); $('evDate').value = t.toISOString().slice(0,10);
   calc();
   drawQR();
