@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rotary 2440. Bölge — Karbon Ayak İzi Hesaplayıcısı</title>
-<meta name="description" content="Rotary 2440. Bölge üyeleri için kişisel karbon ayak izi hesaplayıcı, kulüpler arası skorboard ve fidan bağışı. Ücretsiz, oyunlaştırılmış.">
+<title>Rotary Bölge 2440 — Karbon Ayak İzi Hesaplayıcısı</title>
+<meta name="description" content="Rotary Bölge 2440 üyeleri için kişisel karbon ayak izi hesaplayıcı, kulüpler arası skorboard ve fidan bağışı. Ücretsiz, oyunlaştırılmış.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -25,11 +25,12 @@ body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;backgrou
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 15% 120%,rgba(255,255,255,.14),transparent 45%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 39.5H40M39.5 0V40' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E")}
 .hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:.98rem}
-.rlogo{height:42px;width:auto;display:block}
-@media(max-width:620px){.rlogo{height:34px}}
+.rlogo{height:60px;width:auto;display:block}
+@media(max-width:620px){.rlogo{height:46px}}
+.hero .kicker{display:block;font-weight:800;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:18px 0 0;text-shadow:0 1px 8px rgba(0,0,0,.2)}
 .gear{width:26px;height:26px;flex:none}
 .badge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#3a2a00;font-weight:800;font-size:.78rem;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(247,168,27,.4),inset 0 1px 0 rgba(255,255,255,.5)}
-.hero h1{font-size:1.7rem;line-height:1.16;letter-spacing:-.02em;margin:16px 0 6px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.14)}
+.hero h1{font-size:1.7rem;line-height:1.16;letter-spacing:-.02em;margin:6px 0 6px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.14)}
 .hero .lead{font-size:.98rem;opacity:.95;max-width:640px;margin:0}
 .hero .who{margin-top:14px;font-size:.86rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
@@ -168,8 +169,9 @@ footer a{color:var(--rotary);text-decoration:none}
       </div>
       <span class="badge">🆓 %100 Ücretsiz</span>
     </div>
+    <span class="kicker">Rotary Bölge 2440 · Sürdürülebilir Dünya Komitesi</span>
     <h1>Kişisel Karbon Ayak İzi Hesaplayıcısı</h1>
-    <p class="lead">Ayak izini 2 dakikada ölç, <b>Yeşil Skor</b>'unu kazan, kulübünle yarış ve dilersen fidan bağışıyla dengele. Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz Mutluyum.</i></p>
+    <p class="lead">Ayak izini 2 dakikada ölç, <b>Yeşil Skor</b>'unu kazan, kulübünle yarış ve dilersen fidan bağışıyla orman varlığına katkı sun. Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz Mutluyum.</i></p>
     <div class="who authbar" id="authbar">
       <span id="userlabel" class="mini">Skorunu kaydetmek için giriş yap.</span>
       <button class="btn gold" id="loginBtn" style="padding:8px 14px;font-size:.85rem">Google ile giriş</button>
@@ -221,7 +223,8 @@ footer a{color:var(--rotary);text-decoration:none}
         <div class="field"><label>Beslenme</label><select id="f_diet"><option value="3.3">Çok et tüketirim</option><option value="2.6" selected>Ortalama</option><option value="2.1">Az et</option><option value="1.7">Vejetaryen</option><option value="1.3">Vegan</option></select></div>
         <div class="field"><label>Alışveriş / tüketim</label><select id="f_shop"><option value="0.6">Düşük</option><option value="1.5" selected>Orta</option><option value="3.0">Yüksek</option></select></div>
         <div class="field"><label>Düzenli geri dönüşüm?</label><select id="f_recycle"><option value="1">Evet</option><option value="0">Hayır</option></select></div>
-        <div class="field"><label>Kulübün <small>(takım sıralaması için)</small></label><select id="f_committee"></select><small class="mini">İzmir'deki Rotary ve Rotaract kulüpleri</small></div>
+        <div class="field"><label>Kulübün <small>(takım sıralaması için)</small></label><select id="f_committee"></select><small class="mini">Rotary Bölge 2440'a bağlı Rotary, Rotaract ve Interact kulüpleri</small></div>
+        <div class="field hidden" id="otherClubWrap"><label>Kulübünün tam adı</label><input type="text" id="f_committee_other" placeholder="ör. Denizli Rotary Kulübü" maxlength="80"><small class="mini">Bölge listesi tamamlanana kadar kulübünü buraya yazabilirsin</small></div>
       </div>
 
       <div id="formWarn" class="warn hidden"></div>
@@ -303,8 +306,8 @@ footer a{color:var(--rotary);text-decoration:none}
 
     <!-- ---------- DONATE ---------- -->
     <div class="card hidden" id="donateCard">
-      <h2>🌳 Ayak izini fidan bağışıyla dengele</h2>
-      <p class="hint">Dikilen bir fidan <b>ömrü boyunca (~40 yıl) yaklaşık 840 kg CO₂</b> tutar. Yıllık ayak izin, kaç fidanın ömür boyu temizleyeceği karbona denk geliyor:</p>
+      <h2>🌳 Fidan bağışıyla doğaya katkı sun</h2>
+      <p class="hint">Dikilen bir fidan <b>ömrü boyunca (~40 yıl) yaklaşık 840 kg CO₂</b> tutar. Aşağıdaki sayı, ayak izinin <b>ölçeğini anlatan bir karşılaştırmadır</b>: yıllık ayak izin kaç fidanın ömür boyu tutacağı karbona denk geliyor.</p>
       <div class="treewrap">
         <div>
           <div class="tn"><span id="d_trees">0</span> fidan</div>
@@ -316,7 +319,7 @@ footer a{color:var(--rotary);text-decoration:none}
       </div>
 
       <h3 style="margin:18px 0 4px">Bağışını skorborda bildir</h3>
-<p class="mini" style="margin:0 0 10px">Hangi kulüp adına bağış yaptığını bize bildir; bağışın kulübünün skoruna eklensin.</p>
+<p class="mini" style="margin:0 0 10px">Bağışlar <b>kulüpler adına</b> toplanır. Hangi kulüp adına bağış yaptığını bize bildir; bağışın kulübünün skoruna eklensin.</p>
 <div class="grid2">
         <div class="field"><label>Bağışlanan fidan sayısı</label><input type="number" id="d_count" min="1" value="1"></div>
         <div class="field"><label>Bağış tutarı (TL) <small>(adede göre otomatik)</small></label><input type="number" id="d_amount" min="0" step="1" placeholder="ör. 1200"></div>
@@ -332,7 +335,8 @@ footer a{color:var(--rotary);text-decoration:none}
   <div class="bankrow"><div><div class="lbl">IBAN</div><div class="val iban">TR46 0006 4000 0013 4850 0867 71</div></div><button type="button" class="copybtn" data-copy="TR460006400000134850086771">IBAN kopyala</button></div>
   <div class="bankrow"><div><div class="lbl">Açıklama</div><div class="val">Bağış</div></div><button type="button" class="copybtn" data-copy="Bağış">Kopyala</button></div>
 </div>
-<div class="callout leaf">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir; bağışlar <b>skorborda haftalık olarak</b> kulübünün toplamına işlenir.</div>
+<div class="callout" style="border-left:4px solid var(--gold)"><b>Önemli:</b> Fidan bağışı bir <b>karbon kredisi veya karbon dengeleme (offset) işlemi değildir</b>. Bağış, ayak izini azaltma çabasının yerine değil <b>yanına</b> konan bir katkıdır; bağış yapan bir kullanıcının ayak izi "sıfırlanmış" ya da "nötrlenmiş" sayılmaz. <a href="karbon-metodoloji-rotary.html#fidan" target="_blank" rel="noopener">Ayrıntı →</a></div>
+<div class="callout leaf" style="margin-top:12px">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir; bağışlar <b>skorborda haftalık olarak</b> kulübünün toplamına işlenir.</div>
 <div class="callout leaf" style="margin-top:12px"><b>🍽️ Kulüp toplantınız için:</b> Haftalık toplantılarınızın karbon ayak izini iki soruda hesaplayıp etkinlik başına fidan bağışlayabilir, konuşmacınıza sertifika verebilirsiniz — <a href="karbon-etkinlik-rotary.html" target="_blank" rel="noopener"><b>Toplantı & Etkinlik Hesabı →</b></a></div>
 <div class="callout blue">
   <b>🏢 Kurumsal bağış ve vergi avantajı</b>
@@ -390,7 +394,7 @@ footer a{color:var(--rotary);text-decoration:none}
       <h3>Yeşil Skor</h3>
       <p>Ayak izin ne kadar düşükse skorun o kadar yüksek (0–1000). Türkiye kişi başı ortalaması ~5,5 ton, Paris hedefi ise ~2 tondur.</p>
       <h3>Üç sıralama</h3>
-      <p><b>Yeşil Skor:</b> en düşük ayak izi en üstte. <b>Azaltım + Eylem:</b> ilk ölçümüne göre yaptığın % azaltım + tamamladığın taahhüt ve rozet puanları. <b>Kulüpler:</b> üyelerin ortalama skoruna göre kulüp sıralaması — İzmir'deki Rotary ve Rotaract kulüplerinden en az 1 ölçüm yapan her kulüp listeye girer. Böylece hem düşük iz, hem <i>gelişim</i>, hem de <i>takım</i> ödüllendirilir.</p>
+      <p><b>Yeşil Skor:</b> en düşük ayak izi en üstte. <b>Azaltım + Eylem:</b> ilk ölçümüne göre yaptığın % azaltım + tamamladığın taahhüt ve rozet puanları. <b>Kulüpler:</b> üyelerin ortalama skoruna göre kulüp sıralaması — Rotary Bölge 2440'a bağlı Rotary, Rotaract ve Interact kulüplerinden en az 1 ölçüm yapan her kulüp listeye girer. Böylece hem düşük iz, hem <i>gelişim</i>, hem de <i>takım</i> ödüllendirilir.</p>
       <h3>Rütbeler</h3>
       <p>🌱 <b>Fidan</b> (0–349) → 🌳 <b>Ağaç</b> (350–549) → 🌲 <b>Orman</b> (550–749) → ⚙️🏆 <b>Altın Çark</b> (750–1000). Skorun yükseldikçe rütben yükselir.</p>
       <h3>Fidan bağışı</h3>
@@ -455,7 +459,7 @@ footer a{color:var(--rotary);text-decoration:none}
   </div>
 
   <footer>
-    <p>Rotary 2440. Bölge · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı · Ücretsiz · <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener">Metodoloji</a></p>
+    <p>Rotary Bölge 2440 · Sürdürülebilir Dünya Komitesi · <a href="https://www.commitedevents.app" target="_blank" rel="noopener">commitedevents.app</a> ile hazırlandı · Ücretsiz · <a href="karbon-metodoloji-rotary.html" target="_blank" rel="noopener">Metodoloji</a></p>
   </footer>
 </div>
 
@@ -497,11 +501,21 @@ const firebaseConfig = {
   appId: "1:148732593523:web:505abef73a48a29469b106"
 };
 
-/* Takimlar: Izmir bolgesindeki Rotary ve Rotaract kulupleri.
+const OTHER_CLUB = "Kulübüm listede yok (adını yazacağım)";
+
+/* Takimlar: Rotary Bolge 2440'a bagli Rotary, Rotaract ve Interact kulupleri.
    Kaynak: 2440. Bolge kulup dizini (rotary2440.org) ve Rotaract 2440 kulup listesi.
+
+   ⚠️ YAPILACAK: Asagidaki liste su an yalnizca IZMIR kulupleridir. Bolge 2440
+   Manisa, Aydin, Denizli, Mugla, Balikesir, Canakkale, Bursa gibi illeri de kapsar.
+   Asli'nin gonderecegi RESMI tam kulup listesi geldiginde ilgili dizilere eklenecek.
+   O zamana kadar listede olmayan kulupler "Kulubum listede yok" secenegiyle kendi
+   kulup adini yazabilir; bu kayitlar uye siralamasinda gorunur ama KULUP siralamasina
+   girmez (bkz. CLUB_SET filtresi) — yani skorboard kirlenmez.
+
    Yeni kulup eklemek icin ilgili diziye bir satir ekleyin; kayit "committee" alaninda tutulur. */
 const CLUBS = [
-  { group:"Rotary Kulüpleri (İzmir)", items:[
+  { group:"Rotary Kulüpleri — İzmir", items:[
     "Çeşme Rotary Kulübü",
     "İzmir 100. Yıl Güzelbahçe Rotary Kulübü",
     "İzmir Agora Rotary Kulübü",
@@ -539,7 +553,7 @@ const CLUBS = [
     "Phokaia Rotary Kulübü",
     "Urla Rotary Kulübü"
   ]},
-  { group:"Rotaract Kulüpleri (İzmir)", items:[
+  { group:"Rotaract Kulüpleri — İzmir", items:[
     "Agora Rotaract Kulübü",
     "Alsancak Rotaract Kulübü",
     "Bornova Rotaract Kulübü",
@@ -566,7 +580,9 @@ const CLUBS = [
     "Smyrna Rotaract Kulübü",
     "Urla Rotaract Kulübü"
   ]},
-  { group:"Diğer", items:["Diğer kulüp / konuk"]}
+  /* Interact kulupleri: resmi liste gelince buraya eklenecek.
+     ornek: { group:"Interact Kulüpleri — İzmir", items:["... Interact Kulübü"]}, */
+  { group:"Diğer", items:[OTHER_CLUB,"Diğer kulüp / konuk"]}
 ];
 const CLUB_SET = new Set(CLUBS.flatMap(g=>g.items));
 
@@ -601,7 +617,10 @@ document.getElementById('loginBtn').onclick=async()=>{ if(!auth) return; try{ aw
 document.getElementById('logoutBtn').onclick=()=>{ if(auth) signOut(auth); };
 async function loadMyDoc(){
   try{ const s=await getDoc(doc(db,COL,user.uid)); myDoc = s.exists()?s.data():null; }catch(e){ myDoc=null; }
-  if(myDoc && myDoc.committee){ const sel=document.getElementById('f_committee'); if([...sel.options].some(o=>o.value===myDoc.committee)) sel.value=myDoc.committee; }
+  if(myDoc && myDoc.committee){ const sel=document.getElementById('f_committee');
+    if([...sel.options].some(o=>o.value===myDoc.committee)){ sel.value=myDoc.committee; }
+    else { sel.value=OTHER_CLUB; const o=document.getElementById('f_committee_other'); if(o) o.value=myDoc.committee; }
+    sel.dispatchEvent(new Event('change')); }
 }
 
 /* =========================================================
@@ -623,6 +642,11 @@ const FLY_S=0.25, FLY_M=0.7, FLY_L=2.5;
 
 function num(id){ const el=document.getElementById(id); const v=el?parseFloat(el.value):NaN; return isNaN(v)?0:Math.max(0,v); }
 function val(id){ const el=document.getElementById(id); return el?el.value:''; }
+/* Kulup secimi: listede yoksa serbest metin alanindan okunur */
+function readClub(){ const v=val('f_committee');
+  if(v!==OTHER_CLUB) return v;
+  const o=(val('f_committee_other')||'').trim().replace(/\s+/g,' ');
+  return o || OTHER_CLUB; }
 function tlToKwh(tl){ if(tl<=0) return 0; const t1Cost=ELEC_T1_KWH*ELEC_T1_PRICE; if(tl<=t1Cost) return tl/ELEC_T1_PRICE; return ELEC_T1_KWH+(tl-t1Cost)/ELEC_T2_PRICE; }
   const SCORE_BEST=1.5, SCORE_K=4; /* Yesil Skor: 1.5t=1000, 5.5t=500 (TR ortalama), sifira yapismaz */ function scoreOf(total){ const t=Math.max(SCORE_BEST,Number(total)||0); return Math.max(1,Math.min(1000,Math.round(1000*SCORE_K/(SCORE_K+(t-SCORE_BEST))))); }
 
@@ -635,7 +659,7 @@ function readInputs(){
     moto:num('f_moto'), transit:num('f_transit'),
     flyS:num('f_flyS'), flyM:num('f_flyM'), flyL:num('f_flyL'),
     diet:parseFloat(val('f_diet')), shop:parseFloat(val('f_shop')),
-    recycle:val('f_recycle')==='1', committee:val('f_committee')
+    recycle:val('f_recycle')==='1', committee:readClub()
   };
 }
 /* Girdilerden sonuç üretir. mod = simülatör çarpanları (opsiyonel) */
@@ -749,7 +773,7 @@ function tipsFor(i, r){
 function renderTips(i,r){
   const t=tipsFor(i,r);
   const el=document.getElementById('tips');
-  if(!t.length){ el.innerHTML='<div class="callout leaf">Girdilerine göre kolay bir kazanç kalmamış — ayak izin zaten oldukça düşük. 👏 Bir sonraki adım: fidan bağışıyla dengelemek.</div>'; return; }
+  if(!t.length){ el.innerHTML='<div class="callout leaf">Girdilerine göre kolay bir kazanç kalmamış — ayak izin zaten oldukça düşük. 👏 Bir sonraki adım: fidan bağışıyla orman varlığını desteklemek.</div>'; return; }
   el.innerHTML=t.map(x=>`<div class="tip"><span class="ic">${x.ic}</span><span><b>${x.t}</b>${x.extra?`<div class="mini">${x.extra}</div>`:''}</span><span class="save">−${x.save.toFixed(2)}<small>ton/yıl</small></span></div>`).join('');
 }
 
@@ -953,7 +977,7 @@ function drawShareCard(r){
 
   // trees
   x.fillStyle='rgba(255,255,255,.85)'; x.font='600 30px Inter, Arial, sans-serif';
-  x.fillText('Dengelemek için '+treesFor(r.total)+' fidanın ömrü yeter 🌳', W/2, 950);
+  x.fillText('Ayak izim '+treesFor(r.total)+' fidanın ömür boyu tutacağı karbon kadar 🌳', W/2, 950);
 
   x.fillStyle='rgba(255,255,255,.6)'; x.font='600 26px Inter, Arial, sans-serif';
   x.fillText('commitedevents.app · Sen de ölç', W/2, 1020);
@@ -967,7 +991,7 @@ function roundRect(x,px,py,w,h,r,fill,stroke){
 }
 function shareText(){
   const r=lastResult; if(!r) return '';
-  return 'Karbon ayak izimi ölçtüm: '+r.total.toFixed(1)+' ton CO₂e/yıl · Yeşil Skor '+r.score+'/1000 ('+rankOf(r.score)+'). Rotary 2440. Bölge × Commited hesaplayıcısıyla sen de 2 dakikada ölç: ';
+  return 'Karbon ayak izimi ölçtüm: '+r.total.toFixed(1)+' ton CO₂e/yıl · Yeşil Skor '+r.score+'/1000 ('+rankOf(r.score)+'). Rotary Bölge 2440 × Commited hesaplayıcısıyla sen de 2 dakikada ölç: ';
 }
 document.getElementById('dlCard').onclick=()=>{
   const cv=document.getElementById('shareCanvas');
@@ -1050,7 +1074,7 @@ document.getElementById('donateBtn').onclick=async()=>{
       body: JSON.stringify({
         _subject:'🌳 Bağış bildirimi — '+name+' ('+count+' fidan)',
         _template:'table',
-        _autoresponse: 'Merhaba, bağış bildirimin bize ulaştı, teşekkür ederiz! Bağışın, seçtiğin kulübün adına skorboarda işlenecek. Kurumsal bağışlar ve vergi indirimi (bağış makbuzu) için seninle ayrıca iletişime geçeceğiz. — Rotary 2440. Bölge × Commited',
+        _autoresponse: 'Merhaba, bağış bildirimin bize ulaştı, teşekkür ederiz! Bağışın, seçtiğin kulübün adına skorboarda işlenecek. Kurumsal bağışlar ve vergi indirimi (bağış makbuzu) için seninle ayrıca iletişime geçeceğiz. — Rotary Bölge 2440 × Commited',
         '!! YAPILACAK': 'Bu bağış skorboarda OTOMATİK İŞLENMEZ. Önce tutarın İzmir Mavişehir Rotary Derneği hesabına geldiğini kontrol edin, ardından bağışı belirtilen kulübün adına skorboarda manuel işleyin. Kurumsal bağış veya vergi indirimi (bağış makbuzu) için kişiyle iletişime geçin.',
         _cc:CC_EMAIL,
         name, email, telefon:phone||'-',
@@ -1059,7 +1083,7 @@ document.getElementById('donateBtn').onclick=async()=>{
         'Bağış tutarı (TL)': amount||'-',
         'Kulüp': rec.committee||'-',
         'Not': note||'-',
-        'Kaynak':'Rotary 2440. Bolge karbon hesaplayici'
+        'Kaynak':'Rotary Bolge 2440 karbon hesaplayici'
       })
     });
     mailed=res.ok;
@@ -1269,6 +1293,10 @@ setInterval(postHeight, 1200);
   const sel=document.getElementById('f_committee');
   sel.innerHTML='<option value="">Seçiniz…</option>'+CLUBS.map(g=>
     `<optgroup label="${g.group}">`+g.items.map(c=>`<option value="${c}">${c}</option>`).join('')+'</optgroup>').join('');
+  const otherWrap=document.getElementById('otherClubWrap');
+  function syncOther(){ otherWrap.classList.toggle('hidden', sel.value!==OTHER_CLUB); postHeight(); }
+  sel.addEventListener('change', syncOther);
+  syncOther();
   initFirebase();
   postHeight();
 })();
