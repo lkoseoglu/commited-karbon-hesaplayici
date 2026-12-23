@@ -1182,8 +1182,14 @@ function renderBoardMeta(){
   const el=document.getElementById('boardProcessed');
   if(el){
     const d=fmtDateTR(boardMeta&&boardMeta.lastProcessedAt);
+    const ss=Number(boardMeta&&boardMeta.seasonStart)||0;
+    const sd=ss? fmtDateTR(ss) : '';
+    const lbl=(boardMeta&&boardMeta.seasonLabel)||'';
     el.innerHTML='Üye skorları anında güncellenir. <b>Fidan bağışları skorborda haftalık olarak işlenir</b>'
-      + (d? ' · <b>Son işleme: '+d+'</b>.' : '; ilk işleme yakında.');
+      + (d? ' · <b>Son işleme: '+d+'</b>.' : '; ilk işleme yakında.')
+      + (sd? '<div class="mini" style="margin-top:6px">🗓️ Sıralama <b>'+sd+'</b> tarihinde başlayan '
+             + (lbl? esc(lbl) : 'dönemi')+' gösterir. Daha önce ölçüm yaptıysan, sıralamada yer almak için '
+             + 'ayak izini yeniden hesaplayıp kaydetmen yeterli — kişisel geçmişin ve ilk ölçümün duruyor.</div>' : '');
   }
   const st=document.getElementById('s_trees');
   if(st){ const t=Number(boardMeta&&boardMeta.totalTrees)||0; st.textContent = t? t.toLocaleString('tr-TR') : '–'; }
@@ -1196,6 +1202,10 @@ async function loadBoard(){
     const snap=await getDocs(query(collection(db,COL), orderBy('score','desc'), limit(300)));
     lbCache=snap.docs.map(d=>d.data());
           lbCache=lbCache.map(d=>({...d, score: (d.footprint==null||d.footprint==='')? (d.score||0) : scoreOf(+d.footprint)}));
+    /* Donem sifirlama: config/<BOARD_DOC>.seasonStart varsa sadece o tarihten
+       sonraki olcumler siralamaya girer. Uye kayitlari ve kisisel gecmis silinmez. */
+    const _ss=Number(boardMeta&&boardMeta.seasonStart)||0;
+    if(_ss) lbCache=lbCache.filter(d=>Number(d.updatedAt||0)>=_ss);
     renderStats(); renderBoard();
   }catch(e){ document.getElementById('lbBody').innerHTML='<tr><td colspan="4" class="mini">Sıralama yüklenemedi.</td></tr>'; }
 }
