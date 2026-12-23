@@ -9,6 +9,7 @@ export function collection(db, ...parts) { return { path: parts.join('/'), isCol
 export function collectionGroup(db, name) { return { group: name }; }
 export function query(col, ...c) { return { ...col, order: c.find((x) => x && x.__order) }; }
 export function orderBy(field, dir) { return { __order: true, field, dir }; }
+export function limit(n) { return { __limit: true, n }; }
 export function serverTimestamp() { return { __ts: Date.now() }; }
 export async function getDoc(ref) {
   const v = S.db[ref.path];
@@ -18,6 +19,16 @@ export async function setDoc(ref, data, opts) {
   S.calls.push(['setDoc', ref.path]);
   S.db[ref.path] = opts && opts.merge ? { ...(S.db[ref.path] || {}), ...data } : { ...data };
 }
+export async function updateDoc(ref, data) {
+  S.calls.push(['updateDoc', ref.path]);
+  if (S.db[ref.path] === undefined) { const e = new Error('No document to update'); e.code = 'not-found'; throw e; }
+  S.db[ref.path] = { ...S.db[ref.path], ...data };
+}
+export async function deleteDoc(ref) {
+  S.calls.push(['deleteDoc', ref.path]);
+  delete S.db[ref.path];
+}
+export function where(field, op, value) { return { __where: true, field, op, value }; }
 export async function addDoc(col, data) {
   const id = 'id' + ++seq; S.calls.push(['addDoc', col.path]);
   S.db[col.path + '/' + id] = { ...data, createdAt: { seconds: Math.floor(Date.now() / 1000) } };

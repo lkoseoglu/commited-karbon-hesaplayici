@@ -142,6 +142,25 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
         </table>
       </div>
       <div id="b_empty" class="mini" style="padding:12px 4px">Henüz skorborda işlenmiş bağış yok.</div>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid #e6ecf5">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h3 style="margin:0;font-size:1rem">🗓️ Dönem (skorboard sıfırlama)</h3>
+          <span class="mini" id="b_season">Dönem: tüm zamanlar</span>
+        </div>
+        <div class="mini" style="margin-bottom:10px">
+          Dönemi başlattığında skorboard <b>sıfırdan</b> başlar: yalnızca o andan sonra kaydedilen ölçümler
+          sıralamaya girer ve işlenmiş fidan toplamları sıfırlanır (eski toplamlar arşivlenir).
+          <b>Hiçbir üye kaydı silinmez</b>; üyelerin kişisel geçmişi ve ilk ölçümü (azaltım sıralaması) korunur.
+          Yanlışlıkla başlatırsan &ldquo;Dönemi kaldır&rdquo; ile geri alabilirsin.
+        </div>
+        <div class="frm">
+          <input class="search" type="text" id="b_seasonLabel" placeholder="Dönem adı (ör. Yeni Yıl Kampanyası)" style="min-width:260px">
+          <button class="btn primary sm" id="b_seasonStart">Dönemi şimdi başlat (sıfırla)</button>
+          <button class="btn sec sm" id="b_seasonClear">Dönemi kaldır</button>
+        </div>
+        <div class="mini" id="b_seasonMsg" style="margin-top:6px"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -436,6 +455,13 @@ function renderBoard(){
   $('b_amount').textContent = (tt * TREE_PRICE_TL).toLocaleString('tr-TR');
   $('b_last').textContent   = 'Son işleme: ' + (board && board.lastProcessedAt
       ? fmt(board.lastProcessedAt) + (board.by ? ' · ' + board.by : '') : '—');
+  const ssEl = $('b_season');
+  if (ssEl) {
+    const ss = Number(board && board.seasonStart) || 0;
+    ssEl.textContent = ss
+      ? 'Dönem: ' + fmt(ss) + ((board.seasonLabel) ? ' · ' + board.seasonLabel : '')
+      : 'Dönem: tüm zamanlar';
+  }
   $('b_empty').classList.toggle('hidden', keys.length > 0);
   $('b_rows').innerHTML = keys
     .sort((a,b) => (Number(clubs[b].trees)||0) - (Number(clubs[a].trees)||0))
@@ -482,6 +508,60 @@ $('b_add').onclick = async () => {
     $('b_count').value = ''; $('b_note').value = '';
   } catch(e){ $('b_msg').textContent = 'Kaydedilemedi: ' + e.message; }
   $('b_add').disabled = false;
+};
+
+$('b_seasonStart').onclick = async () => {
+  const label = ($('b_seasonLabel').value || '').trim().slice(0, 60);
+  const ok = confirm(
+    'Skorboard sıfırlanacak.\n\n' +
+    '• Sıralamalar şu andan itibaren kaydedilen ölçümlerle yeniden başlar.\n' +
+    '• İşlenmiş fidan toplamları sıfırlanır (eski toplamlar arşivlenir).\n' +
+    '• Üye kayıtları SİLİNMEZ; kişisel geçmiş ve ilk ölçüm korunur.\n\n' +
+    'Devam edilsin mi?'
+  );
+  if (!ok) return;
+  $('b_seasonStart').disabled = true; $('b_seasonMsg').textContent = 'Kaydediliyor…';
+  try {
+    const now = Date.now();
+    const prev = (board && board.previousSeasons) || [];
+    const snapshot = {
+      endedAt: now,
+      startedAt: Number(board && board.seasonStart) || 0,
+      label: (board && board.seasonLabel) || '',
+      clubs: (board && board.clubs) || {},
+      totalTrees: Number(board && board.totalTrees) || 0,
+      totalAmount: Number(board && board.totalAmount) || 0
+    };
+    const payload = {
+      seasonStart: now,
+      seasonLabel: label,
+      clubs: {},
+      totalTrees: 0,
+      totalAmount: 0,
+      previousSeasons: prev.concat([snapshot]).slice(-10),
+      lastProcessedAt: now,
+      by: (auth.currentUser && auth.currentUser.email) || ''
+    };
+    await setDoc(doc(db, 'config', BOARD_DOC), payload);
+    board = payload;
+    renderBoard();
+    $('b_seasonMsg').textContent = 'Dönem başlatıldı — skorboard sıfırlandı.';
+  } catch (e) {
+    $('b_seasonMsg').textContent = 'Kaydedilemedi: ' + e.message;
+  }
+  $('b_seasonStart').disabled = false;
+};
+
+$('b_seasonClear').onclick = async () => {
+  if (!confirm('Dönem kaldırılsın mı? Skorboard yeniden tüm zamanların kayıtlarını gösterir.')) return;
+  $('b_seasonClear').disabled = true; $('b_seasonMsg').textContent = 'Kaydediliyor…';
+  try {
+    await saveBoard({ seasonStart: 0, seasonLabel: '' });
+    $('b_seasonMsg').textContent = 'Dönem kaldırıldı — tüm kayıtlar yeniden sıralamada.';
+  } catch (e) {
+    $('b_seasonMsg').textContent = 'Kaydedilemedi: ' + e.message;
+  }
+  $('b_seasonClear').disabled = false;
 };
 
 $('b_stamp').onclick = async () => {
