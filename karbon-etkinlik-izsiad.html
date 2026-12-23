@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Toplantı & Etkinlik Karbon Hesabı — İZSİAD × Commited</title>
-<meta name="description" content="İZSİAD üye firma toplantılarının karbon ayak izini iki soruda hesaplayın, etkinlik başına fidan bağışı yapın ve konuşmacınıza fidan bağışı sertifikası verin.">
+<meta name="description" content="İZSİAD üye firma toplantılarının karbon ayak izini iki soruda hesaplayın, etkinlik başına karbon sertifikası alın ve konuşmacınıza sertifikasını verin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -92,7 +92,7 @@ a{color:var(--izsiad)}
   <div class="hero">
     <div class="brand"><img class="ilogo" src="assets/izsiad-logo.png" alt="İZSİAD" width="472" height="580"><span>× Commited</span></div>
     <h1>Toplantı & Etkinlik Karbon Hesabı</h1>
-    <p>İki soruda firma toplantınızın karbon ayak izini görün, etkinlik başına fidan bağışlayın ve konuşmacınıza sertifikasını verin.</p>
+    <p>İki soruda firma toplantınızın karbon ayak izini görün, etkinlik başına karbon sertifikası alın ve konuşmacınıza sertifikasını verin.</p>
   </div>
 
   <!-- ============ 1) HESAPLA ============ -->
@@ -115,7 +115,7 @@ a{color:var(--izsiad)}
         <input type="number" id="pax" min="1" step="1" value="30">
       </div>
       <div class="f">
-        <label>Firma <small>(bağış bildirimi için)</small></label>
+        <label>Firma <small>(sertifika bildirimi için)</small></label>
         <select id="club"></select>
       </div>
       <div class="f">
@@ -141,8 +141,8 @@ a{color:var(--izsiad)}
       <div class="big"><span id="rKg">0</span> kg CO₂e</div>
       <div class="u"><span id="rPax">0</span> katılımcı × <span id="rPer">0</span> kg/kişi</div>
       <div class="pills">
-        <div class="pill">🌳 <span id="rTrees">0</span> fidan</div>
-        <div class="pill gold"><span id="rTl">0</span> TL bağış</div>
+        <div class="pill">🌍 <span id="rTrees">0</span> kg CO₂e sertifika</div>
+        <div class="pill gold"><span id="rTl">0</span> TL</div>
       </div>
     </div>
 
@@ -150,10 +150,10 @@ a{color:var(--izsiad)}
       <div><b id="bTravel">0 kg</b><span id="bTravelLbl">Ulaşım</span></div>
       <div><b id="bMeal">0 kg</b><span id="bMealLbl">Yemek</span></div>
       <div><b id="bYear">0 kg</b><span><span id="bMeetings">48</span> toplantının ayak izi</span></div>
-      <div><b id="bYearTree">0 fidan</b><span>Yıllık ayak izinin karşılığı · <span id="bYearTl">0</span> TL</span></div>
+      <div><b id="bYearTree">0 kg</b><span>Yıllık sertifika karşılığı · <span id="bYearTl">0</span> TL</span></div>
     </div>
 
-    <div class="callout mini">Kişi başı eşik değer (herkes tek başına araçla gelirse): <b>kahvaltı 7,0</b> · <b>öğle yemeği 7,4</b> · <b>akşam yemeği 7,8 kg CO₂e</b>. Fidan sayısı, toplam ayak izinin bir fidanın ömür boyu tutacağı 840 kg'a bölünüp yukarı yuvarlanmasıyla bulunur; her toplantı en az 1 fidana denk gelir. Her toplantı için ayrı bağış yaparsanız yıl sonunda 48 fidan olur; yukarıdaki yıllık rakam ise toplam ayak izinin karşılığıdır.</div>
+    <div class="callout mini">Kişi başı eşik değer (herkes tek başına araçla gelirse): <b>kahvaltı 7,0</b> · <b>öğle yemeği 7,4</b> · <b>akşam yemeği 7,8 kg CO₂e</b>. Sertifika miktarı, toplam ayak izinin yukarı doğru <b>100 kg</b>'ın katına yuvarlanmasıyla bulunur (en az 100 kg); birim bedel <b>400 TL/tCO₂e</b>, yani 100 kg = 40 TL. Her toplantı için ayrı sertifika alırsanız yıl boyunca toplam daha yüksek çıkar; yukarıdaki yıllık rakam, yılın tüm toplantılarının tek seferde karşılanmasıdır.</div>
   </div>
 
   <!-- ============ 2) MASA KARTI ============ -->
@@ -181,32 +181,33 @@ a{color:var(--izsiad)}
     </div>
   </div>
 
-  <!-- ============ 3) BAĞIŞ ============ -->
+  <!-- ============ 3) SERTİFİKA ============ -->
   <div class="card">
-    <h2>3️⃣ Bağışınızı yapın ve bildirin</h2>
+    <h2>3️⃣ Karbon sertifikanızı alın ve bildirin</h2>
     <div class="rule"></div>
 
-    <div class="bank">
-      <div class="bankrow"><div><div class="mini">Hesap sahibi</div><b>İZSİAD (örnek — kendi hesabınızla değiştirin)</b></div></div>
-      <div class="bankrow"><div><div class="mini">IBAN</div><div class="iban">TR00 0000 0000 0000 0000 0000 00</div></div><button class="btn sec" id="copyIban" style="padding:8px 14px">Kopyala</button></div>
-      <div class="bankrow"><div><div class="mini">Açıklama</div><b id="descTxt">Etkinlik fidan bağışı</b></div><button class="btn sec" id="copyDesc" style="padding:8px 14px">Kopyala</button></div>
-    </div>
+    <p class="hint">Toplantınızın ayak izi kadar <b>karbon sertifikası (VER)</b> alın. Sertifika, doğrulanmış bir iklim projesinin sağladığı azaltımı belgeler ve uluslararası kayıt sisteminde firmanız adına <b>iptal edilir (retirement)</b>; iptal edilen kredi yeniden satılamaz.</p>
 
     <div class="btnrow">
-      <a class="btn leaf" id="reportBtn" href="#" target="_blank" rel="noopener">✉️ Bu toplantının bağışını bildir</a>
+      <a class="btn primary" id="buyCertBtn" href="" target="_blank" rel="noopener">🌍 Karbon Sertifikası Al</a>
+    </div>
+    <div class="mini" id="buyCertMsg" style="margin-top:8px"></div>
+
+    <div class="btnrow" style="margin-top:16px">
+      <a class="btn leaf" id="reportBtn" href="#" target="_blank" rel="noopener">✉️ Bu toplantının sertifikasını bildir</a>
       <a class="btn sec" id="yearBtn" href="#" target="_blank" rel="noopener">📅 Yıllık taahhüt olarak bildir</a>
       <a class="btn sec" href="karbon-izsiad.html" target="_blank" rel="noopener">Kişisel hesaplayıcı →</a>
     </div>
-    <div class="mini" id="reportMsg" style="margin-top:8px">Bildirim, yönetime e-posta olarak gider; bağışlar skorborda <b>haftalık</b> olarak firmanızın toplamına işlenir. <b>Yıllık taahhüt</b>, tüm yılın toplantılarını tek seferde bağışlamak isteyen firmalar içindir.</div>
+    <div class="mini" id="reportMsg" style="margin-top:8px">Bildirim, yönetime e-posta olarak gider; sertifikalar skorborda <b>haftalık</b> olarak firmanızın toplamına işlenir. <b>Yıllık taahhüt</b>, yılın tüm toplantılarını tek seferde karşılamak isteyen firmalar içindir.</div>
 
-    <div class="callout blue mini"><b>Kurumsal bağış:</b> Vergi avantajından yararlanmak isteyen kurumların bağışı doğrudan <b>Ege Orman Vakfı</b>'na yapması gerekir (Bakanlar Kurulu kararıyla vergi muafiyeti tanınan vakıflar arasındadır). Süreç için bize yazın.</div>
+    <div class="callout blue mini"><b>Firma adına toplu sertifika:</b> Faturalı satın alma ve kurumsal iptal (retirement) belgesi için bize yazın; yıllık toplantı programınızın tamamı tek sertifikada toplanabilir.</div>
   </div>
 
   <!-- ============ 4) SERTİFİKA ============ -->
   <div class="card">
     <h2>4️⃣ Konuşmacı / misafir sertifikası</h2>
     <div class="rule"></div>
-    <p class="hint">Etkinlik sonunda konuşmacınıza ya da misafirinize verebileceğiniz fidan bağışı sertifikası. Bilgileri girin, indirin, yazdırın.</p>
+    <p class="hint">Etkinlik sonunda konuşmacınıza ya da misafirinize verebileceğiniz karbon sertifikası belgesi. Bilgileri girin, indirin, yazdırın.</p>
 
     <div class="grid">
       <div class="f">
@@ -214,8 +215,8 @@ a{color:var(--izsiad)}
         <input type="text" id="cName" placeholder="ör. Prof. Dr. Ayşe Yılmaz">
       </div>
       <div class="f">
-        <label>Fidan adedi</label>
-        <input type="number" id="cTrees" min="1" step="1" value="1">
+        <label>Sertifika miktarı <small>(kg CO₂e)</small></label>
+        <input type="number" id="cTrees" min="100" step="100" value="100">
       </div>
       <div class="f">
         <label>Alt başlık <small>(konuşma konusu, katkısı)</small></label>
@@ -236,7 +237,7 @@ a{color:var(--izsiad)}
       <button class="btn sec" id="printCert">🖨️ Yazdır</button>
     </div>
 
-    <div class="callout leaf mini"><b>Önemli:</b> Sertifikayı bağışı yaptıktan (veya firma olarak taahhüt ettikten) sonra üretin. Sertifika bir <b>karbon kredisi veya dengeleme belgesi değildir</b>; Ege Orman Vakfı'na yapılan fidan bağışını belgeler.</div>
+    <div class="callout leaf mini"><b>Önemli:</b> Belgeyi, sertifikayı aldıktan (veya firma olarak taahhüt ettikten) sonra üretin. Belge, adınıza iptal edilen karbon kredisini gösterir; satın alınan kredilere dayanarak <b>&ldquo;karbon nötr&rdquo; ya da &ldquo;iklim nötr&rdquo; iddiası kullanılmaz</b> (AB 2024/825).</div>
   </div>
 
   <div class="card">
@@ -245,7 +246,7 @@ a{color:var(--izsiad)}
     <p class="mini">
       <b>Ulaşım:</b> kişi başı 15 km tek yön → 30 km gidiş-dönüş × 0,167 kg CO₂e/km (DEFRA 2025 ortalama otomobil, yakıt bilinmiyor) = <b>5,0 kg</b>; araç başına birden fazla kişi seçilirse bu değer doluluğa bölünür.<br>
       <b>Yemek:</b> Scarborough ve ark. (2014) günlük diyet emisyonundan türetilmiştir — kahvaltı günlük alımın ~%25'i, akşam yemeği ~%35'i; hazırlık, servis ve gıda israfı için %15 pay eklenmiştir. Kahvaltı <b>2,0 kg</b>, öğle yemeği <b>2,4 kg</b>, akşam yemeği <b>2,8 kg</b>; vejetaryen menüde sırasıyla <b>1,4 · 1,6 · 1,9 kg</b>.<br>
-      <b>Fidan:</b> toplam kg ÷ 840 kg (bir fidanın ~40 yıllık ömründe tuttuğu karbon), yukarı yuvarlanır. Bağış bedeli fidan başına 120 TL.
+      <b>Sertifika:</b> toplam kg, yukarı doğru 100 kg'ın katına yuvarlanır (en az 100 kg). Birim bedel 400 TL/tCO₂e — 100 kg = 40 TL. Krediler brüt ayak izinden düşülmez; dengeleme ayrı bir satır olarak gösterilir.
     </p>
     <p class="mini">Bu hesap bilinçli olarak basittir: mekânın enerjisi, içecekler, baskı/ikram malzemeleri ve toplu taşımayla ya da araç paylaşarak gelenler hesaba katılmaz. Amaç kesin envanter değil, etkinlik başına anlamlı ve tekrarlanabilir bir katkı eşiği üretmektir. Ayrıntı için <a href="karbon-metodoloji-izsiad.html" target="_blank" rel="noopener">metodoloji belgesine</a> bakın.</p>
   </div>
@@ -270,8 +271,17 @@ const MEAL = {
 };
 const MEAL_LBL = { kahvalti: 'Kahvaltı', ogle: 'Öğle yemeği', aksam: 'Akşam yemeği' };
 const CALC_URL = 'https://lkoseoglu.github.io/commited-karbon-hesaplayici/karbon-izsiad.html';
-const TREE_KG_LIFE  = 840;
-const TREE_PRICE_TL = 120;
+const CERT_PRICE_TL = 400;  // 1 tCO2e karbon sertifikasi (VER) bedeli (TL)
+const CERT_STEP_KG  = 100;  // en kucuk satis birimi (kg CO2e); miktar bunun katina yukari yuvarlanir
+/* SATIS BAGLANTISI — Commited satis API'si / odeme sayfasi buraya baglanacak.
+   BOS birakildiginda "Karbon Sertifikasi Al" butonu bildirim butonlarina goturur.
+   Ornek: "https://commited.app/sertifika?kg={KG}" — {KG} sertifika miktariyla degisir. */
+const CERT_BUY_URL  = "";
+
+/* Sertifika miktari: ayak izi 100 kg'in katina YUKARI yuvarlanir, en az 100 kg. */
+function certKg(kg){ return Math.max(CERT_STEP_KG, Math.ceil(kg / CERT_STEP_KG) * CERT_STEP_KG); }
+/* Bedel: miktar(kg) / 1000 x ton bedeli. 100 kg = 40 TL. */
+function certTl(kgCert){ return Math.round(kgCert / 1000 * CERT_PRICE_TL); }
 
 const ADMIN_EMAIL = "levent.koseoglu@commited.app";
 const CC_EMAIL    = "aslimusal@egesis.com.tr";
@@ -317,10 +327,10 @@ function calc(){
   const meetings = Math.max(1, Math.round(Number($('meetings').value)||48));
   const perPax = +(travelPP() + mealKg()).toFixed(2);
   const kg = +(pax * perPax).toFixed(1);
-  const trees = pax ? Math.max(1, Math.ceil(kg / TREE_KG_LIFE)) : 0;
-  const tl = trees * TREE_PRICE_TL;
+  const trees = pax ? certKg(kg) : 0;
+  const tl = pax ? certTl(trees) : 0;
   const yearKg = +(kg * meetings).toFixed(0);
-  const yearTrees = pax ? Math.max(1, Math.ceil(yearKg / TREE_KG_LIFE)) : 0;
+  const yearTrees = pax ? certKg(yearKg) : 0;
   $('vegWrap').classList.toggle('on', $('veg').checked);
   drawTent();
   $('bMeetings').textContent = meetings;
@@ -336,46 +346,69 @@ function calc(){
   $('bMeal').textContent    = fmt(+(pax*mealKg()).toFixed(1))+' kg';
   $('bMealLbl').textContent = MEAL_LBL[meal]+($('veg').checked?' · vejetaryen':'')+' ('+mealKg().toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg/kişi)';
   $('bYear').textContent    = fmt(yearKg)+' kg';
-  $('bYearTree').textContent= fmt(yearTrees)+' fidan';
-  $('bYearTl').textContent  = fmt(yearTrees*TREE_PRICE_TL);
+  $('bYearTree').textContent= fmt(yearTrees)+' kg';
+  $('bYearTl').textContent  = fmt(certTl(yearTrees));
 
   const ct = $('cTrees');
-  if(ct && !ct.dataset.touched) ct.value = trees || 1;
+  if(ct && !ct.dataset.touched) ct.value = trees || CERT_STEP_KG;
 
-  $('descTxt').textContent = 'Etkinlik fidan bağışı' + (esc($('evName').value) ? ' — '+esc($('evName').value) : '');
+  syncBuyCert(trees);
   syncReport(trees, tl, pax, kg, meetings, yearTrees, yearKg);
   drawCert();
 }
 
+/* "Karbon Sertifikasi Al" butonu. CERT_BUY_URL doluysa satis sayfasina gider
+   ({KG} = sertifika miktari); bos oldugu surece bildirim butonlarina kaydirir. */
+function syncBuyCert(kgCert){
+  const a = $('buyCertBtn'), m = $('buyCertMsg');
+  if(!a) return;
+  const n = Math.max(CERT_STEP_KG, Math.round(Number(kgCert)||CERT_STEP_KG));
+  if(CERT_BUY_URL){
+    a.href = CERT_BUY_URL.replace('{KG}', String(n));
+    a.removeAttribute('data-nourl'); a.target = '_blank';
+    if(m) m.textContent = 'Ödeme ve sertifika düzenleme adımı Commited üzerinden tamamlanır.';
+  }else{
+    a.href = '#'; a.setAttribute('data-nourl','1'); a.removeAttribute('target');
+    if(m) m.innerHTML = 'Çevrim içi ödeme adımı yakında açılıyor. Bu arada <b>talebinizi aşağıdaki butonla iletin</b>, sertifikayı biz düzenleyip size ulaştıralım.';
+  }
+}
+document.addEventListener('click', (e)=>{
+  const a = e.target.closest ? e.target.closest('#buyCertBtn') : null;
+  if(!a || !a.getAttribute('data-nourl')) return;
+  e.preventDefault();
+  const t = $('reportBtn');
+  if(t){ t.scrollIntoView({behavior:'smooth', block:'center'}); }
+});
+
 function syncReport(trees, tl, pax, kg, meetings, yearTrees, yearKg){
-  const konu = 'Etkinlik fidan bağışı bildirimi — ' + (esc($('club').value) || 'İZSİAD');
+  const konu = 'Etkinlik karbon sertifikası talebi — ' + (esc($('club').value) || 'İZSİAD');
   const nl = String.fromCharCode(10);
   const govde =
     'Merhaba,' + nl + nl +
-    'Aşağıdaki toplantımız için fidan bağışı yaptık / yapacağız. Skorborda işlenmesini rica ederiz.' + nl + nl +
+    'Aşağıdaki toplantımızın ayak izi için karbon sertifikası almak istiyoruz. Skorborda işlenmesini rica ederiz.' + nl + nl +
     'Firma: ' + esc($('club').value) + nl +
     'Etkinlik: ' + esc($('evName').value) + nl +
     'Tarih: ' + (trDate($('evDate').value) || '') + nl +
     'Öğün: ' + MEAL_LBL[meal] + nl +
     'Katılımcı sayısı: ' + pax + nl +
     'Hesaplanan ayak izi: ' + fmt(kg) + ' kg CO₂e' + nl +
-    'Bağışlanan fidan: ' + trees + nl +
-    'Bağış tutarı: ' + fmt(tl) + ' TL' + nl + nl +
+    'Sertifika miktarı: ' + fmt(trees) + ' kg CO₂e' + nl +
+    'Tutar: ' + fmt(tl) + ' TL' + nl + nl +
     'Teşekkürler.';
   $('reportBtn').href = 'mailto:' + ADMIN_EMAIL + '?cc=' + encodeURIComponent(CC_EMAIL) +
     '&subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde);
 
-  const yKonu = 'Yıllık fidan bağışı taahhüdü — ' + (esc($('club').value) || 'İZSİAD');
+  const yKonu = 'Yıllık karbon sertifikası taahhüdü — ' + (esc($('club').value) || 'İZSİAD');
   const yGovde =
     'Merhaba,' + nl + nl +
-    'Firmamız, bu yılki toplantılarının karbon ayak izi için tek seferde fidan bağışı taahhüt ediyor.' + nl + nl +
+    'Firmamız, bu yılki toplantılarının karbon ayak izi için tek seferde karbon sertifikası taahhüt ediyor.' + nl + nl +
     'Firma: ' + esc($('club').value) + nl +
     'Yıllık toplantı sayısı: ' + meetings + nl +
     'Toplantı başına ortalama katılımcı: ' + pax + nl +
     'Öğün: ' + MEAL_LBL[meal] + ($('veg').checked ? ' (vejetaryen menü)' : '') + nl +
     'Yıllık ayak izi: ' + fmt(yearKg) + ' kg CO₂e' + nl +
-    'Taahhüt edilen fidan: ' + yearTrees + nl +
-    'Toplam tutar: ' + fmt(yearTrees*TREE_PRICE_TL) + ' TL' + nl + nl +
+    'Taahhüt edilen sertifika: ' + fmt(yearTrees) + ' kg CO₂e' + nl +
+    'Toplam tutar: ' + fmt(certTl(yearTrees)) + ' TL' + nl + nl +
     'Teşekkürler.';
   $('yearBtn').href = 'mailto:' + ADMIN_EMAIL + '?cc=' + encodeURIComponent(CC_EMAIL) +
     '&subject=' + encodeURIComponent(yKonu) + '&body=' + encodeURIComponent(yGovde);
@@ -451,11 +484,11 @@ function drawTent(){
   }
 
   o.fillStyle='#12261d'; o.font='700 27px Inter, Arial, sans-serif';
-  o.fillText('Yıllık ayak izini dengelemek için fidan bağışı yap;', cx, qy+qs+58);
+  o.fillText('Yıllık ayak izini ölç, karbon sertifikasıyla destekle;', cx, qy+qs+58);
   o.fillStyle='#12915b'; o.font='800 29px Inter, Arial, sans-serif';
-  o.fillText('🌳 firmanın adına orman oluşsun', cx, qy+qs+98);
+  o.fillText('🌍 katkın firmanın adına yazılsın', cx, qy+qs+98);
   o.fillStyle='#8a97a6'; o.font='600 23px Inter, Arial, sans-serif';
-  o.fillText('%100 ücretsiz · 2 dakika · Ege Orman Vakfı iş birliğiyle', cx, qy+qs+146);
+  o.fillText('%100 ücretsiz · 2 dakika', cx, qy+qs+146);
 
   // ana tuvale yerlestir
   x.fillStyle='#fff'; x.fillRect(0,0,W,H);
@@ -510,12 +543,9 @@ function drawCert(){
     x.fillStyle='#0E5E92'; x.font='800 34px Inter, Arial, sans-serif';
     x.fillText('İZSİAD', cx, 300);
   }
-  x.fillStyle='#5c6b7a'; x.font='600 25px Inter, Arial, sans-serif';
-  x.fillText('Ege Orman Vakfı iş birliğiyle', cx, 372);
-
   // başlık
   x.fillStyle='#12261d'; x.font='900 76px Inter, Arial, sans-serif';
-  x.fillText('FİDAN BAĞIŞI SERTİFİKASI', cx, 492);
+  x.fillText('KARBON SERTİFİKASI', cx, 492);
   x.fillStyle='#F5CE12'; x.fillRect(cx-90, 522, 180, 6);
 
   // isim
@@ -527,7 +557,7 @@ function drawCert(){
   x.fillText(nm + (nm===name?'':'…'), cx, 684);
 
   // gövde
-  const trees = Math.max(1, Math.round(Number($('cTrees').value)||1));
+  const trees = certKg(Math.max(0, Math.round(Number($('cTrees').value)||0)));
   const club  = esc($('club').value) || 'Firmamız';
   const sub   = esc($('cSub').value);
   const ev    = esc($('evName').value);
@@ -538,15 +568,15 @@ function drawCert(){
   wrap(x, parca, W-520).forEach(l=>{ x.fillText(l, cx, yy); yy += 48; });
   wrap(x, club + ' tarafından adınıza', W-520).forEach(l=>{ x.fillText(l, cx, yy); yy += 48; });
 
-  // fidan rozeti
+  // sertifika rozeti
   yy += 18;
-  roundRect(x, cx-300, yy, 600, 118, 26, '#eefaf4', '#12915b');
-  x.fillStyle='#12915b'; x.font='900 62px Inter, Arial, sans-serif';
-  x.fillText('🌳  ' + trees + ' FİDAN', cx, yy+80);
+  roundRect(x, cx-330, yy, 660, 118, 26, '#eefaf4', '#12915b');
+  x.fillStyle='#12915b'; x.font='900 56px Inter, Arial, sans-serif';
+  x.fillText('🌍  ' + fmt(trees) + ' kg CO₂e', cx, yy+78);
   yy += 118;
 
   x.fillStyle='#12261d'; x.font='500 34px Inter, Arial, sans-serif';
-  x.fillText('bağışında bulunulmuştur.', cx, yy+62);
+  x.fillText('karbon sertifikası alınmıştır.', cx, yy+62);
 
   // alt bilgi
   const dt = trDate($('evDate').value);
@@ -564,7 +594,7 @@ function drawCert(){
   x.fillText('Belge no: '+certNo(), 130, H-110);
   x.textAlign='center';
   x.fillStyle='#8a97a6'; x.font='500 22px Inter, Arial, sans-serif';
-  x.fillText('Bu sertifika Ege Orman Vakfı\'na yapılan fidan bağışını belgeler; karbon kredisi veya dengeleme belgesi değildir.', cx, H-150);
+  x.fillText('Bu belge, adına iptal edilen (retirement) karbon kredisini gösterir; karbon nötrlük iddiası içermez.', cx, H-150);
   x.fillStyle='#0E5E92'; x.font='600 22px Inter, Arial, sans-serif';
   x.fillText('İZSİAD', cx, H-110);
 
@@ -589,7 +619,7 @@ $('dlCert').addEventListener('click', ()=>{
   const done = url => {
     const a=document.createElement('a');
     a.href=url;
-    a.download='fidan-bagisi-sertifikasi-'+(esc($('cName').value).replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase()||'izsiad')+'.png';
+    a.download='karbon-sertifikasi-'+(esc($('cName').value).replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase()||'izsiad')+'.png';
     document.body.appendChild(a); a.click(); a.remove();
   };
   if(certBlob) done(URL.createObjectURL(certBlob));
@@ -621,8 +651,6 @@ $('dlQr').addEventListener('click', ()=>{
   },'image/png');
 });
 copyTo($('copyUrl'), CALC_URL);
-copyTo($('copyIban'), 'TR000000000000000000000000');
-copyTo($('copyDesc'), ()=> $('descTxt').textContent);
 
 /* ===================== BAŞLANGIÇ ===================== */
 (function init(){
