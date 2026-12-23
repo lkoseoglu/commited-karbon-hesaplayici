@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>İZSİAD — Karbon Ayak İzi Hesaplayıcısı</title>
-<meta name="description" content="İZSİAD üyeleri için kişisel karbon ayak izi hesaplayıcı, firmalar arası skorboard ve fidan bağışı. Ücretsiz, oyunlaştırılmış.">
+<meta name="description" content="İZSİAD üyeleri için kişisel karbon ayak izi hesaplayıcı, firmalar arası skorboard ve karbon sertifikası. Ücretsiz, oyunlaştırılmış.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -169,7 +169,7 @@ footer a{color:var(--izsiad);text-decoration:none}
       <span class="badge">🆓 %100 Ücretsiz</span>
     </div>
     <h1>Kişisel Karbon Ayak İzi Hesaplayıcısı</h1>
-    <p class="lead">Ayak izini 2 dakikada ölç, <b>Yeşil Skor</b>'unu kazan, firmanla yarış ve dilersen fidan bağışıyla dengele. Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz Mutluyum.</i></p>
+    <p class="lead">Ayak izini 2 dakikada ölç, <b>Yeşil Skor</b>'unu kazan, firmanla yarış ve dilersen karbon sertifikasıyla katkı sun. Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz Mutluyum.</i></p>
     <div class="who authbar" id="authbar">
       <span id="userlabel" class="mini">Skorunu kaydetmek için giriş yap.</span>
       <button class="btn gold" id="loginBtn" style="padding:8px 14px;font-size:.85rem">Google ile giriş</button>
@@ -283,7 +283,7 @@ footer a{color:var(--izsiad);text-decoration:none}
         <div><div class="big" id="sim_total">0</div><div class="lbl">ton CO₂e / yıl</div></div>
         <div><div class="big" id="sim_score" style="color:var(--izsiad)">0</div><div class="lbl">Yeşil Skor</div></div>
         <div><div class="big" id="sim_diff">−0</div><div class="lbl">ton azaltım / yıl</div></div>
-        <div><div class="big" id="sim_trees" style="color:var(--gold-d)">0</div><div class="lbl">fidanın ömrüne denk</div></div>
+        <div><div class="big" id="sim_trees" style="color:var(--gold-d)">0</div><div class="lbl">tCO₂e sertifikaya denk</div></div>
       </div>
       <div class="btnrow" style="justify-content:center"><button class="btn sec sm" id="simReset">Sıfırla</button></div>
     </div>
@@ -301,49 +301,51 @@ footer a{color:var(--izsiad);text-decoration:none}
       </div>
     </div>
 
-    <!-- ---------- DONATE ---------- -->
+    <!-- ---------- SERTIFIKA ---------- -->
     <div class="card hidden" id="donateCard">
-      <h2>🌳 Ayak izini fidan bağışıyla dengele</h2>
-      <p class="hint">Dikilen bir fidan <b>ömrü boyunca (~40 yıl) yaklaşık 840 kg CO₂</b> tutar. Yıllık ayak izin, kaç fidanın ömür boyu temizleyeceği karbona denk geliyor:</p>
+      <h2>🌍 Kalan ayak izin için karbon sertifikası</h2>
+      <p class="hint">Bir <b>karbon sertifikası (VER)</b>, doğrulanmış bir iklim projesinin sağladığı <b>1 ton CO₂e</b> azaltımı belgeler. Sertifika, uluslararası kayıt sisteminde senin adına <b>iptal edilir (retirement)</b>; böylece aynı azaltım bir daha satılamaz.</p>
       <div class="treewrap">
         <div>
-          <div class="tn"><span id="d_trees">0</span> fidan</div>
-          <div class="mini">yıllık <span id="d_tons">0</span> ton CO₂e · fidanların <b>ömür boyu</b> tutacağı karbona göre</div>
-          <div class="amt">Fidan bağışı tutarı: <span id="d_sum">0</span> TL</div>
-          <div class="mini"><span id="d_trees_x">0</span> fidan × <span class="jsprice">120</span> TL fidan bağış bedeli · bağış yaptığın adedi aşağıdan değiştirebilirsin</div>
+          <div class="tn"><span id="d_trees">0</span> tCO₂e sertifika</div>
+          <div class="mini">yıllık <span id="d_tons">0</span> ton CO₂e · 1 sertifika = 1 tCO₂e, tam tona yukarı yuvarlanır</div>
+          <div class="amt">Sertifika tutarı: <span id="d_sum">0</span> TL</div>
+          <div class="mini"><span id="d_trees_x">0</span> sertifika × <span class="jsprice">400</span> TL/tCO₂e · adedi aşağıdan değiştirebilirsin</div>
         </div>
         <div class="treegrid" id="d_grid" aria-hidden="true"></div>
       </div>
 
-      <h3 style="margin:18px 0 4px">Bağışını skorborda bildir</h3>
-<p class="mini" style="margin:0 0 10px">Hangi firma adına bağış yaptığını bize bildir; bağışın firmanın skoruna eklensin.</p>
-<div class="grid2">
-        <div class="field"><label>Bağışlanan fidan sayısı</label><input type="number" id="d_count" min="1" value="1"></div>
-        <div class="field"><label>Bağış tutarı (TL) <small>(adede göre otomatik)</small></label><input type="number" id="d_amount" min="0" step="1" placeholder="ör. 1200"></div>
-    <div class="field"><label>Ad soyad</label><input type="text" id="d_name" placeholder="Adın soyadın"></div>
+      <div class="btnrow" style="justify-content:center;margin:18px 0 2px">
+        <a class="btn primary" id="buyCertBtn" href="" target="_blank" rel="noopener">🌍 Karbon Sertifikası Al</a>
+      </div>
+      <p class="mini" id="buyCertMsg" style="text-align:center;margin:0 0 4px"></p>
+
+      <div class="callout leaf"><b>Önemli:</b> Sertifika satın almak, ölçmenin ve azaltmanın <b>yerine</b> değil <b>yanına</b> konan bir katkıdır. Satın alınan kredilere dayanarak <b>&ldquo;karbon nötr&rdquo;, &ldquo;iklim nötr&rdquo; ya da &ldquo;ayak izim sıfırlandı&rdquo; denmez</b> — AB 2024/825 bu tür iddiaları yasaklar. Gerçek azaltım girdileri değiştirmekle olur; sertifika, azaltamadığın kalan kısım için iklim finansmanına katkıdır.</div>
+
+      <div class="callout leaf" style="margin-top:12px"><b>🍽️ Toplantı ve etkinlikleriniz için:</b> Toplantı ve etkinliklerinizin karbon ayak izini iki soruda hesaplayıp konuşmacınıza sertifika verebilirsiniz — <a href="karbon-etkinlik-izsiad.html" target="_blank" rel="noopener"><b>Toplantı &amp; Etkinlik Hesabı →</b></a></div>
+
+      <div class="callout blue">
+        <b>🏢 Firma adına toplu sertifika</b>
+        <div style="margin:6px 0 12px">Üye firmanız adına çalışanlarınızı, etkinliklerinizi veya ürünlerinizi kapsayan <b>toplu sertifika</b>, faturalı satın alma ve kurumsal iptal (retirement) belgesi için bizimle iletişime geçin.</div>
+        <a class="btn sec" id="corpBtn" href="mailto:" target="_blank" rel="noopener">✉️ Firma adına sertifika için iletişime geçin</a>
+        <div class="mini" id="corpMsg" style="margin-top:8px">Butona bastığında e-posta uygulaman hazır bir mesajla açılır; teklif ve belge sürecini biz yönlendiririz.</div>
+      </div>
+
+      <h3 style="margin:18px 0 4px">Sertifikanı skorborda bildir</h3>
+      <p class="mini" style="margin:0 0 10px">Hangi üye firma adına sertifika aldığını bize bildir; sertifika firmanın skoruna eklensin.</p>
+      <div class="grid2">
+        <div class="field"><label>Sertifika adedi (tCO₂e)</label><input type="number" id="d_count" min="1" value="1"></div>
+        <div class="field"><label>Tutar (TL) <small>(adede göre otomatik)</small></label><input type="number" id="d_amount" min="0" step="1" placeholder="ör. 2800"></div>
+        <div class="field"><label>Ad soyad</label><input type="text" id="d_name" placeholder="Adın soyadın"></div>
         <div class="field"><label>E-posta</label><input type="email" id="d_email" placeholder="ornek@eposta.com"></div>
         <div class="field"><label>Telefon <small>(opsiyonel)</small></label><input type="tel" id="d_phone" placeholder="05xx xxx xx xx"></div>
       </div>
-      <div class="field"><label>Not <small>(opsiyonel)</small></label><textarea id="d_note" rows="2" placeholder="Fidanlar bir anıya adansın mı? Fatura bilgisi vb."></textarea></div>
+      <div class="field"><label>Not <small>(opsiyonel)</small></label><textarea id="d_note" rows="2" placeholder="Fatura bilgisi, sertifikanın düzenleneceği ad vb."></textarea></div>
 
-      <div class="bankbox" id="bankBox">
-  <h3>Banka Bilgileri</h3>
-  <div class="bankrow"><div><div class="lbl">Hesap sahibi</div><div class="val">İZSİAD (örnek — kendi hesabınızla değiştirin)</div></div></div>
-  <div class="bankrow"><div><div class="lbl">IBAN</div><div class="val iban">TR00 0000 0000 0000 0000 0000 00</div></div><button type="button" class="copybtn" data-copy="TR000000000000000000000000">IBAN kopyala</button></div>
-  <div class="bankrow"><div><div class="lbl">Açıklama</div><div class="val">Bağış</div></div><button type="button" class="copybtn" data-copy="Bağış">Kopyala</button></div>
-</div>
-<div class="callout leaf">Bağışını yukarıdaki hesaba <b>kendi banka uygulamandan</b> havale/EFT ile yapabilirsin; ödeme bu sayfada alınmaz. Yaptığın ya da yapacağın bağışı aşağıdan bildir; bağışlar <b>skorborda haftalık olarak</b> firmanın toplamına işlenir.</div>
-<div class="callout leaf" style="margin-top:12px"><b>🍽️ Toplantı ve etkinlikleriniz için:</b> Toplantı ve etkinliklerinizin karbon ayak izini iki soruda hesaplayıp etkinlik başına fidan bağışlayabilir, konuşmacınıza sertifika verebilirsiniz — <a href="karbon-etkinlik-izsiad.html" target="_blank" rel="noopener"><b>Toplantı & Etkinlik Hesabı →</b></a></div>
-<div class="callout blue">
-  <b>🏢 Kurumsal bağış ve vergi avantajı</b>
-  <div style="margin:6px 0 12px">Kurumunuz adına yapılacak bağışlarda <b>vergi avantajından yararlanabilmek için bağışın doğrudan Ege Orman Vakfı'na yapılması</b> gerekir — vakıf, Bakanlar Kurulu kararıyla vergi muafiyeti tanınan vakıflar arasındadır ve makbuz karşılığı bağışlar ilgili mevzuat çerçevesinde indirime konu edilebilir. Yukarıdaki dernek hesabı kişisel bağışlar içindir.</div>
-  <a class="btn sec" id="corpBtn" href="mailto:" target="_blank" rel="noopener">✉️ Kurumsal bağış için bizimle iletişime geçin</a>
-  <div class="mini" id="corpMsg" style="margin-top:8px">Butona bastığında e-posta uygulaman hazır bir mesajla açılır; süreci ve bağış makbuzunu biz yönlendiririz.</div>
-</div>
       <div class="btnrow">
-        <button class="btn leaf" id="donateBtn">Bağışımı bildir</button>
+        <button class="btn leaf" id="donateBtn">Sertifika talebimi gönder</button>
       </div>
-      <p class="mini">Bağış bildiriminde ad, e-posta ve telefon bilgin yalnızca yönetimle paylaşılır, skorborda görünmez. <a href="https://commited.app/tr/policies/kvkk-disclosure" target="_blank" rel="noopener">Aydınlatma metni</a></p>
+      <p class="mini">Bildirimde ad, e-posta ve telefon bilgin yalnızca yönetimle paylaşılır, skorborda görünmez. <a href="https://commited.app/tr/policies/kvkk-disclosure" target="_blank" rel="noopener">Aydınlatma metni</a></p>
       <p class="mini" id="donateMsg" style="margin-top:8px"></p>
     </div>
   </div>
@@ -356,7 +358,7 @@ footer a{color:var(--izsiad);text-decoration:none}
         <div class="b"><div class="n" id="s_members">–</div><div class="l">Katılan üye</div></div>
         <div class="b"><div class="n" id="s_avg">–</div><div class="l">Ortalama ton CO₂e</div></div>
         <div class="b"><div class="n" id="s_best">–</div><div class="l">En yüksek skor</div></div>
-        <div class="b"><div class="n" id="s_trees">–</div><div class="l">İşlenen fidan</div></div>
+        <div class="b"><div class="n" id="s_trees">–</div><div class="l">İşlenen tCO₂e</div></div>
       </div>
       <div class="lbtabs">
         <div class="lbtab active" data-lb="score">🟢 Yeşil Skor</div>
@@ -368,8 +370,8 @@ footer a{color:var(--izsiad);text-decoration:none}
         <table><thead><tr><th>#</th><th id="lbcol0">Üye</th><th id="lbcol">Skor</th><th id="lbcol2">Rozet</th></tr></thead><tbody id="lbBody"><tr><td colspan="4" class="mini">Yükleniyor…</td></tr></tbody></table>
       </div>
       <div class="callout leaf" style="margin-top:12px">
-        <div id="boardProcessed">Üye skorları anında güncellenir. <b>Fidan bağışları skorborda haftalık olarak işlenir.</b></div>
-        <div class="mini" style="margin-top:4px">Skorunu görmek için Hesapla sekmesinden kaydet; bağışını bildirdiğinde firmanın toplamına ilk haftalık işlemede eklenir.</div>
+        <div id="boardProcessed">Üye skorları anında güncellenir. <b>Karbon sertifikaları skorborda haftalık olarak işlenir.</b></div>
+        <div class="mini" style="margin-top:4px">Skorunu görmek için Hesapla sekmesinden kaydet; sertifikanı bildirdiğinde firmanın toplamına ilk haftalık işlemede eklenir.</div>
       </div>
     </div>
 
@@ -393,8 +395,8 @@ footer a{color:var(--izsiad);text-decoration:none}
       <p><b>Yeşil Skor:</b> en düşük ayak izi en üstte. <b>Azaltım + Eylem:</b> ilk ölçümüne göre yaptığın % azaltım + tamamladığın taahhüt ve rozet puanları. <b>Firmalar:</b> üyelerin ortalama skoruna göre üye firma sıralaması — en az 1 ölçüm yapan her üye firma listeye girer. Böylece hem düşük iz, hem <i>gelişim</i>, hem de <i>takım</i> ödüllendirilir.</p>
       <h3>Rütbeler</h3>
       <p>🌱 <b>Fidan</b> (0–349) → 🌳 <b>Ağaç</b> (350–549) → 🌲 <b>Orman</b> (550–749) → ⚙️🏆 <b>Altın Çark</b> (750–1000). Skorun yükseldikçe rütben yükselir.</p>
-      <h3>Fidan bağışı</h3>
-      <p>Dikilen bir fidanın büyüdükçe yılda ortalama 21 kg CO₂ soğurduğu ve ~40 yıl yaşadığı kabulüyle, <b>ömrü boyunca yaklaşık 840 kg CO₂</b> tuttuğu varsayılır. Gösterilen sayı, yıllık ayak izinin kaç fidanın ömür boyu tutacağı karbona denk geldiğidir — yıllık soğurumla hesaplanan sayıdan çok daha küçüktür ve dikim gerçeğine daha yakındır. Bir fidanın bağış bedeli <b><span class="jsprice">120</span> TL</b>'dir; gösterilen tutar, fidan adedi ile bu bedelin çarpımıdır. "Bağış talebi gönder" dediğinde talebin yöneticiye e-posta olarak iletilir; ödeme bu sayfada alınmaz.</p>
+      <h3>Karbon sertifikası</h3>
+      <p>Bir <b>karbon sertifikası (VER — Verified Emission Reduction)</b>, doğrulanmış bir iklim projesinin atmosfere salınmasını önlediği <b>1 ton CO₂e</b>'yi belgeler. Sertifika uluslararası kayıt sisteminde alıcı adına <b>iptal edilir (retirement)</b>; iptal edilen kredi bir daha satılamaz, böylece çifte sayım önlenir. Gösterilen adet, yıllık ayak izinin tam tona yukarı yuvarlanmış halidir (1 sertifika = 1 tCO₂e); tutar, adet ile <b><span class="jsprice">400</span> TL/tCO₂e</b> bedelin çarpımıdır. Sertifika satın almak ölçmenin ve azaltmanın yerine geçmez: satın alınan kredilere dayanarak "karbon nötr" veya "iklim nötr" ifadesi kullanılmaz (AB 2024/825).</p>
       <h3>📐 Faktörler ve eşik değerler</h3>
       <p class="hint">Aşağıdaki katsayılar ve eşikler, hesaplayıcının içinde kullanılan değerlerin birebir aynısıdır. Hepsi referans değerlerdir; kişisel farklılıklar olabilir.</p>
       <div class="callout blue">Yöntem her kalemde aynıdır: <b>faaliyet verisi × emisyon faktörü</b>. Elektrik faktörü Enerji Bakanlığı'nın resmî Türkiye değeri, doğalgaz IPCC Tier-1 türetimi, ulaşım DEFRA 2025 dönüşüm faktörleri, beslenme Scarborough ve ark. (2014) çalışmasından türetilmiştir. Formüllerin tamamı, kaynaklar, örnek hesap, belirsizlik payı ve sınırlar için: <a href="karbon-metodoloji-izsiad.html" target="_blank" rel="noopener"><b>Ayrıntılı metodoloji belgesi →</b></a></div>
@@ -444,8 +446,8 @@ footer a{color:var(--izsiad);text-decoration:none}
       </tbody></table>
       <p class="mini"><b>Azaltım + Eylem puanı:</b> her rozet 20 puan · taahhütler 40–80 puan (fidan dikme 80, kısa uçuş yerine kara yolu 70, etsiz pazartesi 60, bisiklet/yürüyüş 50, LED-tasarruflu cihaz 40, geri dönüşüm 40) · ilk ölçümüne göre her %1 azaltım 10 puan.</p>
 
-      <h4>6) Fidan karşılığı</h4>
-      <p class="mini">Fidan sayısı = yıllık ayak izin (kg) ÷ 840 kg, yukarı yuvarlanır. 840 kg = 21 kg/yıl × 40 yıl. Bağış tutarı = fidan adedi × <span class="jsprice">120</span> TL.</p>
+      <h4>6) Sertifika karşılığı</h4>
+      <p class="mini">Sertifika adedi = yıllık ayak izin (ton), tam tona yukarı yuvarlanır; 1 sertifika = 1 tCO₂e. Tutar = adet × <span class="jsprice">400</span> TL/tCO₂e. Krediler brüt ayak izinden <b>düşülmez</b>; dengeleme ayrı bir satır olarak gösterilir.</p>
 
       <h4>Kapsam ve sınırlar</h4>
       <p class="mini">Ev enerjisi faturadan tahmin edilir, sayaç okuması değildir. Kamu hizmetlerinden gelen dolaylı emisyonlar, su tüketimi ve dijital kullanım ayrı kalemler olarak hesaba girmez. Uçuşlar sefer başına ortalama değerlerle, beslenme ve alışveriş ise kategori ortalamalarıyla hesaplanır. Sonuç, kişisel bir envanter değil, karşılaştırılabilir bir tahmindir.</p>
@@ -482,10 +484,11 @@ const BOARD_DOC    = "izsiad_board";   // config/<bu doc>: haftalik isleme bilgi
 const CC_EMAIL     = "aslimusal@egesis.com.tr";      // kopya (kurumsal bagis mailinde de kullanilir)
 const MAIL_ENDPOINT= "https://formsubmit.co/ajax/" + ADMIN_EMAIL; // ücretsiz form->e-posta servisi
 const PAGE_URL     = "https://lkoseoglu.github.io/commited-karbon-hesaplayici/karbon-izsiad.html";
-const TREE_KG_YEAR  = 21;   // bir fidanin YILDA ortalama sogurdugu kg CO2 (referans deger)
-const TREE_LIFE_YRS = 40;   // ortalama fidan omru (yil)
-const TREE_KG_LIFE  = TREE_KG_YEAR * TREE_LIFE_YRS; // ~840 kg: bir fidanin OMRU BOYUNCA tuttugu CO2
-const TREE_PRICE_TL = 120;  // bir fidanin bagis bedeli (TL) — bedel degisirse SADECE burayi guncelleyin
+const CERT_PRICE_TL = 400;  // 1 tCO2e karbon sertifikasi (VER) bedeli (TL) — bedel degisirse SADECE burayi guncelleyin
+/* SATIS BAGLANTISI — Commited satis API'si / odeme sayfasi buraya baglanacak.
+   BOS birakildiginda "Karbon Sertifikasi Al" butonu sayfadaki talep formuna goturur.
+   Ornek: "https://commited.app/sertifika?ton={TON}" — {TON} sertifika adediyle degistirilir. */
+const CERT_BUY_URL  = "";
 const TR_AVG = 5.5;         // Turkiye kisi basi ortalama ayak izi (ton CO2e/yil); Yesil Skor da buna gore kalibre (5.5t ~ 500 puan)
 
 const firebaseConfig = {
@@ -639,9 +642,9 @@ function badgesOf(r){
     {icon:'🚌',t:'Toplu Taşımacı',on:r.transitWeek*52>2000}
   ];
 }
-/* Bir fidanin OMRU BOYUNCA (~40 yil) tuttugu karbona gore fidan sayisi.
-   Yillik sogurumla hesaplamak kullaniciyi korkutan buyuk sayilar uretiyordu. */
-function treesFor(tons){ return Math.max(0,Math.ceil(tons*1000/TREE_KG_LIFE)); }
+/* Sertifika adedi: 1 karbon sertifikasi (VER) = 1 tCO2e.
+   Kredi tam ton olarak iptal edildigi icin ayak izi tam tona YUKARI yuvarlanir. */
+function certsFor(tons){ return Math.max(0,Math.ceil(tons)); }
 
 /* =========================================================
    Sonuç ekranı
@@ -691,7 +694,7 @@ function tipsFor(i, r){
 function renderTips(i,r){
   const t=tipsFor(i,r);
   const el=document.getElementById('tips');
-  if(!t.length){ el.innerHTML='<div class="callout leaf">Girdilerine göre kolay bir kazanç kalmamış — ayak izin zaten oldukça düşük. 👏 Bir sonraki adım: fidan bağışıyla dengelemek.</div>'; return; }
+  if(!t.length){ el.innerHTML='<div class="callout leaf">Girdilerine göre kolay bir kazanç kalmamış — ayak izin zaten oldukça düşük. 👏 Bir sonraki adım: kalan kısmı karbon sertifikasıyla desteklemek.</div>'; return; }
   el.innerHTML=t.map(x=>`<div class="tip"><span class="ic">${x.ic}</span><span><b>${x.t}</b>${x.extra?`<div class="mini">${x.extra}</div>`:''}</span><span class="save">−${x.save.toFixed(2)}<small>ton/yıl</small></span></div>`).join('');
 }
 
@@ -765,7 +768,7 @@ function runSim(){
   document.getElementById('sim_total').textContent=alt.total.toFixed(1);
   document.getElementById('sim_score').textContent=alt.score;
   document.getElementById('sim_diff').textContent=(diff>0?'−':'')+diff.toFixed(2);
-  document.getElementById('sim_trees').textContent=treesFor(diff);
+  document.getElementById('sim_trees').textContent=certsFor(diff);
   SIM.forEach(([id])=>document.getElementById(id+'_v').textContent='%'+document.getElementById(id).value);
 }
 SIM.forEach(([id])=>document.getElementById(id).addEventListener('input',runSim));
@@ -797,29 +800,53 @@ document.getElementById('remindBtn').addEventListener('click',()=>{
   if(m) m.textContent='🗓️ Takvim hatırlatması indirildi — dosyayı açıp takvimine ekleyebilirsin.';
 });
 
-/* Kurumsal bagis: admin adreslerine hazir e-posta acar (odeme/bagis dogrudan Ege Orman Vakfi'na). */
+/* Firma adina toplu sertifika: admin adreslerine hazir e-posta acar (teklif + fatura sureci). */
 function corpMailUrl(){
   const g=id=>{ const el=document.getElementById(id); return el? (el.value||'').trim() : ''; };
-  const adet = g('d_count') || (lastResult? String(treesFor(lastResult.total)) : '');
-  const tutar = adet? (Number(adet)*TREE_PRICE_TL).toLocaleString('tr-TR') : '';
+  const adet = g('d_count') || (lastResult? String(certsFor(lastResult.total)) : '');
+  const tutar = adet? (Number(adet)*CERT_PRICE_TL).toLocaleString('tr-TR') : '';
   const kulup = lastResult? (lastResult.committee||'') : '';
-  const konu = 'Kurumsal fidan bağışı — vergi avantajı ve bağış makbuzu';
+  const konu = 'Firma adına karbon sertifikası — teklif ve fatura talebi';
   const govde =
     'Merhaba,' + String.fromCharCode(10,10) +
-    'Kurumumuz adına fidan bağışı yapmak ve vergi avantajından yararlanmak istiyoruz. Bilgilerimiz:' + String.fromCharCode(10,10) +
+    'Firmamız adına karbon sertifikası (VER) almak istiyoruz. Bilgilerimiz:' + String.fromCharCode(10,10) +
     'Kurum adı: ' + String.fromCharCode(10) +
     'Vergi dairesi / numarası: ' + String.fromCharCode(10) +
     'Yetkili kişi ve görevi: ' + String.fromCharCode(10) +
     'Telefon: ' + String.fromCharCode(10) +
-    'Bağışlanacak fidan adedi: ' + adet + String.fromCharCode(10) +
+    'Sertifika adedi (tCO₂e): ' + adet + String.fromCharCode(10) +
     'Yaklaşık tutar: ' + (tutar? tutar+' TL':'') + String.fromCharCode(10) +
-    'Bağışın yazılacağı firma: ' + kulup + String.fromCharCode(10,10) +
-    'Ege Orman Vakfı\'na doğrudan bağış ve makbuz süreci için bilgi verebilir misiniz?' + String.fromCharCode(10,10) +
+    'Sertifikanın yazılacağı üye firma: ' + kulup + String.fromCharCode(10,10) +
+    'Teklif, ödeme ve iptal (retirement) belgesi süreci için bilgi verebilir misiniz?' + String.fromCharCode(10,10) +
     'Teşekkürler.';
   return 'mailto:'+ADMIN_EMAIL+'?cc='+encodeURIComponent(CC_EMAIL)+
          '&subject='+encodeURIComponent(konu)+'&body='+encodeURIComponent(govde);
 }
 function syncCorpMail(){ const a=document.getElementById('corpBtn'); if(a) a.href=corpMailUrl(); }
+
+/* "Karbon Sertifikasi Al" butonu.
+   CERT_BUY_URL doluysa satis sayfasina gider ({TON} = sertifika adedi).
+   Bos oldugu surece sayfadaki talep formuna kaydirir — buton olu kalmasin. */
+function syncBuyCert(){
+  const a=document.getElementById('buyCertBtn'), m=document.getElementById('buyCertMsg');
+  if(!a) return;
+  const n=Math.max(1,Math.round(parseFloat((document.getElementById('d_count')||{}).value)||0));
+  if(CERT_BUY_URL){
+    a.href=CERT_BUY_URL.replace('{TON}',String(n));
+    a.removeAttribute('data-nourl'); a.target='_blank';
+    if(m) m.textContent='Ödeme ve sertifika düzenleme adımı Commited üzerinden tamamlanır.';
+  }else{
+    a.href='#'; a.setAttribute('data-nourl','1'); a.removeAttribute('target');
+    if(m) m.innerHTML='Çevrim içi ödeme adımı yakında açılıyor. Bu arada <b>talebini aşağıdan ilet</b>, sertifikayı biz düzenleyip sana ulaştıralım.';
+  }
+}
+document.addEventListener('click',(e)=>{
+  const a=e.target.closest? e.target.closest('#buyCertBtn') : null;
+  if(!a || !a.getAttribute('data-nourl')) return;
+  e.preventDefault();
+  const f=document.getElementById('d_name');
+  if(f){ f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>f.focus(),400); }
+});
 document.getElementById('methLink').addEventListener('click',(e)=>{
   e.preventDefault();
   const t=document.querySelector('.tab[data-tab="how"]'); if(t) t.click();
@@ -833,7 +860,7 @@ document.getElementById('corpBtn').addEventListener('click',()=>{
   if(m) m.innerHTML='E-posta uygulaman açılmadıysa bize şu adresten yazabilirsin: <b>'+ADMIN_EMAIL+'</b>';
 });
 syncCorpMail();
-document.querySelectorAll('.jsprice').forEach(e=>e.textContent=TREE_PRICE_TL.toLocaleString('tr-TR'));
+document.querySelectorAll('.jsprice').forEach(e=>e.textContent=CERT_PRICE_TL.toLocaleString('tr-TR'));
 function resetSim(){
   SIM.forEach(([id])=>{ document.getElementById(id).value=0; });
   document.getElementById('s_diet').value=''; document.getElementById('s_green').value='0';
@@ -896,7 +923,7 @@ function drawShareCard(r){
 
   // trees
   x.fillStyle='rgba(255,255,255,.85)'; x.font='600 30px Inter, Arial, sans-serif';
-  x.fillText('Dengelemek için '+treesFor(r.total)+' fidanın ömrü yeter 🌳', W/2, 950);
+  x.fillText('Kalanı için '+certsFor(r.total)+' tCO₂e karbon sertifikası 🌍', W/2, 950);
 
   x.fillStyle='rgba(255,255,255,.6)'; x.font='600 26px Inter, Arial, sans-serif';
   x.fillText('commitedevents.app · Sen de ölç', W/2, 1020);
@@ -934,28 +961,29 @@ if(navigator.canShare && navigator.canShare({files:[new File([new Blob()],'a.png
 }
 
 /* =========================================================
-   Fidan bağışı
+   Karbon sertifikasi
    ========================================================= */
 function renderDonate(r){
-  const t=treesFor(r.total);
+  const t=certsFor(r.total);
   document.getElementById('d_trees').textContent=t;
   document.getElementById('d_tons').textContent=r.total.toFixed(1);
   document.getElementById('d_count').value=t;
-  document.getElementById('d_grid').textContent='🌳'.repeat(Math.min(t,48))+(t>48?' …':'');
+  document.getElementById('d_grid').textContent='📜'.repeat(Math.min(t,48))+(t>48?' …':'');
   syncDonateAmount();
   prefillDonor();
 }
 
-/* Bagis adedi <-> tutar senkronu: tutar = adet x fidan bagis bedeli */
+/* Sertifika adedi <-> tutar senkronu: tutar = adet x sertifika bedeli */
 function syncDonateAmount(){
   const c=Math.max(0,Math.round(parseFloat((document.getElementById('d_count')||{}).value)||0));
-  const tl=c*TREE_PRICE_TL;
+  const tl=c*CERT_PRICE_TL;
   const fmt=n=>n.toLocaleString('tr-TR');
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
   set('d_sum',fmt(tl));
-  if(typeof syncCorpMail==='function') syncCorpMail();
   set('d_trees_x',fmt(c));
   const a=document.getElementById('d_amount'); if(a) a.value = tl||'';
+  if(typeof syncCorpMail==='function') syncCorpMail();
+  if(typeof syncBuyCert==='function') syncBuyCert();
 }
 function prefillDonor(){
   if(!user) return;
@@ -974,6 +1002,7 @@ document.getElementById('donateBtn').onclick=async()=>{
   if(!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent='Lütfen adını ve geçerli bir e-posta adresini gir.'; return; }
   btn.disabled=true; msg.textContent='Gönderiliyor…';
 
+  /* trees alan adi yonetim ekraniyla uyumlu kalsin: 1 adet = 1 tCO2e sertifika */
   const rec={
     name, email, phone, note, trees:count, amount,
     footprint: lastResult? +lastResult.total.toFixed(2) : null,
@@ -991,15 +1020,15 @@ document.getElementById('donateBtn').onclick=async()=>{
     const res=await fetch(MAIL_ENDPOINT,{
       method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
       body: JSON.stringify({
-        _subject:'🌳 Bağış bildirimi — '+name+' ('+count+' fidan)',
+        _subject:'🌍 Sertifika talebi — '+name+' ('+count+' tCO₂e)',
         _template:'table',
-        _autoresponse: 'Merhaba, bağış bildirimin bize ulaştı, teşekkür ederiz! Bağışın, seçtiğin firmanın adına skorboarda işlenecek. Kurumsal bağışlar ve vergi indirimi (bağış makbuzu) için seninle ayrıca iletişime geçeceğiz. — İZSİAD × Commited',
-        '!! YAPILACAK': 'Bu bağış skorboarda OTOMATİK İŞLENMEZ. Önce tutarın dernek hesabına geldiğini kontrol edin, ardından bağışı belirtilen firmanın adına skorboarda manuel işleyin. Kurumsal bağış veya vergi indirimi (bağış makbuzu) için kişiyle iletişime geçin.',
+        _autoresponse: 'Merhaba, karbon sertifikası talebin bize ulaştı, teşekkür ederiz! Ödeme ve sertifika düzenleme adımları için seninle iletişime geçeceğiz; sertifika senin adına iptal (retirement) edilecek ve seçtiğin üye firmanın skoruna işlenecek. — İZSİAD × Commited',
+        '!! YAPILACAK': 'Bu talep OTOMATİK İŞLENMEZ. Kişiyle iletişime geçip ödemeyi alın, sertifikayı iptal (retirement) edin, belgeyi gönderin ve ardından belirtilen üye firmanın adına skorborda manuel işleyin.',
         _cc:CC_EMAIL,
         name, email, telefon:phone||'-',
-        'Bagis adedi':count,
+        'Sertifika adedi (tCO2e)':count,
         'Ayak izi (ton CO2e/yil)': rec.footprint!=null? rec.footprint : '-',
-        'Bağış tutarı (TL)': amount||'-',
+        'Tutar (TL)': amount||'-',
         'Firma': rec.committee||'-',
         'Not': note||'-',
         'Kaynak':'İZSİAD. Bolge karbon hesaplayici'
@@ -1010,10 +1039,10 @@ document.getElementById('donateBtn').onclick=async()=>{
 
   btn.disabled=false;
   if(mailed||saved){
-    msg.innerHTML = 'Bildirimin alındı, teşekkürler! E-posta adresine bir onay gönderdik. Kurumsal bağış ve vergi indirimi için seninle iletişime geçeceğiz.';
+    msg.innerHTML = 'Talebin alındı, teşekkürler! E-posta adresine bir onay gönderdik. Ödeme ve sertifika düzenleme için seninle iletişime geçeceğiz.';
   }else{
-    const body=encodeURIComponent('Ad: '+name+'\nE-posta: '+email+'\nTelefon: '+(phone||'-')+'\nFidan adedi: '+count+'\nAyak izi: '+(rec.footprint||'-')+' ton\nFirma: '+(rec.committee||'-')+'\nNot: '+(note||'-'));
-    msg.innerHTML='Otomatik gönderim yapılamadı. <a href="mailto:'+ADMIN_EMAIL+'?subject='+encodeURIComponent('Fidan bagis talebi - '+name)+'&body='+body+'">Buraya tıklayarak e-posta ile gönderebilirsin.</a>';
+    const body=encodeURIComponent('Ad: '+name+'\nE-posta: '+email+'\nTelefon: '+(phone||'-')+'\nSertifika adedi (tCO2e): '+count+'\nAyak izi: '+(rec.footprint||'-')+' ton\nFirma: '+(rec.committee||'-')+'\nNot: '+(note||'-'));
+    msg.innerHTML='Otomatik gönderim yapılamadı. <a href="mailto:'+ADMIN_EMAIL+'?subject='+encodeURIComponent('Karbon sertifikasi talebi - '+name)+'&body='+body+'">Buraya tıklayarak e-posta ile gönderebilirsin.</a>';
   }
   postHeight();
 };
@@ -1074,7 +1103,7 @@ function renderHistory(){
   const first=h[0].f, last=h[h.length-1].f;
   const note=document.getElementById('histNote');
   if(h.length===1){ note.innerHTML='İlk ölçümün kaydedildi. Birkaç ay sonra tekrar ölç — aradaki farkı burada göreceksin.'; }
-  else if(last<first){ note.innerHTML=`İlk ölçümüne göre <b>%${Math.round((first-last)/first*100)}</b> azaltım sağladın — bu, <b>${treesFor(first-last)} fidanın ömrü boyunca</b> tuttuğu karbona denk. 👏`; }
+  else if(last<first){ note.innerHTML=`İlk ölçümüne göre <b>%${Math.round((first-last)/first*100)}</b> azaltım sağladın — bu, <b>${certsFor(first-last)} tCO₂e karbon sertifikasına</b> denk. 👏`; }
   else if(last>first){ note.innerHTML='Ayak izin ilk ölçümüne göre yükselmiş. "Ne olurdu?" simülatöründe hangi adımın en çok kazandıracağını deneyebilirsin.'; }
   else { note.innerHTML='Ayak izin ilk ölçümünle aynı seviyede. Önerilen adımlardan birini denemeye ne dersin?'; }
 }
@@ -1085,8 +1114,8 @@ function renderHistory(){
 let lbMode='score', lbCache=[];
 let boardMeta=null;
 
-/* config/izsiad_board: bagislarin skorborda en son ne zaman islendigi
-   ve kulup bazli islenen fidan toplamlari. Yonetim ekrani yazar, bu sayfa okur. */
+/* config/izsiad_board: sertifikalarin skorborda en son ne zaman islendigi
+   ve firma bazli islenen tCO2e toplamlari. Yonetim ekrani yazar, bu sayfa okur. */
 async function loadBoardMeta(){
   if(!fbOk) return;
   try{ const s=await getDoc(doc(db,'config',BOARD_DOC)); boardMeta = s.exists()? (s.data()||null) : null; }
@@ -1101,7 +1130,7 @@ function renderBoardMeta(){
   const el=document.getElementById('boardProcessed');
   if(el){
     const d=fmtDateTR(boardMeta&&boardMeta.lastProcessedAt);
-    el.innerHTML='Üye skorları anında güncellenir. <b>Fidan bağışları skorborda haftalık olarak işlenir</b>'
+    el.innerHTML='Üye skorları anında güncellenir. <b>Karbon sertifikaları skorborda haftalık olarak işlenir</b>'
       + (d? ' · <b>Son işleme: '+d+'</b>.' : '; ilk işleme yakında.');
   }
   const st=document.getElementById('s_trees');

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>İZSİAD — Fidan Bağışı Talepleri (Yönetim)</title>
+<title>İZSİAD — Karbon Sertifikası Talepleri (Yönetim)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
 
   <div class="hero">
     <div class="brand"><img class="ilogo" src="assets/izsiad-logo.png" alt="İZSİAD" width="472" height="580"><span>İZSİAD · Yönetim</span></div>
-    <h1>🌳 Fidan Bağışı Talepleri</h1>
+    <h1>🌍 Karbon Sertifikası Talepleri</h1>
     <p>Yönetim ekranı — kayıtları yalnızca yetkili hesaplar görebilir.</p>
     <div class="row" style="margin-top:14px">
       <button class="btn primary" id="loginBtn">Google ile giriş</button>
@@ -65,7 +65,7 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
 
   <div id="denied" class="card hidden">
     <b>Bu hesap yetkili değil.</b>
-    <div class="mini">Bağış kayıtlarını görmek için yetkili bir hesapla giriş yapman gerekiyor.</div>
+    <div class="mini">Sertifika kayıtlarını görmek için yetkili bir hesapla giriş yapman gerekiyor.</div>
   </div>
 
   <div id="loading" class="card hidden mini">Kayıtlar yükleniyor…</div>
@@ -74,7 +74,7 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
     <div class="card">
       <div class="stats">
         <div class="stat"><b id="k_total">0</b><span>Toplam talep</span></div>
-        <div class="stat"><b id="k_trees">0</b><span>Talep edilen fidan</span></div>
+        <div class="stat"><b id="k_trees">0</b><span>Talep edilen tCO₂e</span></div>
         <div class="stat"><b id="k_open">0</b><span>Bekleyen</span></div>
         <div class="stat"><b id="k_done">0</b><span>Dikildi</span></div>
       </div>
@@ -115,33 +115,33 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
         <span class="mini" id="b_last">Son işleme: —</span>
       </div>
       <div class="mini" style="margin-bottom:12px">
-        Üye skorları hesaplayıcıda canlı güncellenir; <b>fidan bağışları</b> otomatik işlenmez — buradan firma toplamına eklenir.
+        Üye skorları hesaplayıcıda canlı güncellenir; <b>karbon sertifikaları</b> otomatik işlenmez — buradan firma toplamına eklenir.
         Kaydettiğin anda hesaplayıcı sayfasındaki <b>&ldquo;Son işleme&rdquo;</b> tarihi de güncellenir.
       </div>
 
       <div class="stats">
-        <div class="stat"><b id="b_trees">0</b><span>İşlenmiş fidan</span></div>
+        <div class="stat"><b id="b_trees">0</b><span>İşlenmiş tCO₂e</span></div>
         <div class="stat"><b id="b_amount">0</b><span>İşlenmiş tutar (TL)</span></div>
         <div class="stat"><b id="b_pending">0</b><span>Skorborda işlenmemiş talep</span></div>
       </div>
 
       <div class="frm">
         <select class="search" id="b_club" style="min-width:260px"></select>
-        <input class="search" type="number" id="b_count" placeholder="Fidan adedi" style="min-width:130px">
+        <input class="search" type="number" id="b_count" placeholder="Sertifika adedi (tCO₂e)" style="min-width:130px">
         <input class="search" type="text" id="b_note" placeholder="Not (ör. 15.12 havale)" style="min-width:190px">
         <button class="btn primary sm" id="b_add">Firmaya ekle</button>
         <button class="btn sec sm" id="b_stamp">Sadece işleme tarihini güncelle</button>
       </div>
-      <div class="mini">Bankadan gelen ama sitede bildirilmemiş bağışları buradan girebilirsin. Düzeltme için eksi değer yazabilirsin (ör. -5). Tutar, adet × <b id="b_price">120</b> TL olarak hesaplanır.</div>
+      <div class="mini">Ödemesi alınmış ama sitede bildirilmemiş sertifikaları buradan girebilirsin. Düzeltme için eksi değer yazabilirsin (ör. -5). Tutar, adet × <b id="b_price">120</b> TL olarak hesaplanır.</div>
       <div class="mini" id="b_msg" style="margin-top:6px"></div>
 
       <div class="scrollx" style="margin-top:14px">
         <table>
-          <thead><tr><th>Firma</th><th>İşlenen fidan</th><th>Tutar (TL)</th><th>Son güncelleme</th></tr></thead>
+          <thead><tr><th>Firma</th><th>İşlenen tCO₂e</th><th>Tutar (TL)</th><th>Son güncelleme</th></tr></thead>
           <tbody id="b_rows"></tbody>
         </table>
       </div>
-      <div id="b_empty" class="mini" style="padding:12px 4px">Henüz skorborda işlenmiş bağış yok.</div>
+      <div id="b_empty" class="mini" style="padding:12px 4px">Henüz skorborda işlenmiş sertifika yok.</div>
     </div>
 
     <div class="card">
@@ -156,12 +156,12 @@ h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
       <div class="scrollx">
         <table>
           <thead><tr>
-            <th>Tarih</th><th>Üye</th><th>İletişim</th><th>Fidan</th><th>Ayak izi</th><th>Not</th><th>Durum</th>
+            <th>Tarih</th><th>Üye</th><th>İletişim</th><th>tCO₂e</th><th>Ayak izi</th><th>Not</th><th>Durum</th>
           </tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
-      <div id="empty" class="mini hidden" style="padding:14px 4px">Henüz bağış talebi yok.</div>
+      <div id="empty" class="mini hidden" style="padding:14px 4px">Henüz sertifika talebi yok.</div>
     </div>
   </div>
 
@@ -323,7 +323,7 @@ $('p_mail').onclick = () => {
     name + ' için İZSİAD karbon ayak izi programının güncel durumu:' + nl + nl +
     '• Ölçüm yapan üye: ' + r.n + (r.tot ? ' / ' + r.tot + ' (katılım %' + Math.round(r.rate*100) + ')' : '') + nl +
     '• Firma ortalama Yeşil Skoru: ' + (r.n ? r.avg : '—') + nl +
-    '• Skorborda işlenmiş fidan bağışı: ' + trees + nl +
+    '• Skorborda işlenmiş sertifika (tCO₂e): ' + trees + nl +
     (r.stale ? '• ' + STALE_DAYS + ' günden uzun süredir ölçümünü yenilemeyen üye: ' + r.stale + nl +
                '  (' + r.staleNames.slice(0,15).join(', ') + ')' + nl : '') +
     nl + 'Ölçüm bağlantısı: https://lkoseoglu.github.io/commited-karbon-hesaplayici/karbon-izsiad.html' + nl +
@@ -337,7 +337,7 @@ $('p_mail').onclick = () => {
 /* ==========================================================
    SKORBOARD İŞLEME (haftalık)
    config/izsiad_board dokumani: hesaplayici sayfasi bunu okuyup
-   "Son işleme" tarihini ve kulup bazli islenen fidan sayilarini gosterir.
+   "Son işleme" tarihini ve firma bazli islenen tCO2e toplamlarini gosterir.
    ========================================================== */
 function clubOptions(){
   $('b_club').innerHTML = '<option value="">Firma seç…</option>' + CLUBS.map(g =>
@@ -405,11 +405,11 @@ $('b_add').onclick = async () => {
   const n    = Math.round(Number($('b_count').value) || 0);
   const note = $('b_note').value.trim();
   if (!name){ $('b_msg').textContent = 'Önce firma seç.'; return; }
-  if (!n){ $('b_msg').textContent = 'Fidan adedi gir (düzeltme için eksi değer).'; return; }
+  if (!n){ $('b_msg').textContent = 'Sertifika adedi gir (düzeltme için eksi değer).'; return; }
   $('b_add').disabled = true; $('b_msg').textContent = 'Kaydediliyor…';
   try {
     await addToClub(name, n, note);
-    $('b_msg').textContent = '✅ ' + name + ' → ' + (n>0?'+':'') + n + ' fidan işlendi. Hesaplayıcıdaki "Son işleme" tarihi güncellendi.';
+    $('b_msg').textContent = '✅ ' + name + ' → ' + (n>0?'+':'') + n + ' tCO₂e işlendi. Hesaplayıcıdaki "Son işleme" tarihi güncellendi.';
     $('b_count').value = ''; $('b_note').value = '';
   } catch(e){ $('b_msg').textContent = 'Kaydedilemedi: ' + e.message; }
   $('b_add').disabled = false;
@@ -429,12 +429,12 @@ async function processRow(id){
   if (!r) return;
   const n = Math.round(Number(r.trees) || 0);
   if (!r.committee){ alert('Bu talepte firma bilgisi yok. Aşağıdaki/yukarıdaki işleme formundan elle ekleyebilirsin.'); return; }
-  if (!n){ alert('Bu talepte fidan adedi yok.'); return; }
-  if (!confirm(r.committee + ' firmasına ' + n + ' fidan eklenecek ve talep "Skorborda işlendi" olarak işaretlenecek. Onaylıyor musun?')) return;
+  if (!n){ alert('Bu talepte sertifika adedi yok.'); return; }
+  if (!confirm(r.committee + ' firmasına ' + n + ' tCO₂e eklenecek ve talep "Skorborda işlendi" olarak işaretlenecek. Onaylıyor musun?')) return;
   try {
-    await addToClub(r.committee, n, (r.name||'') + ' bağışı');
+    await addToClub(r.committee, n, (r.name||'') + ' sertifikası');
     await setStatus(id, 'islendi');
-    $('b_msg').textContent = '✅ ' + r.committee + ' → +' + n + ' fidan işlendi.';
+    $('b_msg').textContent = '✅ ' + r.committee + ' → +' + n + ' tCO₂e işlendi.';
   } catch(e){ alert('İşlenemedi: ' + e.message); }
 }
 
@@ -511,7 +511,7 @@ async function setStatus(id, st){
 }
 
 $('csvBtn').onclick = () => {
-  const head = ['Tarih','Ad','E-posta','Telefon','Komite','Fidan','AyakIzi','Not','Durum'];
+  const head = ['Tarih','Ad','E-posta','Telefon','Firma','tCO2e','AyakIzi','Not','Durum'];
   const rows = all.map(r => [fmt(r.createdAt), r.name, r.email, r.phone, r.committee,
                              r.trees, r.footprint, r.note, (r.status||'yeni')]);
   const csv = [head].concat(rows)
@@ -519,7 +519,7 @@ $('csvBtn').onclick = () => {
     .join('\n');
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
-  a.href = url; a.download = 'izsiad-fidan-bagis.csv'; a.click();
+  a.href = url; a.download = 'izsiad-karbon-sertifika.csv'; a.click();
   URL.revokeObjectURL(url);
 };
 </script>

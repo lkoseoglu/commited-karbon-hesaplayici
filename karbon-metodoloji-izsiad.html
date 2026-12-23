@@ -75,7 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px}
       <a href="#yasam">6. Beslenme, tüketim, atık</a>
       <a href="#skor">7. Yeşil Skor ve rütbeler</a>
       <a href="#puan">8. Rozetler ve puanlama</a>
-      <a href="#fidan">9. Fidan karşılığı</a>
+      <a href="#fidan">9. Sertifika karşılığı</a>
       <a href="#etkinlik">10. Toplantı ve etkinlik hesabı</a>
       <a href="#ornek">11. Örnek hesap</a>
       <a href="#karsilastirma">12. Karşılaştırma değerleri</a>
@@ -309,13 +309,13 @@ skor, 1 ile 1000 arasına sıkıştırılır</div>
   </div>
 
   <div class="card" id="fidan">
-    <h2><span class="no">9.</span> Fidan karşılığı ve bağış</h2>
-    <div class="formula">fidan_sayısı = yukarı_yuvarla( yıllık_ayak_izi_kg ÷ 840 )
-840 kg = 21 kg CO₂/yıl × 40 yıl
-bağış_tutarı = fidan_sayısı × 120 TL</div>
-    <p>Dikilen bir fidanın büyüdükçe yılda ortalama 21 kg CO₂ soğurduğu ve yaklaşık 40 yıl yaşadığı kabul edilir; ömrü boyunca tuttuğu karbon bu iki değerin çarpımıdır. Araç, yıllık soğurum yerine <b>ömür boyu</b> tutulan karbonu kullanır — bu, dikim gerçeğine daha yakın ve daha az iyimser bir yaklaşımdır.</p>
-    <div class="callout leaf"><b>Önemli:</b> Fidan bağışı bir <b>karbon kredisi veya dengeleme (offset) işlemi değildir</b>. Ağaçların karbon tutumu onlarca yıla yayılır, yangın ve kuraklık riski taşır ve bu araç üzerinden doğrulanmaz. Bu nedenle bağış yapan bir kullanıcının ayak izi "sıfırlanmış" ya da "nötrlenmiş" sayılmaz; bağış, ayak izini azaltma çabasının yerine değil, <b>yanına</b> konan bir katkıdır. Gerçek anlamda azaltım, girdileri değiştirmekle olur.</div>
-    <p class="mini">120 TL, İZSİAD ile Ege Orman Vakfı arasındaki protokolde geçerli fidan bağış bedelidir. Kurumsal bağışlarda vergi avantajı için bağışın doğrudan Ege Orman Vakfı'na yapılması gerekir.</p>
+    <h2><span class="no">9.</span> Sertifika karşılığı</h2>
+    <div class="formula">sertifika_adedi = yukarı_yuvarla( yıllık_ayak_izi_ton )
+1 sertifika = 1 tCO₂e
+tutar = sertifika_adedi × 400 TL</div>
+    <p>Bir <b>karbon sertifikası (VER — Verified Emission Reduction)</b>, bağımsız bir standart altında doğrulanmış bir iklim projesinin atmosfere salınmasını önlediği 1 ton CO₂e'yi belgeler. Krediler tam ton olarak iptal edildiği için ayak izi tam tona <b>yukarı</b> yuvarlanır. Sertifika, uluslararası kayıt sisteminde alıcı adına <b>iptal edilir (retirement)</b>; iptal edilen kredi yeniden satılamaz, böylece çifte sayım önlenir.</p>
+    <div class="callout leaf"><b>Önemli:</b> Sertifika satın almak, ayak izini ölçme ve azaltma çabasının <b>yerine</b> değil <b>yanına</b> konan bir katkıdır. Satın alınan kredilere dayanarak kullanıcının ayak izi "sıfırlanmış", "nötrlenmiş", "karbon nötr" ya da "iklim nötr" sayılmaz — <b>AB 2024/825 (ECGT)</b> bu tür iddiaları yasaklar. Krediler brüt ayak izinden <b>düşülmez</b>; dengeleme ayrı bir satır olarak gösterilir. Gerçek anlamda azaltım, girdileri değiştirmekle olur.</div>
+    <p class="mini">400 TL/tCO₂e, araçta gösterilen güncel birim bedeldir; proje, standart ve vintage yılına göre değişebilir. Satın alma, ödeme ve iptal (retirement) belgesi süreci Commited üzerinden yürütülür. Firma adına toplu alımlarda fatura ve kurumsal iptal belgesi düzenlenir.</p>
   </div>
 
   <div class="card" id="etkinlik">
@@ -371,7 +371,7 @@ tutar  = fidan × 120 TL</div>
       <tr><td>Beslenme + tüketim + atık</td><td>2,6 + 1,5 + 0,12</td><td class="num">4,22 ton</td></tr>
       <tr><td><b>Yıllık toplam</b></td><td>2,44 + 4,22</td><td class="num"><b>6,66 ton</b></td></tr>
       <tr><td>Yeşil Skor</td><td>1000 × 4 ÷ (4 + (6,66 − 1,5))</td><td class="num">437 — 🌳 Ağaç</td></tr>
-      <tr><td>Fidan karşılığı</td><td>yukarı_yuvarla(6.661 ÷ 840)</td><td class="num">8 fidan · 960 TL</td></tr>
+      <tr><td>Sertifika karşılığı</td><td>yukarı_yuvarla(6,66 ton)</td><td class="num">7 tCO₂e · 2.800 TL</td></tr>
     </tbody></table>
   </div>
 
@@ -405,9 +405,9 @@ tutar  = fidan × 120 TL</div>
       <li>"Skorboard'a kaydet" denildiğinde ad, firma, ayak izi, skor, rozet ve taahhüt bilgileri saklanır. Skorboard <b>herkese açıktır</b>; <b>e-posta adresi saklanmaz</b> (Google girişi yalnız kimlik doğrulama için kullanılır). Bu nedenle üyelere doğrudan hatırlatma gönderilmez, hatırlatmalar firma yetkilileri üzerinden yapılır.</li>
       <li>Kullanıcı isterse "3 ay sonra hatırlat" düğmesiyle kendi takvimine hatırlatma ekler; bu işlem tamamen tarayıcıda olur, hiçbir veri gönderilmez.</li>
       <li>Aydınlatma metni: <a href="https://commited.app/tr/policies/kvkk-disclosure" target="_blank" rel="noopener">commited.app/tr/policies/kvkk-disclosure</a></li>
-      <li>Bağış bildirimi yapıldığında iletişim bilgileri yönetime e-posta olarak iletilir ve bağış kayıtlarında tutulur.</li>
-      <li>Ödeme bu sayfada alınmaz; bağışlar banka havalesi/EFT ile yapılır.</li>
-      <li>Bağışlar skorborda otomatik yansımaz; yönetim tarafından <b>haftalık</b> olarak işlenir ve son işleme tarihi skorboard sekmesinde gösterilir.</li>
+      <li>Sertifika talebi gönderildiğinde iletişim bilgileri yönetime e-posta olarak iletilir ve talep kayıtlarında tutulur.</li>
+      <li>Ödeme bu sayfada alınmaz; sertifika satın alma süreci Commited üzerinden yürütülür.</li>
+      <li>Sertifikalar skorborda otomatik yansımaz; yönetim tarafından <b>haftalık</b> olarak işlenir ve son işleme tarihi skorboard sekmesinde gösterilir.</li>
     </ul>
   </div>
 
