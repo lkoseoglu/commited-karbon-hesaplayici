@@ -489,7 +489,7 @@ const BOARD_DOC    = "rotary_mavisehir_board";   // config/<bu doc>: haftalik is
  const ADMIN_EMAIL   = "levent.koseoglu@commited.app"; // bagis talebi bu adrese gider
 const CC_EMAIL     = "aslimusal@egesis.com.tr";      // kopya (kurumsal bagis mailinde de kullanilir)
 const MAIL_ENDPOINT= "https://formsubmit.co/ajax/" + ADMIN_EMAIL; // ücretsiz form->e-posta servisi
-const PAGE_URL     = "https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs";
+const PAGE_URL     = "https://www.commitedevents.app/rotary-2440-karbon-ayak-izi-hesaplayicisi";
 const TREE_KG_YEAR  = 21;   // bir fidanin YILDA ortalama sogurdugu kg CO2 (referans deger)
 const TREE_LIFE_YRS = 40;   // ortalama fidan omru (yil)
 const TREE_KG_LIFE  = TREE_KG_YEAR * TREE_LIFE_YRS; // ~840 kg: bir fidanin OMRU BOYUNCA tuttugu CO2
@@ -912,7 +912,7 @@ document.getElementById('remindBtn').addEventListener('click',()=>{
   const d=new Date(); d.setMonth(d.getMonth()+3);
   const z=n=>String(n).padStart(2,'0');
   const day=d.getUTCFullYear()+z(d.getUTCMonth()+1)+z(d.getUTCDate());
-  const url='https://www.commitedevents.app/maviehir-rotary-kulubu-karbon-ayak-zi-hesaplaycs';
+  const url='https://www.commitedevents.app/rotary-2440-karbon-ayak-izi-hesaplayicisi';
   const ics=[
     'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Commited//Rotary 2440//TR','CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
