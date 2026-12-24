@@ -25,9 +25,11 @@ body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;backgrou
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 15% 120%,rgba(255,255,255,.14),transparent 45%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 39.5H40M39.5 0V40' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E")}
 .hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:.98rem}
-.rlogo{height:60px;width:auto;display:block}
-@media(max-width:620px){.rlogo{height:46px}}
-.hero .kicker{display:block;font-weight:800;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:18px 0 0;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.rlogo{height:84px;width:auto;display:block}
+.eovlogo{height:66px;width:auto;display:block}
+.bdiv{width:2px;height:56px;background:rgba(255,255,255,.45);border-radius:2px;flex:none}
+@media(max-width:620px){.rlogo{height:60px}.eovlogo{height:48px}.bdiv{height:40px}}
+.hero .kicker{display:block;font-weight:800;font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:18px 0 0;text-shadow:0 1px 8px rgba(0,0,0,.2)}
 .gear{width:26px;height:26px;flex:none}
 .badge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#3a2a00;font-weight:800;font-size:.78rem;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(247,168,27,.4),inset 0 1px 0 rgba(255,255,255,.5)}
 .hero h1{font-size:1.7rem;line-height:1.16;letter-spacing:-.02em;margin:6px 0 6px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.14)}
@@ -165,6 +167,8 @@ footer a{color:var(--rotary);text-decoration:none}
     <div class="top">
       <div class="brand">
         <img class="rlogo" src="assets/rotary2440-beyaz-sari.png" alt="Rotary Bölge 2440" width="690" height="304">
+        <span class="bdiv" aria-hidden="true"></span>
+        <img class="eovlogo" src="assets/ege-orman-vakfi-beyaz.png" alt="Ege Orman Vakfı" width="244" height="209">
         <span>× Commited</span>
       </div>
       <span class="badge">🆓 %100 Ücretsiz</span>
@@ -184,7 +188,7 @@ footer a{color:var(--rotary);text-decoration:none}
     <button class="tab" data-tab="board">🏆 Skorboard</button>
     <button class="tab" data-tab="how">ℹ️ Nasıl çalışır</button>
     <a class="tab ext" href="karbon-etkinlik-rotary.html" target="_blank" rel="noopener">🍽️ Toplantı Hesabı <span class="nw">ÜCRETSİZ</span></a>
-    <a class="tab ext2" href="karbon-etkinlik-rotary.html#masa" target="_blank" rel="noopener">🪧 Masa Kartı Bas</a>
+    <a class="tab ext2" href="karbon-etkinlik-rotary-onizleme.html#masa" target="_blank" rel="noopener">🪧 Masa Kartı Bas</a>
   </div>
 
   <!-- ================= CALC ================= -->
@@ -224,7 +228,7 @@ footer a{color:var(--rotary);text-decoration:none}
         <div class="field"><label>Alışveriş / tüketim</label><select id="f_shop"><option value="0.6">Düşük</option><option value="1.5" selected>Orta</option><option value="3.0">Yüksek</option></select></div>
         <div class="field"><label>Düzenli geri dönüşüm?</label><select id="f_recycle"><option value="1">Evet</option><option value="0">Hayır</option></select></div>
         <div class="field"><label>Kulübün <small>(takım sıralaması için)</small></label><select id="f_committee"></select><small class="mini">Rotary Bölge 2440'a bağlı Rotary, Rotaract ve Interact kulüpleri</small></div>
-        <div class="field hidden" id="otherClubWrap"><label>Kulübünün tam adı</label><input type="text" id="f_committee_other" placeholder="ör. Denizli Rotary Kulübü" maxlength="80"><small class="mini">Bölge listesi tamamlanana kadar kulübünü buraya yazabilirsin</small></div>
+        <div class="field hidden" id="otherClubWrap"><label>Kulübünün tam adı</label><input type="text" id="f_committee_other" placeholder="ör. Denizli Rotary Kulübü" maxlength="80"><small class="mini">Kulübünü listede bulamadıysan tam adını buraya yaz — bize bildirilir ve listeye kalıcı olarak eklenir.</small></div>
       </div>
 
       <div id="formWarn" class="warn hidden"></div>
@@ -501,22 +505,50 @@ const firebaseConfig = {
   appId: "1:148732593523:web:505abef73a48a29469b106"
 };
 
-const OTHER_CLUB = "Kulübüm listede yok (adını yazacağım)";
+const OTHER_CLUB = "➕ Kulübümün adını ekle";
 
 /* Takimlar: Rotary Bolge 2440'a bagli Rotary, Rotaract ve Interact kulupleri.
-   Kaynak: 2440. Bolge kulup dizini (rotary2440.org) ve Rotaract 2440 kulup listesi.
+   Bolge 2440; Izmir, Manisa, Aydin, Denizli, Mugla, Balikesir, Canakkale ve Bursa
+   gibi illeri kapsar — listeler il bazli DEGIL, bolge genelinde tutulur.
 
-   ⚠️ YAPILACAK: Asagidaki liste su an yalnizca IZMIR kulupleridir. Bolge 2440
-   Manisa, Aydin, Denizli, Mugla, Balikesir, Canakkale, Bursa gibi illeri de kapsar.
-   Asli'nin gonderecegi RESMI tam kulup listesi geldiginde ilgili dizilere eklenecek.
+   Rotary: 2440. Bolge resmi kulup dizini (rotary2440.org/kulupler) — 72 kulup, 24.12.2026.
+   Rotaract: 2026-2027 resmi "Rotaract Kulup Baskanlari" listesi — 36 kulup, 24.12.2026.
+   ⚠️ YAPILACAK: Interact kulupleri "INT KULUPLER" belgesi gelince eklenecek.
    O zamana kadar listede olmayan kulupler "Kulubum listede yok" secenegiyle kendi
    kulup adini yazabilir; bu kayitlar uye siralamasinda gorunur ama KULUP siralamasina
    girmez (bkz. CLUB_SET filtresi) — yani skorboard kirlenmez.
 
    Yeni kulup eklemek icin ilgili diziye bir satir ekleyin; kayit "committee" alaninda tutulur. */
 const CLUBS = [
-  { group:"Rotary Kulüpleri — İzmir", items:[
+  { group:"Rotary Kulüpleri", items:[
+    "Aydın Rotary Kulübü",
+    "Balıkesir Rotary Kulübü",
+    "Bandırma Rotary Kulübü",
+    "Bodrum Karia Rotary Kulübü",
+    "Bodrum Rotary Kulübü",
+    "Bursa Bademli Rotary Kulübü",
+    "Bursa Çekirge Rotary Kulübü",
+    "Bursa Demirtaş Rotary Kulübü",
+    "Bursa Gökdere Rotary Kulübü",
+    "Bursa Heykel Rotary Kulübü",
+    "Bursa Kuzey Yıldızı Rotary Kulübü",
+    "Bursa Nilüfer Rotary Kulübü",
+    "Bursa Osmangazi Rotary Kulübü",
+    "Bursa Özlüce Rotary Kulübü",
+    "Bursa Rotary Kulübü",
+    "Bursa Tophane Rotary Kulübü",
+    "Bursa Uludağ Rotary Kulübü",
+    "Bursa Yeşil Rotary Kulübü",
+    "Bursa Yıldırım Bayezid Rotary Kulübü",
+    "Çanakkale Rotary Kulübü",
     "Çeşme Rotary Kulübü",
+    "Denizli Pamukkale Rotary Kulübü",
+    "Denizli Rotary Kulübü",
+    "Digiverse Rotary Kulübü",
+    "Fethiye Ölüdeniz Rotary Kulübü",
+    "Fethiye Rotary Kulübü",
+    "Herodot International Rotary Kulübü — Bodrum",
+    "İnegöl Rotary Kulübü",
     "İzmir 100. Yıl Güzelbahçe Rotary Kulübü",
     "İzmir Agora Rotary Kulübü",
     "İzmir Alsancak Rotary Kulübü",
@@ -550,17 +582,33 @@ const CLUBS = [
     "İzmir Terra Madre Rotary Kulübü",
     "İzmir Varyant Rotary Kulübü",
     "İzmir Wellbeing Rotary Kulübü",
+    "Kuşadası Güvercinada Rotary Kulübü",
+    "Kuşadası Rotary Kulübü",
+    "Manisa Rotary Kulübü",
+    "Marmaris Rotary Kulübü",
+    "Milet Rotary Kulübü",
+    "Muğla Zeytin Dalı Rotary Kulübü",
+    "Mylasa Rotary Kulübü",
     "Phokaia Rotary Kulübü",
+    "Rotary 2440. Bölge E-Kulübü",
+    "Salihli Rotary Kulübü",
     "Urla Rotary Kulübü"
   ]},
-  { group:"Rotaract Kulüpleri — İzmir", items:[
+  { group:"Rotaract Kulüpleri", items:[
     "Agora Rotaract Kulübü",
     "Alsancak Rotaract Kulübü",
+    "Bademli Rotaract Kulübü",
+    "Balıkesir Rotaract Kulübü",
+    "Bodrum Rotaract Kulübü",
     "Bornova Rotaract Kulübü",
     "Bostanlı Rotaract Kulübü",
     "Buca Rotaract Kulübü",
+    "Bursa Rotaract Kulübü",
     "Çalıkuşu Rotaract Kulübü",
+    "Çekirge Rotaract Kulübü",
     "Çiğli Rotaract Kulübü",
+    "Denizli Rotaract Kulübü",
+    "Didim Rotaract Kulübü",
     "Dokuz Eylül Rotaract Kulübü",
     "Efes Rotaract Kulübü",
     "Ege Rotaract Kulübü",
@@ -568,20 +616,24 @@ const CLUBS = [
     "Gündoğdu Rotaract Kulübü",
     "Güzelbahçe Rotaract Kulübü",
     "Güzelyalı Rotaract Kulübü",
+    "İnegöl Rotaract Kulübü",
     "İyonya Rotaract Kulübü",
     "İzmir Ekonomi Rotaract Kulübü",
     "İzmir Rotaract Kulübü",
+    "İzmir Sahilevleri Rotaract Kulübü",
     "Karşıyaka Rotaract Kulübü",
     "Konak Rotaract Kulübü",
     "Kordon Rotaract Kulübü",
     "Kültürpark Rotaract Kulübü",
     "Mavişehir Rotaract Kulübü",
     "Naturel Rotaract Kulübü",
+    "Nilüfer Rotaract Kulübü",
     "Smyrna Rotaract Kulübü",
+    "Tophane Rotaract Kulübü",
     "Urla Rotaract Kulübü"
   ]},
   /* Interact kulupleri: resmi liste gelince buraya eklenecek.
-     ornek: { group:"Interact Kulüpleri — İzmir", items:["... Interact Kulübü"]}, */
+     ornek: { group:"Interact Kulüpleri", items:["... Interact Kulübü"]}, */
   { group:"Diğer", items:[OTHER_CLUB,"Diğer kulüp / konuk"]}
 ];
 const CLUB_SET = new Set(CLUBS.flatMap(g=>g.items));
@@ -931,6 +983,10 @@ let shareBlob=null;
 const RLOGO=new Image();
 RLOGO.src='assets/rotary2440-beyaz-sari.png';
 RLOGO.onload=()=>{ if(typeof lastResult!=='undefined' && lastResult) drawShareCard(lastResult); };
+/* Ege Orman Vakfi logosu (beyaz, seffaf) */
+const EOVLOGO=new Image();
+EOVLOGO.src='assets/ege-orman-vakfi-beyaz.png';
+EOVLOGO.onload=()=>{ if(typeof lastResult!=='undefined' && lastResult) drawShareCard(lastResult); };
 
 function drawShareCard(r){
   const cv=document.getElementById('shareCanvas'), x=cv.getContext('2d');
@@ -943,14 +999,24 @@ function drawShareCard(r){
   // Rotary Bölge 2440 logosu
   x.textAlign='left';
   if(RLOGO.complete && RLOGO.naturalWidth){
-    const lh=86, lw=Math.round(lh*RLOGO.naturalWidth/RLOGO.naturalHeight);
-    x.drawImage(RLOGO, 72, 64, lw, lh);
+    const lh=112, lw=Math.round(lh*RLOGO.naturalWidth/RLOGO.naturalHeight);
+    x.drawImage(RLOGO, 72, 60, lw, lh);
+    // Ayirici + Ege Orman Vakfi logosu
+    if(EOVLOGO.complete && EOVLOGO.naturalWidth){
+      const dx=72+lw+36;
+      x.save();
+      x.strokeStyle='rgba(255,255,255,.45)'; x.lineWidth=3;
+      x.beginPath(); x.moveTo(dx,68); x.lineTo(dx,68+lh-16); x.stroke();
+      x.restore();
+      const eh=104, ew=Math.round(eh*EOVLOGO.naturalWidth/EOVLOGO.naturalHeight);
+      x.drawImage(EOVLOGO, dx+32, 60+Math.round((lh-eh)/2), ew, eh);
+    }
   } else {
     x.fillStyle='#ffffff'; x.font='800 34px Inter, Arial, sans-serif';
     x.fillText('ROTARY BÖLGE 2440', 72, 120);
   }
   x.fillStyle='rgba(255,255,255,.75)'; x.font='600 26px Inter, Arial, sans-serif';
-  x.fillText('× Commited · Karbonsuz Mutluyum', 74, 190);
+  x.fillText('× Commited · Karbonsuz Mutluyum', 74, 214);
 
   x.textAlign='center';
   x.fillStyle='rgba(255,255,255,.8)'; x.font='600 32px Inter, Arial, sans-serif';
@@ -1109,6 +1175,32 @@ function pointsOf(r, firstFootprint, pledges){
   if(firstFootprint && r.total<firstFootprint){ pts+=Math.round((firstFootprint-r.total)/firstFootprint*100*10); }
   return pts;
 }
+/* Listede olmayan bir kulup adi girildiginde yoneticiye bildirim gonderir;
+   boylece kulup listeye kalici olarak eklenebilir. Ayni ad icin bir kez gonderilir. */
+async function notifyNewClub(club){
+  try{
+    const name=(club||'').trim();
+    if(!name || name===OTHER_CLUB || name==='Diğer kulüp / konuk') return;
+    if(CLUB_SET.has(name)) return;
+    const key='rotary2440_yeni_kulup_'+name.toLocaleLowerCase('tr');
+    try{ if(localStorage.getItem(key)) return; }catch(e){}
+    await fetch(MAIL_ENDPOINT,{
+      method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({
+        _subject:'🏷️ Listede olmayan kulüp adı girildi — '+name,
+        _template:'table',
+        _cc:CC_EMAIL,
+        'Girilen kulüp adı':name,
+        'Bildiren üye':(user&&(user.displayName||user.email))||'-',
+        'E-posta':(user&&user.email)||'-',
+        'Tarih':new Date().toLocaleString('tr-TR'),
+        '!! YAPILACAK':'Kulüp adını doğrulayın ve karbon-mavisehir-rotary.html içindeki CLUBS listesine kalıcı olarak ekleyin. Eklenene kadar bu kayıt üye sıralamasında görünür, kulüp sıralamasına girmez.',
+        'Kaynak':'Rotary Bolge 2440 karbon hesaplayici'
+      })
+    });
+    try{ localStorage.setItem(key,'1'); }catch(e){}
+  }catch(e){ console.warn('yeni kulup bildirimi', e); }
+}
 document.getElementById('saveBtn').onclick=async()=>{
   if(!lastResult) return;
   const msg=document.getElementById('saveMsg');
@@ -1119,6 +1211,7 @@ document.getElementById('saveBtn').onclick=async()=>{
   }
   const r=lastResult;
       if(!r.committee){ msg.textContent='Kaydetmeden önce kulübünü seç.'; const sel=document.getElementById('f_committee'); if(sel){ sel.scrollIntoView({block:'center'}); sel.focus(); } return; }
+  if(r.committee===OTHER_CLUB){ msg.textContent='Kulübünün tam adını yazar mısın?'; const o=document.getElementById('f_committee_other'); if(o){ o.scrollIntoView({block:'center'}); o.focus(); } return; }
   const pledges=PLEDGES.filter(p=>{ const el=document.getElementById(p.id); return el&&el.checked; }).map(p=>p.id);
   const firstFootprint=(myDoc&&myDoc.firstFootprint)||r.total;
   const pts=pointsOf(r,firstFootprint,pledges);
@@ -1135,6 +1228,7 @@ document.getElementById('saveBtn').onclick=async()=>{
     await setDoc(doc(db,COL,user.uid), data, {merge:true});
     myDoc=data;
     msg.innerHTML="✅ Kaydedildi! <b>Skorboard</b> sekmesinde yerini ve gelişim grafiğini gör.";
+    notifyNewClub(data.committee);
     renderHistory(); loadBoard();
   }catch(e){ msg.textContent='Kaydedilemedi: '+e.message+' (Yönetici: firestore kuralını yayınlamalı)'; }
   postHeight();
