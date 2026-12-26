@@ -10,6 +10,7 @@ tarayıcıda yapan) karbon hesaplama modülleri. GitHub Pages üzerinden yayınl
 > `cloud-onizleme.js` kaldırıldı). Aynı gün turizm hesaplayıcısına özel Aydınlatma Metni eklendi:
 > `turizm-aydinlatma-metni.html` (üyelik formundaki bağlantılar artık buraya açılır; önceden genel pazaryeri metni
 > `commitedevents.app/yeni-sayfa` açılıyordu ve o metin yurt dışı aktarımı ve hizmet sağlayıcıları anmıyordu).
+> Sürüm 6.5.0'a çekildi (`APP_VERSION` ve `?v=` bağlantıları): canlı denemede tarayıcı eski `cloud.js?v=6.4.0`'ı önbellekten açtı.
 
 **İstek (Levent Bey):** turizm hesaplayıcısına kayıt olan ve giriş yapan kullanıcıların bilgileri admin e-postasına
 anında bildirilsin.

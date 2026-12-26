@@ -18,7 +18,7 @@
    - Yönetici bildirimi (v6.5, notify.js): yeni üyelikte ve kullanıcının kendi yaptığı girişte yöneticiye
      anında e-posta gider. Hatırlanan oturumla sayfanın yeniden açılması bildirim göndermez.
    ===================================================================== */
-import { notifyAdmin, markPending, clearPending, takePending } from "./notify.js?v=6.4.0";
+import { notifyAdmin, markPending, clearPending, takePending } from "./notify.js?v=6.5.0";
 const firebaseConfig = {
   apiKey: "AIzaSyA908koeADcOLR2ROU6R7fARAqjC1v-inc",
   authDomain: "kobi-karbon-hesaplama.firebaseapp.com",
