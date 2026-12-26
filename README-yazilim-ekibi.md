@@ -4,6 +4,36 @@ commitedevents.app (Squarespace) sitesine iframe ile gömülen, sunucu gerektirm
 tarayıcıda yapan) karbon hesaplama modülleri. GitHub Pages üzerinden yayınlanır:
 `https://lkoseoglu.github.io/commited-karbon-hesaplayici/<dosya>.html`
 
+## 2026-12-26 — Yönetici e-posta bildirimi (yeni üyelik ve giriş)
+
+> **Durum:** önizlemede, onay bekliyor. Önizleme adresi:
+> `https://lkoseoglu.github.io/commited-karbon-hesaplayici/turizm-karbon-hesaplayici-onizleme.html`
+> (canlı sayfadan tek farkı `assets/js/turizm/cloud-onizleme.js`). Onaydan sonra `cloud-onizleme.js` → `cloud.js`
+> olur, önizleme sayfası silinir; `tests/e2e/turizm-bildirim.test.mjs` kendiliğinden asıl adresi sınar.
+
+**İstek (Levent Bey):** turizm hesaplayıcısına kayıt olan ve giriş yapan kullanıcıların bilgileri admin e-postasına
+anında bildirilsin.
+
+**Nasıl çalışır** (`assets/js/turizm/notify.js`, `cloud.js` içinde `tellAdmin`):
+- Alıcı: `levent.koseoglu@commited.app` (`notify.js` → `ADMIN_EMAIL`). Gönderim FormSubmit ile
+  (`https://formsubmit.co/ajax/<adres>`): Rotary bağış bildirimlerinin kullandığı, bu adres için zaten etkin ücretsiz servis.
+- Ne zaman: e-posta/şifreyle yeni üyelik; Google ile ilk girişte tesis profili tamamlanınca (yeni üyelik); kullanıcının
+  kendisinin yaptığı giriş (Giriş yap ya da Google ile devam et). Tarayıcının hatırladığı oturumla sayfanın yeniden
+  açılması bildirim **göndermez**. Hatalı şifrede gitmez. Aynı olay aynı sayfa oturumunda bir kez gider.
+- İçerik: olay, tesis adı, işletme türü, şehir, e-posta (yanıtla deyince üyeye yazılır), giriş yöntemi, e-posta
+  doğrulandı mı, tarih (İstanbul saati), dil, sayfa. Şifre ve faaliyet verileri gönderilmez. Üyeye e-posta gitmez.
+- Google'ın yönlendirmeli girişi (açılır pencere engellenince) sayfayı yeniden yüklediği için "kullanıcı giriş düğmesine
+  bastı" işareti `sessionStorage` `turizm.pendingLogin` içinde 10 dakika tutulur.
+- Gönderim başarısız olursa sessiz geçer; üyelik etkilenmez.
+
+**KVKK:** FormSubmit yurt dışında (ABD) çalışan bir servistir; Firebase de Google'ındır. Bağlantı verilen Aydınlatma
+Metni (`commitedevents.app/yeni-sayfa`) şu an "yurt dışına aktarmamaktadır" diyor; turizm hesaplayıcısına özel metinde
+hizmet sağlayıcıların (Google Firebase, e-posta bildirim servisi) ve yurt dışı aktarımın yazılması önerildi.
+
+**Testler:** testlerde FormSubmit istekleri yakalanır, gerçek adrese gitmez (`tests/e2e/helpers.mjs` → `page.mails`).
+`tests/unit/turizm-notify.test.mjs` (4 test), `tests/e2e/turizm-bildirim.test.mjs` (4 test: e-postayla kayıt, giriş ve
+hatalı şifre, hatırlanan oturum, Google ile ilk giriş ve sonraki giriş).
+
 ## 2026-10-31 — İngilizce sürüm (v6.4): Turizm hesaplayıcısı Türkçe | English
 
 > **Durum:** 2026-11-01'de onaylandı ve canlıya alındı (`main` = `38d0dfa`; GitHub Actions testleri ve Pages yayını

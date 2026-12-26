@@ -20,7 +20,12 @@ export async function signInWithEmailAndPassword(auth, email, pw) {
   S.current = { uid: 'u_' + email.replace(/\W/g, ''), email, emailVerified: true };
   setTimeout(notify, 0); return { user: S.current };
 }
-export async function signInWithPopup() { const e = new Error('popup'); e.code = 'auth/popup-closed-by-user'; throw e; }
+// S.popupUser = { uid, email, emailVerified, providerData: [{ providerId: 'google.com' }] } verilirse Google girişi başarılı olur
+export async function signInWithPopup() {
+  S.calls.push(['popup']);
+  if (S.popupUser) { S.current = S.popupUser; setTimeout(notify, 0); return { user: S.current }; }
+  const e = new Error('popup'); e.code = 'auth/popup-closed-by-user'; throw e;
+}
 export async function signInWithRedirect() {}
 export async function sendEmailVerification() { S.calls.push(['verify']); }
 export async function sendPasswordResetEmail(a, email) { S.calls.push(['reset', email]); }

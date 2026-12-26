@@ -43,7 +43,15 @@ export async function newPage(browser, { width = 1280, height = 900, colorScheme
   await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/jspdf/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: read('node_modules/jspdf/dist/jspdf.umd.min.js') }));
   await ctx.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await ctx.route('https://fonts.gstatic.com/**', (r) => r.abort());
+  // E-posta bildirimleri (FormSubmit) testte gerçek adrese GİTMEZ: istek yakalanıp page.mails listesine yazılır.
+  const mails = [];
+  await ctx.route('https://formsubmit.co/**', (r) => {
+    let body = null; try { body = JSON.parse(r.request().postData() || 'null'); } catch (e) { body = r.request().postData(); }
+    mails.push({ url: r.request().url(), body });
+    r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":"true"}' });
+  });
   const page = await ctx.newPage();
+  page.mails = mails;
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
