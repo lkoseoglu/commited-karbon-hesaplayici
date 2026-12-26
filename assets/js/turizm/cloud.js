@@ -15,7 +15,10 @@
    - Üyelik şartı (v6.3): app.js giriş yapmamış ziyaretçinin veri girme denemesinde "turizm:needauth"
      olayını yayar; burada üyelik penceresi açıklama notuyla açılır. setAccount('guest' | 'user') veri
      girişini kilitler / açar; Firebase yüklenemezse setAccount('offline') ile hesaplayıcı üyeliksiz çalışır.
+   - Yönetici bildirimi (v6.5, notify.js): yeni üyelikte ve kullanıcının kendi yaptığı girişte yöneticiye
+     anında e-posta gider. Hatırlanan oturumla sayfanın yeniden açılması bildirim göndermez.
    ===================================================================== */
+import { notifyAdmin, markPending, clearPending, takePending } from "./notify.js?v=6.4.0";
 const firebaseConfig = {
   apiKey: "AIzaSyA908koeADcOLR2ROU6R7fARAqjC1v-inc",
   authDomain: "kobi-karbon-hesaplama.firebaseapp.com",
@@ -55,6 +58,14 @@ const el = (tag, attrs = {}, kids = []) => {
   kids.forEach((c) => e.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
   return e;
 };
+/* Yöneticiye anında e-posta (notify.js). Hata olursa sessiz geçer. */
+const pageUrl = () => { try { return location.origin + location.pathname; } catch (e) { return ""; } };
+function tellAdmin(event, method) {
+  if (!user) return;
+  notifyAdmin({ event, method, user, profile, lang: isEn() ? "en" : "tr", page: pageUrl() });
+}
+const isGoogleUser = () => !!(user && Array.isArray(user.providerData) && user.providerData.some((x) => x && x.providerId === "google.com"));
+let pendingLogin = null;              // kullanıcı giriş yaptı ama tesis profili henüz yok → profil kaydında bildirilir
 const whenReady = () => new Promise((res) => { if (window.__tour) res(); else window.addEventListener("turizm:ready", () => res(), { once: true }); });
 
 /* ---------- modal ---------- */
@@ -255,7 +266,9 @@ function bind() {
     showErr("");
     try {
       if (authMode === "login") {
-        await A.signInWithEmailAndPassword(auth, email, pass);
+        markPending("password");
+        try { await A.signInWithEmailAndPassword(auth, email, pass); }
+        catch (e) { clearPending(); throw e; }
       } else {
         const name = $("r_name").value.trim();
         if (!name) return showErr("Tesis / işletme adını yazın.");
@@ -266,6 +279,7 @@ function bind() {
         user = cred.user;
         await writeProfile({ name: name, type: $("r_type").value, city: $("r_city").value.trim() });
         registering = false;
+        tellAdmin("register", "password");
         A.sendEmailVerification(user).catch(() => {});
         renderBar();
         if (T().setAccount) T().setAccount("user");
@@ -278,9 +292,11 @@ function bind() {
   });
   $("authGoogle").addEventListener("click", async () => {
     showErr("");
+    markPending("google");
     try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
     catch (e) {
       if (e && e.code === "auth/popup-blocked") { try { await A.signInWithRedirect(auth, new A.GoogleAuthProvider()); return; } catch (e2) { /* aşağıda */ } }
+      clearPending();
       showErr(errText(e));
     }
   });
@@ -295,7 +311,11 @@ function bind() {
     if (!name) return showErr("Tesis / işletme adını yazın.");
     if (!$("pf_kvkk").checked) return showErr("Devam etmek için Aydınlatma Metni onayını işaretleyin.");
     try {
+      const firstProfile = !profile;
       await writeProfile({ name: name, type: $("pf_type").value, city: $("pf_city").value.trim() });
+      if (firstProfile) tellAdmin("register", pendingLogin || (isGoogleUser() ? "google" : "password"));
+      else if (pendingLogin) tellAdmin("login", pendingLogin);
+      pendingLogin = null;
       renderBar();
       const again = pendingSave; closeModal();
       T().toast("Kaydınız tamamlandı");
@@ -310,10 +330,12 @@ async function onUser(u) {
   if (registering) return;           /* kayıt akışı profili kendisi yazıp çubuğu güncelliyor */
   profile = null;
   if (u) {
+    const method = takePending();     // yalnız kullanıcının kendi giriş denemesinde dolu
     await loadProfile();
     renderBar();
     if (T().setAccount) T().setAccount("user");
-    if (!profile || !profile.name) { openModal("profForm"); return; }
+    if (!profile || !profile.name) { pendingLogin = method; openModal("profForm"); return; }
+    if (method) tellAdmin("login", method);
     const again = pendingSave;
     if (!$("authModal").hidden && !$("authForms").hidden) closeModal();
     if (again) { saveRecord(); return; }
@@ -328,6 +350,7 @@ async function onUser(u) {
     }
     refreshHistory();
   } else {
+    pendingLogin = null;
     renderBar();
     if (T().setAccount) T().setAccount("guest");
     if (T().setHistory) T().setHistory([]);

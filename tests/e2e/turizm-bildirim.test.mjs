@@ -3,13 +3,9 @@
 //   node --test tests/e2e/turizm-bildirim.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { serve, launch, newPage, ROOT } from './helpers.mjs';
+import { serve, launch, newPage } from './helpers.mjs';
 
-// Önizleme dururken önizleme sayfası, canlıya alındıktan sonra asıl adres sınanır.
-const PAGE = fs.existsSync(path.join(ROOT, 'turizm-karbon-hesaplayici-onizleme.html'))
-  ? 'turizm-karbon-hesaplayici-onizleme.html' : 'turizm-karbon-hesaplayici.html';
+const PAGE = 'turizm-karbon-hesaplayici.html';
 const ADMIN = 'https://formsubmit.co/ajax/levent.koseoglu@commited.app';
 const { srv, base } = await serve();
 const browser = await launch();
@@ -115,6 +111,18 @@ test('Google ile ilk giriş: profil tamamlanınca "Yeni üyelik" (Google) gider;
   assert.equal(m.length, 2);
   assert.equal(m[1].body['Olay'], 'Üye girişi');
   assert.equal(m[1].body['Giriş yöntemi'], 'Google');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+test('Aydınlatma Metni bağlantıları turizm hesaplayıcısına özel metne açılır; metin bildirimi ve yurt dışı aktarımı anlatır', async () => {
+  const p = await open();
+  const hrefs = await p.$$eval('a', (as) => as.filter((a) => a.textContent.trim() === 'Aydınlatma Metni').map((a) => a.getAttribute('href')));
+  assert.equal(hrefs.length, 3);
+  assert.ok(hrefs.every((h) => h === 'turizm-aydinlatma-metni.html'), hrefs.join(', '));
+  await p.goto(base + 'turizm-aydinlatma-metni.html', { waitUntil: 'load' });
+  const body = await p.textContent('body');
+  for (const s of ['Commited Danışmanlık A.Ş.', 'Yönetici bildirimi', 'FormSubmit', 'Firebase', 'yurt dışına aktarılmaktadır', '11. maddesi']) assert.ok(body.includes(s), s);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });

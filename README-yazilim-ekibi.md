@@ -6,10 +6,10 @@ tarayıcıda yapan) karbon hesaplama modülleri. GitHub Pages üzerinden yayınl
 
 ## 2026-12-26 — Yönetici e-posta bildirimi (yeni üyelik ve giriş)
 
-> **Durum:** önizlemede, onay bekliyor. Önizleme adresi:
-> `https://lkoseoglu.github.io/commited-karbon-hesaplayici/turizm-karbon-hesaplayici-onizleme.html`
-> (canlı sayfadan tek farkı `assets/js/turizm/cloud-onizleme.js`). Onaydan sonra `cloud-onizleme.js` → `cloud.js`
-> olur, önizleme sayfası silinir; `tests/e2e/turizm-bildirim.test.mjs` kendiliğinden asıl adresi sınar.
+> **Durum:** 2026-12-26'da önizlemede denendi, Levent Bey'in onayıyla canlıya alındı (önizleme sayfası ve
+> `cloud-onizleme.js` kaldırıldı). Aynı gün turizm hesaplayıcısına özel Aydınlatma Metni eklendi:
+> `turizm-aydinlatma-metni.html` (üyelik formundaki bağlantılar artık buraya açılır; önceden genel pazaryeri metni
+> `commitedevents.app/yeni-sayfa` açılıyordu ve o metin yurt dışı aktarımı ve hizmet sağlayıcıları anmıyordu).
 
 **İstek (Levent Bey):** turizm hesaplayıcısına kayıt olan ve giriş yapan kullanıcıların bilgileri admin e-postasına
 anında bildirilsin.
@@ -26,9 +26,10 @@ anında bildirilsin.
   bastı" işareti `sessionStorage` `turizm.pendingLogin` içinde 10 dakika tutulur.
 - Gönderim başarısız olursa sessiz geçer; üyelik etkilenmez.
 
-**KVKK:** FormSubmit yurt dışında (ABD) çalışan bir servistir; Firebase de Google'ındır. Bağlantı verilen Aydınlatma
-Metni (`commitedevents.app/yeni-sayfa`) şu an "yurt dışına aktarmamaktadır" diyor; turizm hesaplayıcısına özel metinde
-hizmet sağlayıcıların (Google Firebase, e-posta bildirim servisi) ve yurt dışı aktarımın yazılması önerildi.
+**KVKK:** FormSubmit yurt dışında çalışan bir servistir (işleten şirket ve ülke sitesinde yazmıyor); Firebase Google
+LLC'nindir (ABD). `turizm-aydinlatma-metni.html` hizmet sağlayıcıları (Firebase, FormSubmit, Gmail, GitHub Pages,
+Squarespace), yönetici bildirimini ve KVKK m. 9 kapsamında yurt dışı aktarımı yazar. Metni değiştirirken "Son
+güncelleme" tarihini de değiştirin. Hesaplayıcının alt bilgisindeki cümle de güncellendi (İngilizcesi `i18n-en.js`'te).
 
 **Testler:** testlerde FormSubmit istekleri yakalanır, gerçek adrese gitmez (`tests/e2e/helpers.mjs` → `page.mails`).
 `tests/unit/turizm-notify.test.mjs` (4 test), `tests/e2e/turizm-bildirim.test.mjs` (4 test: e-postayla kayıt, giriş ve
