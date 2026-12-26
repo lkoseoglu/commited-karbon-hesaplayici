@@ -55,7 +55,7 @@ test('yeni üyelik (e-posta ile): yöneticiye tek bir "Yeni üyelik" e-postası 
 test('giriş (e-posta ile): "Üye girişi" e-postası tesis bilgileriyle gider; hatalı şifrede gitmez', async () => {
   const p = await open({ fn: () => {
     window.__fbTest = { users: { 'kayitli@otel.test': 'gizli123' }, current: null, listeners: [], calls: [],
-      db: { 'firms/u_kayitliotelt': { name: 'Kayıtlı Otel', type: 'otel', city: 'Antalya', email: 'kayitli@otel.test', source: 'turizm-karbon-hesaplayici' } } };
+      db: { 'firms/u_kayitlioteltest': { name: 'Kayıtlı Otel', type: 'otel', city: 'Antalya', email: 'kayitli@otel.test', source: 'turizm-karbon-hesaplayici' } } };
   } });
   await p.click('[data-auth="login"]');
   await p.fill('#r_email', 'kayitli@otel.test'); await p.fill('#r_pass', 'yanlis1');
