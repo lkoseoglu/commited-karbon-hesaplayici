@@ -4,6 +4,20 @@ commitedevents.app (Squarespace) sitesine iframe ile gömülen, sunucu gerektirm
 tarayıcıda yapan) karbon hesaplama modülleri. GitHub Pages üzerinden yayınlanır:
 `https://lkoseoglu.github.io/commited-karbon-hesaplayici/<dosya>.html`
 
+## 2026-12-26 — Kendi alt alan adı: hesaplayici.commitedevents.app (HAZIRLIKTA)
+
+> **Durum:** `alt-alan-adi` dalında hazır, `main`'e alınmadı. Levent Bey onayladı; sıra:
+> 1. Firebase (kobi-karbon-hesaplama) → Authentication → Settings → Authorized domains: `hesaplayici.commitedevents.app` ekle.
+> 2. Squarespace → Domains → commitedevents.app → DNS: CNAME, host `hesaplayici`, değer `lkoseoglu.github.io`.
+> 3. DNS yayılınca bu dal `main`'e alınır (kökteki `CNAME` dosyası GitHub Pages'e özel alan adını söyler).
+>    GitHub sertifika çıkarana kadar (dakikalar, en çok ~1 saat) github.io adresi yeni adrese yönlenir ve
+>    HTTPS hazır olmayabilir: kısa kesinti. Sonra Pages ayarlarında "Enforce HTTPS" açılmalı.
+> 4. Squarespace sayfalarındaki iframe adresleri `https://hesaplayici.commitedevents.app/<dosya>.html` yapılır
+>    (turizm, Kapsam 3, Rotary, İZSİAD sayfaları). github.io yönlendirmesi geçiş boyunca eski iframe'leri de çalıştırır.
+> Etkiler: tarayıcıda saklanan oturum ve veriler (localStorage) yeni adreste görünmez, üyeler bir kez yeniden girer;
+> FormSubmit yeni adres için onay e-postası isteyebilir (levent.koseoglu@commited.app). Koddaki sabit github.io adresleri
+> (İZSİAD ve Rotary paylaşım/davet metinleri) bu dalda yeni adrese çevrildi.
+
 ## 2026-12-26 — Yönetici e-posta bildirimi (yeni üyelik ve giriş)
 
 > **Durum:** 2026-12-26'da önizlemede denendi, Levent Bey'in onayıyla canlıya alındı (önizleme sayfası ve
