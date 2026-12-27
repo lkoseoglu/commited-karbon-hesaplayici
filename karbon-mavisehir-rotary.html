@@ -44,7 +44,10 @@ body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;backgrou
 .gear{width:26px;height:26px;flex:none}
 .badge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#3a2a00;font-weight:800;font-size:.78rem;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(247,168,27,.4),inset 0 1px 0 rgba(255,255,255,.5)}
 .hero h1{font-size:1.7rem;line-height:1.16;letter-spacing:-.02em;margin:6px 0 6px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.14)}
-.hero .lead{font-size:.98rem;opacity:.95;max-width:640px;margin:0 auto}
+.hero .lead{font-size:.98rem;opacity:.95;max-width:640px;margin:0 auto;text-wrap:pretty}
+/* Giris metni anlam butunlugune gore satirlara bolunur; dar ekranda akisa birakilir. */
+.lb{display:none}
+@media(min-width:640px){.lb{display:inline}}
 .hero .who{margin-top:14px;font-size:.86rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
 .tab{background:#fff;border:1px solid var(--line);border-radius:12px;font-weight:700;color:var(--rotary);padding:11px 18px;cursor:pointer;box-shadow:0 2px 8px rgba(20,50,100,.05);transition:.18s;font-size:.95rem}
@@ -186,7 +189,9 @@ footer a{color:var(--rotary);text-decoration:none}
     </div>
     <span class="kicker">Rotary Bölge 2440 · Sürdürülebilir Dünya Komitesi</span>
     <h1>Kişisel Karbon Ayak İzi Hesaplayıcısı</h1>
-    <p class="lead">Ayak izini 2 dakikada ölç, <b>Yeşil Skor</b>'unu kazan, kulübünle yarış ve dilersen fidan bağışıyla orman varlığına katkı sun. Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz Mutluyum.</i></p>
+    <p class="lead">Ayak izini 2&nbsp;dakikada ölç, <b>Yeşil&nbsp;Skor</b>'unu kazan, kulübünle yarış<br class="lb">
+      ve dilersen fidan&nbsp;bağışıyla orman varlığına katkı sun.<br class="lb">
+      Birlikte daha sürdürülebilir bir dünya için — <i>Karbonsuz&nbsp;Mutluyum.</i></p>
     <div class="who authbar" id="authbar">
       <span id="userlabel" class="mini">Skorunu kaydetmek için giriş yap.</span>
       <button class="btn gold" id="loginBtn" style="padding:8px 14px;font-size:.85rem">Google ile giriş</button>
