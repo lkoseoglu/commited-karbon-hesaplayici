@@ -283,7 +283,7 @@ test('üyelik: kayıt ol, kaydet (yeni şema), çıkış, giriş → son kayıt 
   assert.equal(rec.type, 'hotel'); assert.equal(rec.company, 'Örnek Tatil Köyü'); assert.equal(rec.year, 2025);
   assert.equal(rec.total, Math.round(ex.totals.hcmiT * 1000)); assert.equal(rec.grade, 'B');
   assert.equal(rec.inputs.schema, 'commited.turizm.state/2'); assert.equal(rec.inputs.options, undefined, 'yerel tercih buluta gitmez');
-  assert.equal(rec.hcmi.schema, 'commited.hotel.hcmi/2'); assert.equal(rec.appVersion, '7.0.0');
+  assert.equal(rec.hcmi.schema, 'commited.hotel.hcmi/2'); assert.equal(rec.appVersion, '7.1.0');
   assert.equal(rec.sector, 'Turizm — Otel (HCMI v2.0)');
   assert.ok(!JSON.stringify(rec).includes('gizli123'), 'şifre kayda girmez');
   // çıkış, formu temizle, giriş → son kayıt otomatik yüklenir
@@ -373,7 +373,9 @@ test('PDF raporu: eksik veride açılmaz; örnekte yeni sekmede 11 sayfa, yazdı
   const [rp2] = await Promise.all([ctx.waitForEvent('page'), p.click('#btn-report')]);
   await rp2.waitForLoadState('load');
   assert.equal(await rp2.title(), 'Benim Otelim - 2025 Sürdürülebilirlik Raporu');
-  assert.equal(await rp2.locator('.cv-sample').count(), 0, 'gerçek ad girilince örnek etiketi yok');
+  // Ad değişti ama rakamlar hâlâ örnekten: etiket kalmalı. Yalnız ada bakmak,
+  // uydurma tüketimin uyarısız rapora girmesine yol açıyordu.
+  assert.equal(await rp2.locator('.cv-sample').count(), 1, 'ad değişse de örnek rakamlar duruyorsa etiket kalır');
   assert.match(await text(p, '#report_msg'), /yeni sekmede açıldı/);
   assert.deepEqual(errs, []);
   assert.deepEqual(p.errors, []);
@@ -521,7 +523,8 @@ test('panel: hesaba kaydedilen yıllar aynı yöntemle yan yana; çıkışta dav
   // ekranda yeniden 2025
   await p.fill('#h_year', '2025'); await p.fill('#ea-e1', '1.480.000'); await settle(p);
   await p.click('.steps a[data-view="dash"]'); await settle(p);
-  assert.equal(await p.locator('.dh-chip').count(), 0, 'gerçek kayıtlarda örnek etiketi yok');
+  // Kayıtların tüketim rakamları (elektrik dışında) örnekten geliyor: etiket kalmalı.
+  assert.equal(await p.locator('.dh-chip').count(), 1, 'örnek rakamlar duruyorsa panelde etiket kalır');
   assert.deepEqual(await p.locator('[data-chart="trend"] .dv-axis.cur').allTextContents(), ['2025']);
   assert.equal(await p.locator('[data-chart="trend"] g.colg').count(), 2);
   assert.match(await text(p, '.dh-delta'), /^2024'e göre %[\d,]+ daha az$/);
@@ -529,6 +532,14 @@ test('panel: hesaba kaydedilen yıllar aynı yöntemle yan yana; çıkışta dav
   const s24 = node.TURIZM.model.exampleState(); s24.hotel.name = 'Deniz Otel'; s24.hotel.year = 2024; s24.hotel.energy[0].total = 1600000;
   const t24 = node.NUM.format(node.TURIZM.compute(s24).totals.hcmiT, 1);
   assert.ok((await p.getAttribute('[data-chart="trend"] g.colg >> nth=0', 'aria-label')).startsWith('2024: ' + t24 + ' t CO₂e'));
+  // Çıkıştan önce örnek rakamların yerine tesisin kendi verisi: yoksa panel, kayıtlar
+  // silinse de örnek geçmişi (2022*-2024*) göstermeye devam eder ve davet yerine onu koyar.
+  await p.click('.steps a[data-step] >> nth=0'); await settle(p);
+  for (const id of await p.$$eval('input[id^="ea-"]', (xs) => xs.filter((x) => x.value).map((x) => x.id))) {
+    await p.fill('#' + id, '1234');
+  }
+  await p.click('.steps a[data-view="dash"]'); await settle(p);
+  assert.equal(await p.locator('.dh-chip').count(), 0, 'kendi rakamlarıyla örnek etiketi kalkar');
   // çıkış: geçmiş temizlenir, üyelik daveti görünür
   await p.click('#acct [data-act="logout"]'); await settle(p);
   assert.equal(await p.locator('[data-chart="trend"]').count(), 0);
@@ -634,3 +645,32 @@ for (const scheme of ['light', 'dark']) {
     await p.context().close();
   });
 }
+
+test('örnek etiketi ekrandaki rakamlara bağlı: ad yetmez, rakamların değişmesi gerekir', async () => {
+  const p = await open();
+  await p.click('#h_notice [data-example="otel"]'); await settle(p);
+  const etiket = () => p.locator('.dh-chip').count();
+  await p.click('.steps a[data-view="dash"]'); await settle(p);
+  assert.equal(await etiket(), 1, 'örnek yüklenince etiket var');
+
+  // 1) Sadece tesis adını değiştirmek etiketi kaldırmaz.
+  await p.click('.steps a[data-step] >> nth=0'); await settle(p);
+  await p.fill('#h_name', 'Benim Otelim'); await settle(p);
+  await p.click('.steps a[data-view="dash"]'); await settle(p);
+  assert.equal(await etiket(), 1, 'ad değişti, rakamlar örnek: etiket duruyor');
+
+  // 2) Tüketim rakamlarının hepsi tesisin kendi verisiyle değişince etiket kalkar;
+  //    yoksa uyarıdan kurtulmanın tek yolu formu silmek olurdu.
+  await p.click('.steps a[data-step] >> nth=0'); await settle(p);
+  const ids = await p.$$eval('input[id^="ea-"]', (xs) => xs.map((x) => x.id));
+  assert.ok(ids.length >= 5, 'enerji satırları bulundu');
+  for (const id of ids) {
+    const v = await p.inputValue('#' + id);
+    if (v && v.trim() !== '') { await p.fill('#' + id, String(Number(v.replace(/\./g, '').replace(',', '.')) + 7)); }
+  }
+  await settle(p);
+  await p.click('.steps a[data-view="dash"]'); await settle(p);
+  assert.equal(await etiket(), 0, 'rakamlar tesisin kendisininse etiket kalkar');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});

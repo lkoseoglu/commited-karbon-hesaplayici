@@ -26,6 +26,8 @@
   var doc = root.document;
   var U, M, F, RN, S, X;
   var state = null, R = null, A = null, timer = null, pending = false;
+  var sampleLoaded = false;        // örnek veri bu oturumda yüklendi mi
+  var sampleFigures = [];          // örnekten gelen tüketim rakamları (typeId|total)
   var view = 'steps', dashDirty = true, account = 'none', records = [], recVer = 0, histCache = { key: null, list: [] }, sampleHist = null;
   var STEP_IDS = ['adim1', 'adim2', 'adim3', 'adim4', 'adim5'];
 
@@ -226,6 +228,8 @@
   }
   function loadExample(which) {
     M.applyExample(state, which);
+    sampleLoaded = true;
+    sampleFigures = figuresOf(state.hotel);
     F.renderAll(); compute();
     exampleNotice(which);
     U.toast('Örnek veriler yüklendi');
@@ -237,6 +241,7 @@
   }
   function clearPart(which) {
     if (which === 'acente') { state.agency = M.emptyAgency(); } else { state.hotel = M.emptyHotel(); }
+    sampleLoaded = false; sampleFigures = [];
     F.renderAll(); compute(); defaultNotice(which);
     U.toast('Form temizlendi');
   }
@@ -307,7 +312,28 @@
       U.setText('report_msg', 'Verileri değiştirdiniz. Güncel rapor için düğmeye yeniden basın.');
     }
   }
+  /* Örnek veri bayrağı. Eskiden yalnız tesis adına bakılıyordu; kullanıcı örneği
+     yükleyip adı kendi oteliyle değiştirdiğinde uydurma rakamlar hiçbir uyarı
+     taşımadan ISO beyanına giriyordu. Artık uyarı, EKRANDA DURAN RAKAMLARA bağlı:
+     örnekten gelen tüketim değerlerinden biri bile duruyorsa çıktı örnek sayılır.
+     Hepsini kendi verisiyle değiştiren tesis uyarıdan kurtulur — yoksa uyarıyı
+     kaldırmanın tek yolu formu silmek olurdu ve bu bir çıkmaz olurdu. */
+  function figuresOf(h) {
+    var out = [];
+    (h && h.energy ? h.energy : []).forEach(function (r) {
+      if (r && r.total !== null && r.total !== '' && Number(r.total) > 0) {
+        out.push(r.typeId + '|' + Number(r.total));
+      }
+    });
+    return out;
+  }
+  function sampleFiguresRemain() {
+    if (!sampleFigures.length) { return false; }
+    var now = figuresOf(state.hotel);
+    return sampleFigures.some(function (sig) { return now.indexOf(sig) !== -1; });
+  }
   function isSample() {
+    if (sampleLoaded && sampleFiguresRemain()) { return true; }
     if (M.isSampleName) { return M.isSampleName(state.hotel.name); }
     var ex = M.LEGACY_EXAMPLE && M.LEGACY_EXAMPLE.h_name;
     return !!ex && (state.hotel.name || '').trim() === ex;
@@ -602,7 +628,7 @@
     root.__tour = {
       version: M.APP_VERSION,
       collect: function () { flush(); var c = M.clone(state); delete c.options; return c; },
-      apply: apply,
+      apply: function (st) { sampleLoaded = false; sampleFigures = []; return apply(st); },
       isEmpty: function () { return M.isEmpty(state); },
       summary: summary,
       mode: function () { return state.mode; },

@@ -62,6 +62,20 @@
   /* Hesaptaki kalem → ISO kategorisi.
      Kapsam 1 → Kategori 1, Kapsam 2 → Kategori 2.
      Dış çamaşırhane, su ve atık satın alınan hizmettir → Kategori 4. */
+  /* efSource ham makine değeridir ('hcmi' | 'manual' | 'override:<id>' | null).
+     Doğrulayıcının belgede kod görmemesi gerekir; özellikle 'manual', kaynağı
+     beyan edilmemiş bir faktör demektir ve bunun belgede açıkça yazması gerekir. */
+  function efSourceLabel(src) {
+    if (!src) { return '—'; }
+    if (src === 'hcmi') { return 'HCMI v2.0 varsayılan faktör seti'; }
+    if (src === 'manual') { return 'Tesis tarafından elle girildi — kaynak beyan edilmedi'; }
+    if (src.indexOf('override:') === 0) {
+      var id = src.slice(9);
+      return 'Ulusal/yerel faktör' + (id ? ' (' + id + ')' : '');
+    }
+    return src;
+  }
+
   function categoryOf(item) {
     if (item.scope === 1) { return 1; }
     if (item.scope === 2) { return 2; }
@@ -145,7 +159,11 @@
     var rows = CATEGORIES.map(function (cat) {
       var b = B[cat.no], covered = b.items.length > 0 && isNum(b.t);
       var detail = covered
-        ? b.items.map(function (it) { return esc(it.label); }).join(', ')
+        ? (cat.no === 4
+          ? '<b>Kısmen kapsandı.</b> Yalnız ' + b.items.map(function (it) { return esc(it.label); }).join(', ')
+            + ' kapsanmıştır. Satın alınan diğer mal ve hizmetler, yiyecek-içecek ve sermaye malları bu '
+            + 'dosyanın kapsamı dışındadır.'
+          : b.items.map(function (it) { return esc(it.label); }).join(', '))
         : (cat.no === 5
           ? 'Uygulanabilir değil — konaklama hizmeti satış sonrası emisyon üretmez.'
           : 'Veri girilmedi. Tam ISO 14064-1 uyumu için bu kategori tamamlanmalı ya da hariç tutma gerekçesi yazılmalıdır.');
@@ -158,8 +176,9 @@
     });
     var tbl = '<table class="t cat"><thead><tr><th>Kategori</th><th class="r">t' + CO2E + '</th><th class="r">Pay</th><th>Kapsanan kalemler / durum</th></tr></thead><tbody>'
       + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="r">' + r[1] + '</td><td class="r">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('')
-      + '</tbody><tfoot><tr><td><b>Raporlanan toplam</b><br><span class="sm">Kategori 1 + 2 + 4, konum bazlı</span></td>'
-      + '<td class="r"><b>' + t1(total) + '</b></td><td class="r">%100</td>'
+      + '</tbody><tfoot><tr><td><b>Raporlanan toplam</b><br><span class="sm">Kapsanan kategorilerin toplamı '
+      + '(Kategori 1 + 2 + 4, konum bazlı). Tesisin tüm kategorileri kapsayan envanteri değildir.</span></td>'
+      + '<td class="r"><b>' + t1(total) + '</b></td><td class="r"><span class="muted">—</span></td>'
       + '<td><span class="sm">Bunun HCMI v2.0 kapsamındaki bölümü: <b>' + t1(B.hcmiT) + '</b> t' + CO2E
       + '. Aradaki fark, HCMI dışında raporlanan su ve atık kalemleridir.</span></td></tr></tfoot></table>';
     return clause(3, 'Raporlama sınırları ve kategori dağılımı', tbl
@@ -233,17 +252,42 @@
 
   // ---- 7. Veri kalitesi ve belirsizlik
   function qualityClause(c) {
-    var R = c.R, comp = R.completeness || {};
-    var lvl = isNum(comp.score)
-      ? (comp.score >= 85 ? 'Yüksek' : (comp.score >= 60 ? 'Orta' : 'Düşük'))
-      : '—';
+    var R = c.R, s = c.s, M = c.M, comp = R.completeness || {};
+    /* Veri kalitesi beyanları KANIT DURUMUNA bağlıdır. Eskiden tablo koşulsuz
+       "ölçülmüş — birincil veri / düşük belirsizlik" diyordu; hiç belge yüklenmemiş
+       olsa bile. Doğrulayıcı buna bakıp örneklemesini hafifletirse fark sahada çıkar. */
+    var eRows = s.hotel.energy || [];
+    var used = eRows.filter(function (r, i) {
+      var res = (R.rows || [])[i]; return res && isNum(res.t) && res.t > 0;
+    });
+    var withDocs = used.filter(function (r) { return r.docs && r.docs.length; }).length;
+    var manual = used.filter(function (r) { return r.efMode === 'manual'; });
+    var allDocs = used.length > 0 && withDocs === used.length;
+    var noDocs = withDocs === 0;
+
     var src = [
-      ['Faaliyet verisi', 'Tesisin 12 aylık fatura ve sayaç kayıtları', 'Ölçülmüş — birincil veri', 'Düşük'],
+      allDocs
+        ? ['Faaliyet verisi', 'Tesisin fatura ve sayaç kayıtları; her satır için kanıt belgesi dosyada',
+           'Ölçülmüş — birincil veri, kanıtlı', 'Düşük']
+        : (noDocs
+          ? ['Faaliyet verisi', 'Tesisin beyan ettiği yıllık tüketim değerleri; kanıt belgesi dosyada yok',
+             'Tesis beyanı — kayıtla eşleştirilmesi doğrulamaya bırakıldı', 'Orta-Yüksek']
+          : ['Faaliyet verisi', used.length + ' satırın ' + withDocs + ' tanesinde kanıt belgesi var',
+             'Kısmen kanıtlı tesis beyanı', 'Orta']),
       ['Şebeke elektriği faktörü', R.grid && R.grid.origin === 'tr' ? 'ETKB ulusal şebeke faktörü ' + R.grid.basisYear : 'HCMI v2.0 varsayılanı', 'Yayımlanmış ulusal/sektörel faktör', 'Orta'],
       ['Yakıt emisyon faktörleri', 'HCMI v2.0 faktör seti', 'Yayımlanmış sektörel faktör', 'Orta'],
+      ['Su ve atık emisyon faktörleri', 'DEFRA tabanlı katsayı seti (su ' + fx(root.MEASURES.extrasEf.waterKgPerM3, 2)
+        + ' kg/m³; depolama ' + fx(root.MEASURES.extrasEf.landfillKgPerT, 0) + ', geri dönüşüm '
+        + fx(root.MEASURES.extrasEf.recycleKgPerT, 0) + ' kg/ton)', 'Yayımlanmış faktör — sürüm yılı teyit edilmeli', 'Orta'],
       ['Soğutucu gaz kaçağı', 'Bakım kayıtları ya da HCMI tahmini', 'Tahmin içerebilir', 'Yüksek'],
       ['Alan paylaştırma', 'Tesisin beyan ettiği m² değerleri', 'Beyan — plan/ruhsat ile doğrulanmalı', 'Orta']
-    ].map(function (r) { return [esc(r[0]), esc(r[1]), esc(r[2]), esc(r[3])]; });
+    ];
+    if (manual.length) {
+      src.splice(3, 0, ['Elle girilen emisyon faktörü',
+        manual.map(function (r) { return M.typeLabel(r.typeId); }).join(', ') + ' — tesis tarafından girildi',
+        'Kaynağı tesis tarafından beyan edilmedi', 'Yüksek']);
+    }
+    src = src.map(function (r) { return [esc(r[0]), esc(r[1]), esc(r[2]), esc(r[3])]; });
     /* compute.js mesajları seviyeye göre gruplar: { errors, warnings, info }.
        Doğrulayıcı için yalnız hata ve uyarılar anlamlı; bilgi notları hesabı etkilemez. */
     var mm = R.messages || {};
@@ -253,10 +297,16 @@
       : '<p class="ok-line">Hesaplayıcının veri kontrolü hata ya da uyarı üretmedi.</p>';
     return clause(7, 'Veri kalitesi, belirsizlik ve açık noktalar',
       kv([
-        ['Veri tamlık skoru', isNum(comp.score) ? fx(comp.score, 0) + ' / 100 — ' + lvl : '—'],
-        ['Belirsizlik değerlendirmesi', 'Nitel. Faaliyet verisi ölçülmüş olduğundan belirsizliğin ana kaynağı '
-          + 'emisyon faktörleri ve soğutucu gaz tahminidir.']
+        ['Girdi alanı doluluk oranı', isNum(comp.score) ? fx(comp.score, 0) + ' / 100' : '—'],
+        ['Belirsizlik değerlendirmesi', 'Nitel. ' + (noDocs
+          ? 'Faaliyet verisinin fatura ve sayaç kayıtlarıyla eşleştirilmesi doğrulama aşamasına bırakılmıştır; '
+            + 'belirsizliğin ana kaynakları faaliyet verisinin kaynağı, emisyon faktörleri ve soğutucu gaz tahminidir.'
+          : 'Faaliyet verisi için kanıt belgeleri dosyadadır; belirsizliğin ana kaynağı emisyon faktörleri ve '
+            + 'soğutucu gaz tahminidir.')]
       ])
+      + '<p class="note">Doluluk oranı, hesabın istediği girdi alanlarından kaçının doldurulduğunu gösterir; '
+      + 'verinin doğruluğunu, kaynağını ya da kanıt belgesiyle desteklendiğini ÖLÇMEZ. Veri kalitesi için '
+      + 'aşağıdaki kaynak tablosuna bakınız.</p>'
       + '<h3>Veri kaynakları ve belirsizlik düzeyi</h3>'
       + table(['Veri kalemi', 'Kaynak', 'Tür', 'Belirsizlik'], src, 'q')
       + '<h3>Hesaplayıcının işaretlediği açık noktalar</h3>' + msgHtml,
@@ -281,11 +331,30 @@
         esc(M.typeLabel(r.typeId)),
         fx(r.total, 2) + ' ' + esc(M.unitShort(r.unit)),
         isNum(res.ef) ? fx(res.ef, 4) : '—',
-        esc(res.efSource || '—'),
+        esc(efSourceLabel(res.efSource)),
         t1(res.t),
         ev
       ]);
     });
+    /* Su ve atık raporlanan toplama giriyor; izlenebilirliğin amacı buysa kanıt
+       ekinde de görünmeleri gerekir. Eskiden tablo yalnız enerji satırlarını geziyordu. */
+    var ex = s.hotel.extras || {};
+    var X = root.MEASURES.extrasEf;
+    if (isNum(ex.waterM3) && ex.waterM3 > 0) {
+      rows.push(['Su temini ve atıksu', fx(ex.waterM3, 0) + ' m³', fx(X.waterKgPerM3, 2),
+        'DEFRA tabanlı katsayı — sürüm yılı teyit edilmeli',
+        t1(ex.waterM3 * X.waterKgPerM3 / 1000), '<span class="fill"></span>']);
+    }
+    if (isNum(ex.wasteLandfillT) && ex.wasteLandfillT > 0) {
+      rows.push(['Atık — düzenli depolama', fx(ex.wasteLandfillT, 1) + ' ton', fx(X.landfillKgPerT, 0),
+        'DEFRA tabanlı katsayı — sürüm yılı teyit edilmeli',
+        t1(ex.wasteLandfillT * X.landfillKgPerT / 1000), '<span class="fill"></span>']);
+    }
+    if (isNum(ex.wasteRecycledT) && ex.wasteRecycledT > 0) {
+      rows.push(['Atık — geri dönüşüm', fx(ex.wasteRecycledT, 1) + ' ton', fx(X.recycleKgPerT, 0),
+        'DEFRA tabanlı katsayı — sürüm yılı teyit edilmeli',
+        t1(ex.wasteRecycledT * X.recycleKgPerT / 1000), '<span class="fill"></span>']);
+    }
     if (!rows.length) { rows.push(['<span class="muted">Enerji satırı girilmedi.</span>', '', '', '', '', '']); }
     var docs = ['Elektrik faturaları ya da sayaç okuma kayıtları (12 ay)',
       'Doğal gaz / LPG / motorin fatura ve irsaliyeleri (12 ay)',
@@ -293,6 +362,8 @@
       'Dış çamaşırhane sözleşmesi ve dönemsel tonaj/fatura dökümü',
       'Satılan oda-gece ve doluluk raporu (ön büro / PMS çıktısı)',
       'Tesis alan dökümü: toplam kapalı alan, konuk odaları, toplantı alanı (mimari proje ya da ruhsat)',
+      'Su faturaları ya da sayaç okumaları (12 ay)',
+      'Atık bertaraf ve geri dönüşüm tartı fişleri, atık yönetimi sözleşmesi',
       'Yenilenebilir enerji sertifikaları (I-REC / YEK-G) ve tedarik sözleşmeleri',
       'Kuruluş sınırını gösteren organizasyon şeması ya da işletme sözleşmesi'];
     return clause(8, 'Kanıt eki — doğrulayıcının inceleyeceği kayıtlar',
@@ -334,12 +405,13 @@
     return clause(10, 'Sorumlu taraf beyanı ve onay',
       '<div class="assert"><p>Aşağıda imzası bulunan, <b>' + dash(I.orgName || h.name) + '</b> adına beyan ederim ki:</p>'
       + '<ul class="plain">'
-      + '<li>' + esc(per) + ' dönemini kapsayan bu sera gazı envanteri, ISO 14064-1:2018 ilkelerine (ilgililik, eksiksizlik, '
-      + 'tutarlılık, doğruluk ve şeffaflık) uygun olarak hazırlanmıştır.</li>'
+      + '<li>' + esc(per) + ' dönemini kapsayan bu sera gazı envanteri, ISO 14064-1:2018\'in rapor içeriği yapısına '
+      + 'göre hazırlanmıştır. Kategori 3, 5 ve 6 için bu dosyada veri ya da gerekçelendirilmiş hariç tutma beyanı '
+      + 'bulunmadığından envanter, standardın eksiksizlik ilkesini bu haliyle karşılamamaktadır.</li>'
       + '<li>Raporlanan toplam <b>' + t1(c.buckets.total) + ' t' + CO2E + '</b> (Kategori 1, 2 ve 4; konum bazlı) değeri, '
       + 'kuruluşun kayıtlarındaki faaliyet verilerine dayanmaktadır.</li>'
       + '<li>Beyana esas kayıtlar doğrulama ekibinin incelemesine açıktır ve talep edilen ek kanıtlar sağlanacaktır.</li>'
-      + '<li>Bilgim dahilinde beyan, önemli bir hatalı bildirim içermemektedir.</li>'
+      + '<li>Bilgim dahilinde, bu dosyada bildirilen kapsam içindeki veriler kuruluşumuzun kayıtlarıyla tutarlıdır.</li>'
       + '</ul>'
       + '<div class="sign"><div><span>Ad soyad</span><b>' + dash(I.responsibleName) + '</b></div>'
       + '<div><span>Unvan</span><b>' + dash(I.responsibleTitle) + '</b></div>'
@@ -349,7 +421,10 @@
   }
 
   // ---------------------------------------------------------------- stil
-  function css() {
+  /* Çekince her sayfada görünmeli: PDF sekiz on sayfa sürüyor ve kapak atılıp
+     ortadaki tablolar ayrı gönderildiğinde belge çekincesiz görünüyordu.
+     position:fixed, yazdırmada her sayfada tekrar eder. */
+  function css(reportId) {
     return '@page{size:A4;margin:18mm 16mm}'
       + '*{box-sizing:border-box}'
       + 'body{margin:0;background:#EFEDE6;color:#10231B;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:10.5pt;line-height:1.55}'
@@ -360,6 +435,7 @@
       + '.bar button.p{background:#B89847;border-color:#B89847;color:#1F1803}'
       + 'h1{font-size:21pt;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.02em}'
       + '.sub{margin:0 0 18px;color:#53665C;font-size:11pt}'
+      + '.sub2{display:inline-block;margin-top:6px;font-size:9pt;color:#A4352A}'
       + '.stamp{display:inline-block;border:1.5px solid #A4352A;color:#A4352A;border-radius:6px;padding:5px 12px;font-size:9pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}'
       + '.idbox{border:1px solid #D9D3C6;border-radius:10px;padding:12px 16px;margin:0 0 20px;background:#F7F5F0}'
       + '.cl{margin:0 0 20px;break-inside:avoid}'
@@ -394,7 +470,7 @@
       + '.sign b{display:block;min-height:20px;font-size:10pt;font-weight:600;margin-top:3px}'
       + 'code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8.5pt;background:#EFEDE6;padding:1px 5px;border-radius:4px}'
       + '.foot{margin-top:26px;padding-top:12px;border-top:1px solid #E6E1D7;font-size:8pt;color:#53665C;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}'
-      + '@media print{body{background:#fff}.sheet{padding:0;max-width:none}.bar{display:none}.cl{break-inside:auto}.cl h2{break-after:avoid}}';
+      + '@media print{body{background:#fff}.sheet{padding:0;max-width:none}.bar{display:none}.cl{break-inside:auto}.cl h2{break-after:avoid}.sheet::after{content:"DOĞRULANMAMIŞ — doğrulama hazırlık dosyası · ' + esc(reportId) + '";position:fixed;bottom:4mm;left:0;right:0;text-align:center;font-size:7.5pt;letter-spacing:.06em;color:#A4352A}}';
   }
 
   function toolbar() {
@@ -426,14 +502,19 @@
 
     var head = '<h1>Sera Gazı Beyanı</h1>'
       + '<p class="sub">' + esc(h.name || 'Tesis') + (h.city ? ' · ' + esc(h.city) : '')
-      + ' — ' + (isNum(h.year) ? h.year + ' raporlama yılı' : 'raporlama yılı girilmedi') + '</p>'
-      + '<div class="stamp">Doğrulanmamış — doğrulayıcı kuruluşa sunulmak üzere hazırlanmıştır</div>'
+      + ' — ' + (isNum(h.year) ? h.year + ' raporlama yılı' : 'raporlama yılı girilmedi') + '<br>'
+      + '<span class="sub2">Doğrulayıcı kuruluşa sunulmak üzere hazırlanmış beyan taslağı. '
+      + 'Doğrulanmadan önce reklam ya da müşteri iddiası olarak kullanılamaz.</span></p>'
+      + '<div class="stamp">Doğrulanmamış — doğrulama hazırlık dosyası</div>'
       + '<div class="idbox">' + kv([
-        ['Belge', 'ISO 14064-1:2018 uyumlu sera gazı beyanı ve doğrulama dosyası'],
+        ['Belge', 'ISO 14064-1:2018 Madde 9 rapor içeriğine göre düzenlenmiş doğrulama hazırlık dosyası — '
+          + 'standarda uygunluk beyanı değildir'],
         ['Belge no', esc(reportId)],
         ['Hazırlanma tarihi', dateTr(now)],
         ['Hazırlayan araç', 'Commited Turizm Karbon Hesaplayıcısı ' + esc(M.APP_VERSION)],
-        ['Doğrulama durumu', esc(M.VERIFY[h.verify] || '—')]
+        ['Bu dosyanın doğrulama durumu', '<b>Doğrulanmamıştır.</b> Bu dosya bir doğrulama görüşü değildir.'],
+        ['Tesisin beyan ettiği önceki doğrulama', esc(M.VERIFY[h.verify] || '—')
+          + ' <span class="sm">(tesis beyanı; bu dosya kapsamında kanıtlanmamıştır)</span>']
       ]) + '</div>'
       + (opts.sample ? '<p class="warn-box"><b>Örnek veri.</b> Bu dosya gösterim amaçlı örnek tesis verisiyle üretilmiştir; '
         + 'gerçek bir tesisin beyanı değildir ve doğrulamaya sunulamaz.</p>' : '');
@@ -450,7 +531,7 @@
       + '<title>ISO 14064-1 Sera Gazı Beyanı — ' + esc(h.name || 'Tesis') + '</title>'
       + '<meta name="robots" content="noindex">'
       + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..800&display=swap">'
-      + '<style>' + css() + '</style></head><body>'
+      + '<style>' + css(reportId) + '</style></head><body>'
       + (opts.toolbar === false ? '' : toolbar())
       + '<main class="sheet">' + head + body + foot + '</main></body></html>';
   }

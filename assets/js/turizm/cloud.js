@@ -268,12 +268,21 @@ async function uploadEvidence(rowId, file) {
   return true;
 }
 
+/* Silme tek yönlüdür: künye kaldırılırsa dosyaya ulaşmanın başka yolu kalmaz.
+   Bu yüzden depodan silme başarısızsa künye KORUNUR — aksi halde dosya kovada
+   öksüz kalır, kullanıcı bir daha silemez ve aydınlatma metnindeki silme sözü
+   tutulamaz. Dosya zaten yoksa künyeyi temizlemek doğrudur. */
 async function removeEvidence(rowId, path) {
-  if (S && storage) {
-    try { await S.deleteObject(S.ref(storage, path)); }
-    catch (e) { console.warn("Belge silinemedi", e); }       // künye yine de kaldırılır
+  if (!S || !storage) { T().toast("Belge silme şu an kullanılamıyor, sonra deneyin"); return; }
+  try {
+    await S.deleteObject(S.ref(storage, path));
+  } catch (e) {
+    if (e && e.code === "storage/object-not-found") { T().removeRowDoc(rowId, path); return; }
+    console.warn("Belge silinemedi", e);
+    T().toast("Belge silinemedi — listede duruyor, lütfen tekrar deneyin");
+    return;
   }
-  if (T().removeRowDoc(rowId, path)) { T().toast("Belge kaldırıldı"); }
+  if (T().removeRowDoc(rowId, path)) { T().toast("Belge silindi"); }
 }
 
 function bindEvidence() {
@@ -281,7 +290,12 @@ function bindEvidence() {
     const pick = ev.target.closest("[data-ev-pick]");
     if (pick) { const f = $("evf-" + pick.getAttribute("data-ev-pick")); if (f) f.click(); return; }
     const del = ev.target.closest("[data-ev-del]");
-    if (del) { removeEvidence(del.getAttribute("data-ev-del"), del.getAttribute("data-ev-path")); }
+    if (del) {
+      const ad = del.getAttribute("aria-label") || "Bu belge";
+      // Kalıcı silme: geri alınamaz, onay iste
+      if (!window.confirm(ad.replace(" — belgeyi kaldır", "") + "\n\nBu belge kalıcı olarak silinecek. Devam edilsin mi?")) { return; }
+      removeEvidence(del.getAttribute("data-ev-del"), del.getAttribute("data-ev-path"));
+    }
   });
   document.addEventListener("change", async (ev) => {
     const inp = ev.target.closest ? ev.target.closest("[data-ev-file]") : null;

@@ -17,14 +17,23 @@
   if (!I) { return; }
 
   I.add({
+    // ---- Üst alan rozetleri
+    "HCMI v{#} yöntemiyle hesaplar": "Calculates with the HCMI v{#} method",
+    "NZMFH kilometre taşlarıyla kıyaslar": "Benchmarks against NZMFH milestones",
+    "Yeşil Taksonomi hazırlık kontrolü": "Green Taxonomy readiness check",
+    "Yöntem ve kaynaklar": "Method and sources",
+
     // ---- Kanıt belgeleri (enerji defteri)
     "Kanıt belgeleri": "Evidence documents",
     "Belge ekle": "Add document",
     "Belgeyi kaldır": "Remove document",
-    "Fatura, sayaç okuma ya da tedarikçi yazısı — PDF, JPG, PNG; satır başına en çok {#} dosya, her biri {#} MB":
-      "Invoice, meter reading or supplier letter — PDF, JPG, PNG; up to {#} files per row, {#} MB each",
-    "Belge eklemek için ücretsiz üye olun ya da giriş yapın; belgeler yalnız sizin hesabınızda saklanır.":
-      "Register free or sign in to add documents; files are stored in your account only.",
+    "Fatura, sayaç okuma ya da tedarikçi yazısı — PDF, JPG, PNG; satır başına en çok {#} dosya, her biri {#} MB. Hesap için yalnız tüketim miktarı ve dönem gerekir; belgede çalışan adı, imza gibi gerek olmayan kişisel bilgiler varsa yüklemeden önce karartın.":
+      "Invoice, meter reading or supplier letter — PDF, JPG, PNG; up to {#} files per row, {#} MB each. The calculation needs only the quantity and the period; if the document carries personal data you don't need to share (staff names, signatures), redact it before uploading.",
+    "Belge eklemek için ücretsiz üye olun ya da giriş yapın; belgeler hesabınıza bağlı ayrı bir klasörde saklanır.":
+      "Register free or sign in to add documents; files are stored in a folder tied to your account.",
+    "Belge silindi": "Document deleted",
+    "Belge silinemedi — listede duruyor, lütfen tekrar deneyin": "Could not delete the document — it is still listed, please try again",
+    "Belge silme şu an kullanılamıyor, sonra deneyin": "Document deletion is unavailable right now, please try later",
     "Belge eklendi": "Document added",
     "Belge kaldırıldı": "Document removed",
 
@@ -39,8 +48,8 @@
     "ISO dosyasını oluştur": "Build ISO file",
     "Boş bıraktığınız alanlar belgede \"doldurulacak\" olarak görünür; doğrulayıcı zaten bunları soracaktır.":
       "Fields you leave empty appear in the document as \"to be completed\"; the verifier will ask for them anyway.",
-    "Kuruluş ve raporlama sınırları, ISO kategori dağılımı, baz yıl, yöntem ve faktör künyeleri, belirsizlik, kanıt eki ve üst yönetim imza bölümü. Beyanı imzalayıp doğrulayıcıya verirsiniz; ayrıca bir denetçi onayı gerekmez.":
-      "Organizational and reporting boundaries, the ISO category split, base year, method and factor sources, uncertainty, an evidence annex and a top-management signature block. You sign the statement and hand it to the verifier; no separate auditor approval is required.",
+    "Kuruluş ve raporlama sınırları, ISO kategori dağılımı, baz yıl, yöntem ve faktör künyeleri, belirsizlik, kanıt eki ve üst yönetim imza bölümü. Beyanı üst yönetim imzalayıp doğrulayıcı kuruluşa sunar; ayrıca bir denetçi onayı almanız gerekmez. Doğrulanmadan önce reklam ya da müşteri iddiası olarak kullanılamaz.":
+      "Organizational and reporting boundaries, the ISO category split, base year, method and factor sources, uncertainty, an evidence annex and a top-management signature block. Top management signs the statement and submits it to the verification body; no separate auditor approval is needed. It cannot be used as an advertising or customer claim before it is verified.",
     "Kuruluşun yasal unvanı": "Legal name of the organization",
     "Tesis ticari adından farklıysa yasal unvanı yazın": "Enter the legal name if it differs from the property's trading name",
     "Kuruluş sınırı yaklaşımı": "Consolidation approach",

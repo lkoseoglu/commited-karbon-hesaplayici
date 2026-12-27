@@ -49,9 +49,14 @@ hazırlanmıştır.</p>
   <li><b>Faaliyet verileri:</b> "Hesabıma kaydet" dediğinizde girdiğiniz enerji, su, atık, doluluk ve benzeri veriler ile hesaplama sonuçları.</li>
   <li><b>Kanıt belgeleri:</b> enerji defterindeki satırlara isteğe bağlı olarak eklediğiniz fatura, sayaç okuma
     ya da tedarikçi yazısı gibi dosyalar. Bu dosyaları siz yüklersiniz; yüklemek zorunlu değildir ve hesaplama
-    bunlar olmadan da çalışır. Dosyalar <b>yalnız sizin hesabınızda</b> saklanır; Commited çalışanları dahil
-    başka hiç kimse göremez. Dosyanın içinde kişisel veri bulunmaması (örneğin çalışan adı, imza) sizin
-    kontrolünüzdedir; gerek görmediğiniz bilgileri yüklemeden önce karartmanızı öneririz.</li>
+    bunlar olmadan da çalışır. Dosyalar Google Firebase Cloud Storage'da, hesabınıza bağlı ayrı bir klasörde
+    saklanır; uygulama üzerinden <b>yalnız siz</b> erişebilirsiniz ve başka bir kullanıcı klasörünüzü açamaz.
+    Commited'ın yönetim paneli dosyaların içeriğini açmaz. Bununla birlikte, hizmeti yürüten Firebase projesinin
+    yöneticisi — arıza giderme ve yasal talep hallerinde — depodaki dosyalara teknik olarak erişebilir; bu erişim
+    istisnaidir. Ayrıca yüklediğiniz dosyanın <b>adı</b> ve saklandığı yol, ölçüm kaydınızın bir parçası olarak
+    Commited yönetim panelinde görünür; bu nedenle dosya adlarında kişisel bilgi kullanmamanızı öneririz.
+    Belgenin içinde gerek olmayan kişisel bilgiler (örneğin çalışan adı, imza) varsa yüklemeden önce
+    karartmanızı öneririz.</li>
   <li><b>Hesap ve işlem güvenliği:</b> hesap kimliğiniz, giriş yöntemi (e-posta ve şifre ya da Google), e-postanızın doğrulanıp doğrulanmadığı, kayıt, giriş ve kayıt tarihleri, bu metni onayladığınız tarih. Şifreniz bizim tarafımızdan görülmez; Google Firebase tarafından şifrelenmiş olarak saklanır.</li>
 </ul>
 
@@ -83,6 +88,7 @@ sağlayıcılar verileri hizmeti sunabilmemiz için, bizim adımıza ve hizmetin
   <thead><tr><th>Hizmet sağlayıcı</th><th>Ne için</th><th>Hangi veriler</th><th>Sunucuların yeri</th></tr></thead>
   <tbody>
     <tr><td>Google (Firebase Authentication ve Cloud Firestore), Google LLC</td><td>Üyelik, giriş ve verilerinizin saklanması</td><td>Madde 2'deki tüm veriler</td><td>Yurt dışı (ABD ve Google'ın diğer veri merkezleri)</td></tr>
+    <tr><td>Google (Firebase Cloud Storage), Google LLC</td><td>Yüklediğiniz kanıt belgelerinin saklanması</td><td>Kanıt belgesi dosyaları ve dosya adları</td><td>Yurt dışı (ABD — US-EAST1)</td></tr>
     <tr><td>FormSubmit (formsubmit.co)</td><td>Yöneticiye üyelik ve giriş bildirimi e-postasının iletilmesi</td><td>Madde 4'teki bildirim bilgileri</td><td>Yurt dışı</td></tr>
     <tr><td>Google LLC (Gmail / Google Workspace)</td><td>Bildirim e-postasının Commited e-posta kutusunda saklanması</td><td>Madde 4'teki bildirim bilgileri</td><td>Yurt dışı</td></tr>
     <tr><td>GitHub (GitHub Pages) ve Squarespace</td><td>Hesaplayıcı sayfalarının yayınlanması</td><td>Sayfayı açarken tarayıcınızın gönderdiği teknik bilgiler (ör. IP adresi)</td><td>Yurt dışı</td></tr>
@@ -95,7 +101,9 @@ kurumlarıyla paylaşılabilir.</p>
 
 <h2>6. Ne kadar süre saklıyoruz?</h2>
 <p>Yüklediğiniz kanıt belgelerini istediğiniz an hesaplayıcıdaki "×" düğmesiyle silebilirsiniz; silme işlemi
-dosyayı depodan da kaldırır. Üyelik ve faaliyet verilerinizi üyeliğiniz sürdüğü sürece saklarız. Hesabınızın silinmesini istediğinizde
+dosyayı depodan kaldırır. Silme sırasında bir bağlantı ya da yetki hatası olursa dosya listenizde kalır ve
+size uyarı gösterilir; böyle bir durumda işlemi tekrarlayın. Dosya listeden kaybolduysa depodan da silinmiş
+demektir. Üyelik ve faaliyet verilerinizi üyeliğiniz sürdüğü sürece saklarız. Hesabınızın silinmesini istediğinizde
 verilerinizi sileriz; yasal saklama yükümlülüğü olan kayıtlar bu süre boyunca saklanır. Yönetici bildirim
 e-postaları, iş ilişkisinin gerektirdiği süre boyunca Commited e-posta kutusunda tutulur ve silme talebinizde
 bunlar da silinir.</p>

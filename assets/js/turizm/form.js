@@ -269,9 +269,9 @@
           accept: 'application/pdf,image/png,image/jpeg,image/webp',
           'aria-label': name + ' — kanıt belgesi seç'
         }),
-        U.h('span', { class: 'mini', text: 'Fatura, sayaç okuma ya da tedarikçi yazısı — PDF, JPG, PNG; satır başına en çok 6 dosya, her biri 10 MB' })
+        U.h('span', { class: 'mini', text: 'Fatura, sayaç okuma ya da tedarikçi yazısı — PDF, JPG, PNG; satır başına en çok 6 dosya, her biri 10 MB. Hesap için yalnız tüketim miktarı ve dönem gerekir; belgede çalışan adı, imza gibi gerek olmayan kişisel bilgiler varsa yüklemeden önce karartın.' })
       ]),
-      U.h('p', { class: 'mini only-guest', text: 'Belge eklemek için ücretsiz üye olun ya da giriş yapın; belgeler yalnız sizin hesabınızda saklanır.' })
+      U.h('p', { class: 'mini only-guest', text: 'Belge eklemek için ücretsiz üye olun ya da giriş yapın; belgeler hesabınıza bağlı ayrı bir klasörde saklanır.' })
     ]);
   }
 

@@ -36,6 +36,9 @@ a{color:var(--brand)}
 .badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
 .badge{font-size:11.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; border:1px solid var(--hero-glass-line); background:transparent; color:var(--hero-soft); border-radius:6px; padding:5px 10px}
 .badge.gold{background:var(--accent); color:var(--on-accent); border-color:var(--accent); letter-spacing:.05em}
+/* Rozetlerin yanındaki kaynak bağlantısı: rozetler bir onay işareti değil, yöntem künyesi */
+.badge-link{font-size:11.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--hero-ink); text-decoration:underline; text-underline-offset:3px; padding:5px 2px}
+.badge-link:hover{color:var(--accent)}
 .preview-flag{margin:-6px 0 0; font-size:13.5px; color:var(--hero-ink); background:var(--hero-glass); border:1px dashed var(--hero-glass-line); border-radius:10px; padding:7px 12px; width:max-content; max-width:100%}
 .preview-flag a{color:var(--accent); font-weight:700}
 

@@ -6,8 +6,8 @@
 <title>Turizm Karbon Hesaplayıcısı</title>
 <meta name="description" content="Oteller için HCMI v2.0 ile oda-gece ve toplantı başına karbon, Türkiye resmî elektrik faktörü, segment kıyası, azaltım planı ve net sıfır patikası. Acenteler için yıllık ayak izi.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..800&display=swap">
-<link rel="stylesheet" href="assets/css/theme-sea.css?v=7.0.0">
-<link rel="stylesheet" href="assets/css/turizm-app.css?v=7.0.0">
+<link rel="stylesheet" href="assets/css/theme-sea.css?v=7.1.0">
+<link rel="stylesheet" href="assets/css/turizm-app.css?v=7.1.0">
 <script>/* Tema tercihi ilk boyamadan once uygulanir; yoksa sayfa bir an yanlis temada gorunur. */
 (function(){try{var t=localStorage.getItem('commited.theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
@@ -39,12 +39,16 @@
     <p class="eyebrow"><span class="brand">cOmmited Events</span><span class="sep"> · </span>Ölçün, Kıyaslayın, Azaltın, Belgeleyin</p>
     <h1>Turizm Karbon Hesaplayıcısı</h1>
     <p class="sub">Faturalarınızı girin; oteliniz için HCMI v2.0 ile oda-gece ve toplantı başına karbonu, Türkiye'nin resmî elektrik faktörüyle hesaplayın. Segment kıyasınızı görün, azaltım planınızı kurun, net sıfır patikanızı çizin ve kurumsal müşterinin istediği beyanı tek sayfada alın.</p>
+    <!-- Rozetler bir akreditasyon ya da onay işareti değil, kullanılan yöntemin künyesidir.
+         Kurum adlarını yalın bırakmak "bu araç onaylı" izlenimi veriyordu; her biri artık
+         ne yaptığını söylüyor ve kaynaklara bağlanıyor. -->
     <div class="badges">
       <span class="badge gold">%100 Ücretsiz</span>
-      <span class="badge">HCMI v2.0 · GHG Protocol</span>
+      <span class="badge">HCMI v2.0 yöntemiyle hesaplar</span>
       <span class="badge">ETKB resmî elektrik faktörü</span>
-      <span class="badge">Net Zero Methodology for Hotels</span>
-      <span class="badge">Türkiye Yeşil Taksonomisi</span>
+      <span class="badge">NZMFH kilometre taşlarıyla kıyaslar</span>
+      <span class="badge">Yeşil Taksonomi hazırlık kontrolü</span>
+      <a class="badge-link" href="#meth">Yöntem ve kaynaklar</a>
     </div>
     <div class="acct" id="acct">
       <button class="btn acct-cta" type="button" data-auth="register">Ücretsiz üye olun</button>
@@ -646,7 +650,7 @@
       <div class="report-card iso-card no-print" id="iso-card">
         <div class="rc-main">
           <h3>ISO 14064-1 sera gazı beyanı</h3>
-          <p>Kuruluş ve raporlama sınırları, ISO kategori dağılımı, baz yıl, yöntem ve faktör künyeleri, belirsizlik, kanıt eki ve üst yönetim imza bölümü. Beyanı imzalayıp doğrulayıcıya verirsiniz; ayrıca bir denetçi onayı gerekmez.</p>
+          <p>Kuruluş ve raporlama sınırları, ISO kategori dağılımı, baz yıl, yöntem ve faktör künyeleri, belirsizlik, kanıt eki ve üst yönetim imza bölümü. Beyanı üst yönetim imzalayıp doğrulayıcı kuruluşa sunar; ayrıca bir denetçi onayı almanız gerekmez. Doğrulanmadan önce reklam ya da müşteri iddiası olarak kullanılamaz.</p>
           <p class="rc-msg" id="iso_msg" role="status"></p>
         </div>
         <div class="rc-btns">
@@ -897,33 +901,33 @@
 </div>
 
 <!-- Hesap modülleri (sıra önemli; tests/helpers/load-hcmi.mjs APP_SCRIPTS ile aynı) -->
-<script src="assets/js/hcmi-data.js?v=7.0.0"></script>
-<script src="assets/js/hcmi-engine.js?v=7.0.0"></script>
-<script src="assets/js/tr-reference.js?v=7.0.0"></script>
-<script src="assets/js/benchmarks.js?v=7.0.0"></script>
-<script src="assets/js/pathway.js?v=7.0.0"></script>
-<script src="assets/js/measures.js?v=7.0.0"></script>
-<script src="assets/js/num-input.js?v=7.0.0"></script>
+<script src="assets/js/hcmi-data.js?v=7.1.0"></script>
+<script src="assets/js/hcmi-engine.js?v=7.1.0"></script>
+<script src="assets/js/tr-reference.js?v=7.1.0"></script>
+<script src="assets/js/benchmarks.js?v=7.1.0"></script>
+<script src="assets/js/pathway.js?v=7.1.0"></script>
+<script src="assets/js/measures.js?v=7.1.0"></script>
+<script src="assets/js/num-input.js?v=7.1.0"></script>
 <!-- Dil: Türkçe / English (i18n.js katmanı + i18n-en.js sözlüğü; ?lang=en ile İngilizce açılır) -->
-<script src="assets/js/turizm/theme.js?v=7.0.0"></script>
-<script src="assets/js/turizm/i18n.js?v=7.0.0"></script>
-<script src="assets/js/turizm/i18n-en.js?v=7.0.0"></script>
-<script src="assets/js/turizm/model.js?v=7.0.0"></script>
-<script src="assets/js/turizm/compute.js?v=7.0.0"></script>
-<script src="assets/js/turizm/agency.js?v=7.0.0"></script>
-<script src="assets/js/turizm/texts.js?v=7.0.0"></script>
-<script src="assets/js/turizm/storage.js?v=7.0.0"></script>
-<script src="assets/js/turizm/report.js?v=7.0.0"></script>
-<script src="assets/js/turizm/iso14064.js?v=7.0.0"></script>
-<script src="assets/js/turizm/dashboard.js?v=7.0.0"></script>
+<script src="assets/js/turizm/theme.js?v=7.1.0"></script>
+<script src="assets/js/turizm/i18n.js?v=7.1.0"></script>
+<script src="assets/js/turizm/i18n-en.js?v=7.1.0"></script>
+<script src="assets/js/turizm/model.js?v=7.1.0"></script>
+<script src="assets/js/turizm/compute.js?v=7.1.0"></script>
+<script src="assets/js/turizm/agency.js?v=7.1.0"></script>
+<script src="assets/js/turizm/texts.js?v=7.1.0"></script>
+<script src="assets/js/turizm/storage.js?v=7.1.0"></script>
+<script src="assets/js/turizm/report.js?v=7.1.0"></script>
+<script src="assets/js/turizm/iso14064.js?v=7.1.0"></script>
+<script src="assets/js/turizm/dashboard.js?v=7.1.0"></script>
 <!-- Arayüz -->
-<script src="assets/js/turizm/ui.js?v=7.0.0"></script>
-<script src="assets/js/turizm/form.js?v=7.0.0"></script>
-<script src="assets/js/turizm/chart.js?v=7.0.0"></script>
-<script src="assets/js/turizm/render.js?v=7.0.0"></script>
-<script src="assets/js/turizm/dashboard-view.js?v=7.0.0"></script>
-<script src="assets/js/turizm/app.js?v=7.0.0"></script>
+<script src="assets/js/turizm/ui.js?v=7.1.0"></script>
+<script src="assets/js/turizm/form.js?v=7.1.0"></script>
+<script src="assets/js/turizm/chart.js?v=7.1.0"></script>
+<script src="assets/js/turizm/render.js?v=7.1.0"></script>
+<script src="assets/js/turizm/dashboard-view.js?v=7.1.0"></script>
+<script src="assets/js/turizm/app.js?v=7.1.0"></script>
 <!-- Üyelik ve bulut kaydı (Firebase; yüklenemezse hesaplayıcı üyeliksiz çalışır) -->
-<script type="module" src="assets/js/turizm/cloud.js?v=7.0.0"></script>
+<script type="module" src="assets/js/turizm/cloud.js?v=7.1.0"></script>
 </body>
 </html>
