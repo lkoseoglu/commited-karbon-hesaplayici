@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Commited Turizm Karbon Hesaplayıcısı — Firebase Storage güvenlik kuralları
+//
+// KAPSAM: enerji defterindeki satırlara iliştirilen kanıt belgeleri
+//         (fatura, sayaç okuma, tedarikçi yazısı).
+// YOL:    turizm/{uid}/{rowId}/{dosya}
+//
+// KARAR: belgeler YALNIZ tesisin kendi hesabında görünür. Commited yönetim
+// paneli bu dosyaları okumaz; faturalar kişisel veri taşıyabildiği için
+// erişim bilerek dar tutulmuştur. Yönetim panelinin de görmesi istenirse
+// aşağıdaki isAdmin() okuma satırının yorumu kaldırılır — ama bu, işlenen
+// veri kapsamını değiştirir ve turizm aydınlatma metninin güncellenmesini
+// gerektirir.
+//
+// Yayma: firebase deploy --only storage
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /turizm/{uid}/{rowId}/{file} {
+      allow read: if isOwner(uid);
+      // write = yükleme, değiştirme ve silme.
+      // Silmede request.resource null gelir; boyut/tür sınırı yalnız yüklemede işler.
+      allow write: if isOwner(uid)
+        && (request.resource == null || (
+             request.resource.size < 10 * 1024 * 1024
+             && request.resource.contentType.matches('application/pdf|image/png|image/jpeg|image/webp')
+           ));
+    }
+
+    // Yönetim paneline okuma izni vermek isterseniz bu satırı açın:
+    // match /turizm/{uid}/{rowId}/{file} { allow read: if isAdmin(); }
+
+    // Başka hiçbir yola erişim yok.
+    match /{allPaths=**} { allow read, write: if false; }
+
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['levent.koseoglu@commited.app'];
+    }
+  }
+}

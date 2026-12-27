@@ -97,7 +97,7 @@
   // ------------------------------------------------------------------ olaylar
   function onInput(ev) {
     var t = ev.target;
-    if (!t.matches || !t.matches('input[data-bind]')) { return; }
+    if (!t.matches || !t.matches('input[data-bind], textarea[data-bind]')) { return; }
     var type = t.getAttribute('data-type');
     if (type === 'bool' || type === 'radio') { return; }
     var r = parseFor(t);
@@ -109,7 +109,7 @@
 
   function onBlur(ev) {
     var t = ev.target;
-    if (!t.matches || !t.matches('input[data-bind]')) { return; }
+    if (!t.matches || !t.matches('input[data-bind], textarea[data-bind]')) { return; }
     var type = t.getAttribute('data-type');
     if (type === 'text') {
       var tv = t.value.trim();
@@ -236,6 +236,45 @@
       U.h('div', { class: 'inwrap' }, wrapKids)
     ]);
   }
+  /* ---------------------------------------------------------------- kanıt belgeleri
+     Satıra iliştirilen fatura / sayaç okuma / tedarikçi yazısı. Dosyanın kendisini
+     cloud.js Firebase Storage'a yükler; burada yalnız liste çizilir.
+     Yükleme düğmesi yalnız üye girişi yapılmışken görünür (govde .signed-in). */
+  function fileSize(b) {
+    if (typeof b !== 'number' || !isFinite(b) || b <= 0) { return ''; }
+    return b < 1024 * 1024 ? Math.round(b / 1024) + ' KB' : (Math.round(b / 1024 / 102.4) / 10) + ' MB';
+  }
+  function evidenceBlock(r, id, name) {
+    var docs = Array.isArray(r.docs) ? r.docs : [];
+    var items = docs.map(function (d) {
+      return U.h('li', { class: 'ev-item' }, [
+        U.h('span', { class: 'ev-name', title: d.name, text: d.name }),
+        U.h('span', { class: 'ev-size', text: fileSize(d.size) }),
+        U.h('button', {
+          type: 'button', class: 'ibtn del xs', 'data-ev-del': id, 'data-ev-path': d.path,
+          title: 'Belgeyi kaldır', 'aria-label': d.name + ' — belgeyi kaldır'
+        }, [U.h('span', { 'aria-hidden': 'true', text: '×' })])
+      ]);
+    });
+    return U.h('div', { class: 'ev' }, [
+      U.h('p', { class: 'ev-h' }, [
+        U.h('b', { text: 'Kanıt belgeleri' }),
+        U.h('span', { class: 'mini', text: docs.length ? ' · ' + docs.length + ' belge' : ' · yok' })
+      ]),
+      items.length ? U.h('ul', { class: 'ev-list' }, items) : null,
+      U.h('div', { class: 'ev-add only-signed' }, [
+        U.h('button', { type: 'button', class: 'btn sm ghost', 'data-ev-pick': id, text: 'Belge ekle' }),
+        U.h('input', {
+          type: 'file', class: 'sr-only', id: 'evf-' + id, 'data-ev-file': id, multiple: true,
+          accept: 'application/pdf,image/png,image/jpeg,image/webp',
+          'aria-label': name + ' — kanıt belgesi seç'
+        }),
+        U.h('span', { class: 'mini', text: 'Fatura, sayaç okuma ya da tedarikçi yazısı — PDF, JPG, PNG; satır başına en çok 6 dosya, her biri 10 MB' })
+      ]),
+      U.h('p', { class: 'mini only-guest', text: 'Belge eklemek için ücretsiz üye olun ya da giriş yapın; belgeler yalnız sizin hesabınızda saklanır.' })
+    ]);
+  }
+
   function options(sel, list, value) {
     U.clear(sel);
     list.forEach(function (o) { sel.appendChild(U.h('option', { value: o.value, text: o.label, selected: String(o.value) === String(value) })); });
@@ -289,7 +328,8 @@
       (t && t.stationary && HEAT_GROUPS[t.group]) ? U.h('label', { class: 'chk sm' }, [
         U.h('input', { type: 'checkbox', 'data-heating': String(i), checked: isHeating(r) }),
         U.h('span', { text: 'Isıtma ve sıcak suda kullanılıyor (ısıtma önlemleri bu yakıtı da azaltır)' })
-      ]) : null
+      ]) : null,
+      evidenceBlock(r, id, name)
     ]);
 
     return U.h('div', { class: 'lrow', id: 'row-' + id, 'data-row': String(i), 'data-type-id': r.typeId }, [
@@ -453,6 +493,10 @@
     options(U.el('h_segment'), root.BENCH.segments.map(function (s) { return { value: s.id, label: s.tr }; }), 'resort5');
     options(U.el('h_verify'), Object.keys(M.VERIFY).map(function (k) { return { value: k, label: M.VERIFY[k] }; }), 'none');
     options(U.el('h_country'), M.countryOptions(), 'Turkey');
+    // ISO 14064-1 künye listeleri
+    options(U.el('iso_cons'), Object.keys(M.ISO_CONSOLIDATION).map(function (k) { return { value: k, label: M.ISO_CONSOLIDATION[k] }; }), 'operational');
+    options(U.el('iso_gwp'), Object.keys(M.ISO_GWP).map(function (k) { return { value: k, label: M.ISO_GWP[k] }; }), 'ar6');
+    options(U.el('iso_assur'), Object.keys(M.ISO_ASSURANCE).map(function (k) { return { value: k, label: M.ISO_ASSURANCE[k] }; }), 'limited');
     renderSplit();
     renderMeasures();
     renderTaxonomy();

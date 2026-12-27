@@ -27,7 +27,7 @@
   var NS = root.TURIZM = root.TURIZM || {};
   var SCHEMA = 'commited.turizm.state/2';
   var SCHEMA_PREFIX = 'commited.turizm.state/';
-  var APP_VERSION = '6.5.0';
+  var APP_VERSION = '7.0.0';
 
   // ------------------------------------------------------------------ sabitler
   var SEGMENTS = ['resort5', 'lux', 's5', 's4', 's3', 'limited'];          // benchmarks.js kimlikleri
@@ -42,7 +42,35 @@
   var PRIVATE_METHODS = ['actual', 'share'];
   var AGENCY_SEG_IDS = ['lux', 's5', 's4', 's3', 'limited'];
   var AGENCY_FIELDS = ['paket', 'yolcu', 'icucus', 'kisadis', 'uzundis', 'otobus', 'transfer', 'gece', 'ofis'];
-  var LIMITS = { energyRows: 24, marketRows: 2, laundryItems: 3, refrigerantRows: 12, text: 120 };
+  /* ---------------------------------------------------------------- ISO 14064-1:2018
+     Doğrulayıcı dosyası için gereken künye alanları. Değerler hesaba girmez;
+     yalnız raporun beyan bölümünde görünür ve doğrulayıcının aradığı
+     "nasıl kurgulandı" sorularını yanıtlar. */
+  var ISO_CONSOLIDATION = {
+    operational: 'Operasyonel kontrol',
+    financial: 'Finansal kontrol',
+    equity: 'Hisse payı'
+  };
+  var ISO_GWP = {
+    ar6: 'IPCC AR6 (2021), 100 yıllık KIP',
+    ar5: 'IPCC AR5 (2013), 100 yıllık KIP',
+    ar4: 'IPCC AR4 (2007), 100 yıllık KIP'
+  };
+  var ISO_ASSURANCE = {
+    limited: 'Sınırlı güvence',
+    reasonable: 'Makul güvence'
+  };
+  function emptyIso() {
+    return {
+      orgName: '', siteAddress: '', consolidation: 'operational',
+      baseYear: null, baseYearReason: '', gwp: 'ar6',
+      assurance: 'limited', materialityPct: 5,
+      intendedUser: '', exclusions: '',
+      responsibleName: '', responsibleTitle: '', contactEmail: ''
+    };
+  }
+
+  var LIMITS = { energyRows: 24, marketRows: 2, laundryItems: 3, refrigerantRows: 12, text: 120, longText: 700, rowDocs: 6 };
 
   // Boş formda hazır gelen enerji satırları (eski sayfadaki alanların karşılığı) ve gösterge fiyatlar.
   // Fiyat, satırın kendi birimi başına TL'dir; yalnız azaltım önlemlerinin TL tasarrufu için kullanılır.
@@ -162,13 +190,41 @@
     return x.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, LIMITS.text);
   }
   function oneOf(v, list, def) { return list.indexOf(v) >= 0 ? v : def; }
+  /* Doğrulayıcıya gidecek gerekçe/hariç tutma alanları tek satırdan uzundur; satır sonları korunur. */
+  function longText(x) {
+    if (typeof x !== 'string') { return ''; }
+    return x.replace(/[\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/g, ' ').replace(/\r/g, '').trim().slice(0, LIMITS.longText);
+  }
   function round(x, d) { var p = Math.pow(10, d); return Math.round(x * p) / p; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   // ------------------------------------------------------------------ boş durum
+  /** Satıra belge künyesi ekler / çıkarır. Dosyanın kendisini cloud.js taşır. */
+  function addRowDoc(s, rowId, meta) {
+    var row = (s.hotel.energy || []).filter(function (r) { return r.id === rowId; })[0];
+    var d = normRowDoc(meta);
+    if (!row || !d) { return null; }
+    if (!Array.isArray(row.docs)) { row.docs = []; }
+    if (row.docs.length >= LIMITS.rowDocs) { return null; }
+    if (row.docs.some(function (x) { return x.path === d.path; })) { return d; }
+    row.docs.push(d);
+    return d;
+  }
+  function removeRowDoc(s, rowId, path) {
+    var row = (s.hotel.energy || []).filter(function (r) { return r.id === rowId; })[0];
+    if (!row || !Array.isArray(row.docs)) { return false; }
+    var before = row.docs.length;
+    row.docs = row.docs.filter(function (x) { return x.path !== path; });
+    return row.docs.length !== before;
+  }
+  /** Bütün satırlardaki belge sayısı — veri kalitesi ve ISO ekinde kullanılır. */
+  function rowDocCount(s) {
+    return (s.hotel.energy || []).reduce(function (n, r) { return n + ((r.docs && r.docs.length) || 0); }, 0);
+  }
+
   function energyRow(typeId, unit, id, price) {
     return { id: id, typeId: typeId, unit: unit, total: null, price: price === undefined ? null : price,
-             privateActual: null, efMode: 'default', manualEf: null, heating: null };
+             privateActual: null, efMode: 'default', manualEf: null, heating: null, docs: [] };
   }
 
   function emptyAgency() {
@@ -202,7 +258,8 @@
       measures: [],
       netZero: { start: null, done: 2030 },
       taxonomy: {},
-      event: { m2: null, hours: null, guests: null, nights: null }
+      event: { m2: null, hours: null, guests: null, nights: null },
+      iso: emptyIso()
     };
   }
 
@@ -211,6 +268,14 @@
   }
 
   // ------------------------------------------------------------------ normalize
+  /* Satıra iliştirilen kanıt belgesinin KÜNYESİ. Dosyanın kendisi Firebase
+     Storage'dadır; burada yalnız adı, boyutu ve depodaki yolu durur. */
+  function normRowDoc(d) {
+    if (!d || typeof d !== 'object') { return null; }
+    var name = text(d.name), path = longText(d.path);
+    if (!name || !path) { return null; }
+    return { name: name, size: num(d.size), path: path, at: text(d.at) };
+  }
   function normEnergyRow(r) {
     if (!r || typeof r !== 'object') { return null; }
     var t = index().byId[r.typeId]; if (!t) { return null; }
@@ -220,7 +285,8 @@
       unit: t.kwhPerUnit[r.unit] !== undefined ? r.unit : t.defaultUnit,
       total: num(r.total), price: num(r.price), privateActual: num(r.privateActual),
       efMode: r.efMode === 'manual' ? 'manual' : 'default', manualEf: num(r.manualEf),
-      heating: r.heating === true ? true : (r.heating === false ? false : null)
+      heating: r.heating === true ? true : (r.heating === false ? false : null),
+      docs: Array.isArray(r.docs) ? r.docs.slice(0, LIMITS.rowDocs).map(normRowDoc).filter(Boolean) : []
     };
   }
   function normLaundryItem(it) {
@@ -320,6 +386,17 @@
     TAXONOMY.forEach(function (t) { if (tx[t.id] === true) { o.taxonomy[t.id] = true; } });
     var ev = h.event || {};
     o.event = { m2: num(ev.m2), hours: num(ev.hours), guests: num(ev.guests), nights: num(ev.nights) };
+    var iso = h.iso || {}, oi = o.iso;
+    oi.orgName = text(iso.orgName); oi.siteAddress = text(iso.siteAddress);
+    oi.consolidation = oneOf(iso.consolidation, Object.keys(ISO_CONSOLIDATION), 'operational');
+    oi.baseYear = year(iso.baseYear); oi.baseYearReason = longText(iso.baseYearReason);
+    oi.gwp = oneOf(iso.gwp, Object.keys(ISO_GWP), 'ar6');
+    oi.assurance = oneOf(iso.assurance, Object.keys(ISO_ASSURANCE), 'limited');
+    var mp = num(iso.materialityPct);
+    oi.materialityPct = (mp !== null && mp > 0 && mp <= 100) ? mp : 5;
+    oi.intendedUser = text(iso.intendedUser); oi.exclusions = longText(iso.exclusions);
+    oi.responsibleName = text(iso.responsibleName); oi.responsibleTitle = text(iso.responsibleTitle);
+    oi.contactEmail = text(iso.contactEmail);
 
     s.agency = normalizeAgency(raw.agency);
     s.options = { saveLocal: !!(raw.options && raw.options.saveLocal === true) };
@@ -720,6 +797,7 @@
     version: APP_VERSION,
     SCHEMA: SCHEMA, APP_VERSION: APP_VERSION, LIMITS: LIMITS,
     SEGMENTS: SEGMENTS, VERIFY: VERIFY, TAXONOMY: TAXONOMY, CONNECTIONS: CONNECTIONS,
+    ISO_CONSOLIDATION: ISO_CONSOLIDATION, ISO_GWP: ISO_GWP, ISO_ASSURANCE: ISO_ASSURANCE, emptyIso: emptyIso,
     AGENCY_SEG_IDS: AGENCY_SEG_IDS, AGENCY_FIELDS: AGENCY_FIELDS,
     DEFAULT_ROWS: DEFAULT_ROWS, DEFAULT_PRICES: DEFAULT_PRICES, DEFAULT_PV_COST: DEFAULT_PV_COST,
     LEGACY_EXAMPLE: LEGACY_EXAMPLE, SAMPLE_NAMES: SAMPLE_NAMES, isSampleName: isSampleName, ESG_FIELDS: ESG_FIELDS, EXAMPLE_ESG: EXAMPLE_ESG, LOGO_MAX_CHARS: LOGO_MAX_CHARS,
@@ -729,6 +807,7 @@
     isEmpty: isEmpty, hotelIsEmpty: hotelIsEmpty, agencyIsEmpty: agencyIsEmpty,
     exampleState: exampleState, applyExample: applyExample,
     addEnergyRow: addEnergyRow, setRowType: setRowType, setRowUnit: setRowUnit, nextRowId: nextRowId,
+    addRowDoc: addRowDoc, removeRowDoc: removeRowDoc, rowDocCount: rowDocCount,
     addMarket: addMarket, addRefrigerant: addRefrigerant,
     addLaundryItem: addLaundryItem, setLaundryItemUnit: setLaundryItemUnit, setLaundryItemType: setLaundryItemType,
     getPath: getPath, setPath: setPath,

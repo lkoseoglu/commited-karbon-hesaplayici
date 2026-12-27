@@ -6,8 +6,10 @@
 <title>Turizm Karbon Hesaplayıcısı</title>
 <meta name="description" content="Oteller için HCMI v2.0 ile oda-gece ve toplantı başına karbon, Türkiye resmî elektrik faktörü, segment kıyası, azaltım planı ve net sıfır patikası. Acenteler için yıllık ayak izi.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..800&display=swap">
-<link rel="stylesheet" href="assets/css/theme-sea.css?v=6.5.0">
-<link rel="stylesheet" href="assets/css/turizm-app.css?v=6.5.0">
+<link rel="stylesheet" href="assets/css/theme-sea.css?v=7.0.0">
+<link rel="stylesheet" href="assets/css/turizm-app.css?v=7.0.0">
+<script>/* Tema tercihi ilk boyamadan once uygulanir; yoksa sayfa bir an yanlis temada gorunur. */
+(function(){try{var t=localStorage.getItem('commited.theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
 <!-- =====================================================================
@@ -24,9 +26,15 @@
       <a href="turizm-karbon-hesaplayici.html" aria-current="page" data-self-link><span class="cm-lg">Turizm Karbon Hesaplayıcı</span><span class="cm-sm">Turizm</span></a>
       <a href="kapsam3-karbon-hesaplayici.html"><span class="cm-lg">Kapsam 3 Karbon Hesaplayıcı</span><span class="cm-sm">Kapsam 3</span></a>
     </nav>
-    <div class="lang-sw no-print" role="group" aria-label="Dil / Language" translate="no">
-      <button type="button" data-lang="tr" lang="tr" aria-pressed="true">Türkçe</button>
-      <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+    <div class="hero-tools no-print">
+      <div class="theme-sw" role="group" aria-label="Tema">
+        <button type="button" data-theme-set="light" aria-pressed="false">Açık</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Koyu</button>
+      </div>
+      <div class="lang-sw" role="group" aria-label="Dil / Language" translate="no">
+        <button type="button" data-lang="tr" lang="tr" aria-pressed="true">Türkçe</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+      </div>
     </div>
     <p class="eyebrow"><span class="brand">cOmmited Events</span><span class="sep"> · </span>Ölçün, Kıyaslayın, Azaltın, Belgeleyin</p>
     <h1>Turizm Karbon Hesaplayıcısı</h1>
@@ -588,6 +596,64 @@
         <p class="mini">Metodoloji: HCMI v2.0 · GHG Protocol Kurumsal Standart. Değerler 12 aylık tüketim verisinden hesaplanmıştır ve dengeleme öncesi brüt emisyonu gösterir. Reklam ve pazarlama iddiası için bağımsız doğrulama önerilir.</p>
       </article>
 
+      <!-- ISO 14064-1 doğrulama dosyası: künye alanları + belge üretimi.
+           Alanlar hesaba girmez; yalnız doğrulayıcının aradığı "nasıl kurgulandı"
+           sorularını belgede yanıtlar. -->
+      <details class="fs fs-fold iso-fold" id="fs-iso">
+        <summary>ISO 14064-1 doğrulama dosyası — künye bilgileri</summary>
+        <div class="fold-in">
+          <p class="mini">Boş bıraktığınız alanlar belgede "doldurulacak" olarak görünür; doğrulayıcı zaten bunları soracaktır.</p>
+
+          <div class="grid">
+            <div class="f"><label for="iso_org">Kuruluşun yasal unvanı</label>
+              <div class="inwrap"><input id="iso_org" type="text" data-bind="hotel.iso.orgName" data-type="text" placeholder="ör. Örnek Turizm A.Ş." maxlength="120"></div>
+              <span class="hint">Tesis ticari adından farklıysa yasal unvanı yazın</span></div>
+            <div class="f"><label for="iso_addr">Tesis adresi</label>
+              <div class="inwrap"><input id="iso_addr" type="text" data-bind="hotel.iso.siteAddress" data-type="text" placeholder="ör. Bodrum / Muğla" maxlength="120"></div></div>
+            <div class="f"><label for="iso_cons">Kuruluş sınırı yaklaşımı</label>
+              <div class="inwrap"><select id="iso_cons" data-bind="hotel.iso.consolidation" data-type="select"></select></div>
+              <span class="hint">Envanterin hangi birimleri kapsadığını belirler (Madde 5.1)</span></div>
+            <div class="f"><label for="iso_base">Baz yıl</label>
+              <div class="inwrap"><input id="iso_base" type="text" data-bind="hotel.iso.baseYear" data-type="year" inputmode="numeric" placeholder="ör. 2024" maxlength="4"></div>
+              <span class="hint">Azaltımın ölçüleceği başlangıç yılı</span></div>
+            <div class="f"><label for="iso_gwp">Küresel ısınma potansiyeli kaynağı</label>
+              <div class="inwrap"><select id="iso_gwp" data-bind="hotel.iso.gwp" data-type="select"></select></div></div>
+            <div class="f"><label for="iso_assur">Talep edilen güvence seviyesi</label>
+              <div class="inwrap"><select id="iso_assur" data-bind="hotel.iso.assurance" data-type="select"></select></div>
+              <span class="hint">Sınırlı güvence daha hızlı ve ucuzdur; makul güvence daha derin inceleme ister</span></div>
+            <div class="f"><label for="iso_mat">Önemlilik eşiği</label>
+              <div class="inwrap"><input id="iso_mat" type="text" data-bind="hotel.iso.materialityPct" data-type="num" inputmode="decimal" placeholder="5"><span class="unit">%</span></div>
+              <span class="hint">Sektörde olağan değer %5</span></div>
+            <div class="f"><label for="iso_user">Hedeflenen kullanıcı</label>
+              <div class="inwrap"><input id="iso_user" type="text" data-bind="hotel.iso.intendedUser" data-type="text" placeholder="ör. kurumsal müşteriler" maxlength="120"></div></div>
+            <div class="f"><label for="iso_resp">Sorumlu taraf — ad soyad</label>
+              <div class="inwrap"><input id="iso_resp" type="text" data-bind="hotel.iso.responsibleName" data-type="text" placeholder="ör. Ayşe Yılmaz" maxlength="120"></div>
+              <span class="hint">Beyanı imzalayacak üst yönetim yetkilisi</span></div>
+            <div class="f"><label for="iso_title">Sorumlu taraf — unvan</label>
+              <div class="inwrap"><input id="iso_title" type="text" data-bind="hotel.iso.responsibleTitle" data-type="text" placeholder="ör. Genel Müdür" maxlength="120"></div></div>
+            <div class="f"><label for="iso_mail">İletişim e-postası</label>
+              <div class="inwrap"><input id="iso_mail" type="text" data-bind="hotel.iso.contactEmail" data-type="text" placeholder="ör. surdurulebilirlik@otel.com" maxlength="120"></div></div>
+          </div>
+
+          <div class="f"><label for="iso_basewhy">Baz yıl seçim gerekçesi</label>
+            <div class="inwrap"><textarea id="iso_basewhy" data-bind="hotel.iso.baseYearReason" data-type="text" rows="2" maxlength="700" placeholder="ör. 2024, tesiste 12 aylık kesintisiz fatura verisinin bulunduğu ilk yıldır." data-en-placeholder="e.g. 2024 is the first year with 12 months of uninterrupted billing data for the property."></textarea></div></div>
+          <div class="f"><label for="iso_excl">Hariç tutulan birimler ve gerekçesi</label>
+            <div class="inwrap"><textarea id="iso_excl" data-bind="hotel.iso.exclusions" data-type="text" rows="2" maxlength="700" placeholder="ör. Kiracı tarafından işletilen plaj restoranı; operasyonel kontrol tesiste değildir." data-en-placeholder="e.g. The beach restaurant run by a tenant; the property does not hold operational control."></textarea></div>
+            <span class="hint">Standart, hariç tutmanın gerekçesiyle birlikte yazılmasını ister</span></div>
+        </div>
+      </details>
+
+      <div class="report-card iso-card no-print" id="iso-card">
+        <div class="rc-main">
+          <h3>ISO 14064-1 sera gazı beyanı</h3>
+          <p>Kuruluş ve raporlama sınırları, ISO kategori dağılımı, baz yıl, yöntem ve faktör künyeleri, belirsizlik, kanıt eki ve üst yönetim imza bölümü. Beyanı imzalayıp doğrulayıcıya verirsiniz; ayrıca bir denetçi onayı gerekmez.</p>
+          <p class="rc-msg" id="iso_msg" role="status"></p>
+        </div>
+        <div class="rc-btns">
+          <button class="btn accent" id="btn-iso" type="button">ISO dosyasını oluştur</button>
+        </div>
+      </div>
+
       <div class="notice" id="claims_note">
         <b>Bu sonuçları misafirlere nasıl anlatabilirsiniz? (AB 2024/825)</b>
         <ul class="claims">
@@ -831,31 +897,33 @@
 </div>
 
 <!-- Hesap modülleri (sıra önemli; tests/helpers/load-hcmi.mjs APP_SCRIPTS ile aynı) -->
-<script src="assets/js/hcmi-data.js?v=6.5.0"></script>
-<script src="assets/js/hcmi-engine.js?v=6.5.0"></script>
-<script src="assets/js/tr-reference.js?v=6.5.0"></script>
-<script src="assets/js/benchmarks.js?v=6.5.0"></script>
-<script src="assets/js/pathway.js?v=6.5.0"></script>
-<script src="assets/js/measures.js?v=6.5.0"></script>
-<script src="assets/js/num-input.js?v=6.5.0"></script>
+<script src="assets/js/hcmi-data.js?v=7.0.0"></script>
+<script src="assets/js/hcmi-engine.js?v=7.0.0"></script>
+<script src="assets/js/tr-reference.js?v=7.0.0"></script>
+<script src="assets/js/benchmarks.js?v=7.0.0"></script>
+<script src="assets/js/pathway.js?v=7.0.0"></script>
+<script src="assets/js/measures.js?v=7.0.0"></script>
+<script src="assets/js/num-input.js?v=7.0.0"></script>
 <!-- Dil: Türkçe / English (i18n.js katmanı + i18n-en.js sözlüğü; ?lang=en ile İngilizce açılır) -->
-<script src="assets/js/turizm/i18n.js?v=6.5.0"></script>
-<script src="assets/js/turizm/i18n-en.js?v=6.5.0"></script>
-<script src="assets/js/turizm/model.js?v=6.5.0"></script>
-<script src="assets/js/turizm/compute.js?v=6.5.0"></script>
-<script src="assets/js/turizm/agency.js?v=6.5.0"></script>
-<script src="assets/js/turizm/texts.js?v=6.5.0"></script>
-<script src="assets/js/turizm/storage.js?v=6.5.0"></script>
-<script src="assets/js/turizm/report.js?v=6.5.0"></script>
-<script src="assets/js/turizm/dashboard.js?v=6.5.0"></script>
+<script src="assets/js/turizm/theme.js?v=7.0.0"></script>
+<script src="assets/js/turizm/i18n.js?v=7.0.0"></script>
+<script src="assets/js/turizm/i18n-en.js?v=7.0.0"></script>
+<script src="assets/js/turizm/model.js?v=7.0.0"></script>
+<script src="assets/js/turizm/compute.js?v=7.0.0"></script>
+<script src="assets/js/turizm/agency.js?v=7.0.0"></script>
+<script src="assets/js/turizm/texts.js?v=7.0.0"></script>
+<script src="assets/js/turizm/storage.js?v=7.0.0"></script>
+<script src="assets/js/turizm/report.js?v=7.0.0"></script>
+<script src="assets/js/turizm/iso14064.js?v=7.0.0"></script>
+<script src="assets/js/turizm/dashboard.js?v=7.0.0"></script>
 <!-- Arayüz -->
-<script src="assets/js/turizm/ui.js?v=6.5.0"></script>
-<script src="assets/js/turizm/form.js?v=6.5.0"></script>
-<script src="assets/js/turizm/chart.js?v=6.5.0"></script>
-<script src="assets/js/turizm/render.js?v=6.5.0"></script>
-<script src="assets/js/turizm/dashboard-view.js?v=6.5.0"></script>
-<script src="assets/js/turizm/app.js?v=6.5.0"></script>
+<script src="assets/js/turizm/ui.js?v=7.0.0"></script>
+<script src="assets/js/turizm/form.js?v=7.0.0"></script>
+<script src="assets/js/turizm/chart.js?v=7.0.0"></script>
+<script src="assets/js/turizm/render.js?v=7.0.0"></script>
+<script src="assets/js/turizm/dashboard-view.js?v=7.0.0"></script>
+<script src="assets/js/turizm/app.js?v=7.0.0"></script>
 <!-- Üyelik ve bulut kaydı (Firebase; yüklenemezse hesaplayıcı üyeliksiz çalışır) -->
-<script type="module" src="assets/js/turizm/cloud.js?v=6.5.0"></script>
+<script type="module" src="assets/js/turizm/cloud.js?v=7.0.0"></script>
 </body>
 </html>

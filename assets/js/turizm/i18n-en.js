@@ -17,6 +17,63 @@
   if (!I) { return; }
 
   I.add({
+    // ---- Kanıt belgeleri (enerji defteri)
+    "Kanıt belgeleri": "Evidence documents",
+    "Belge ekle": "Add document",
+    "Belgeyi kaldır": "Remove document",
+    "Fatura, sayaç okuma ya da tedarikçi yazısı — PDF, JPG, PNG; satır başına en çok {#} dosya, her biri {#} MB":
+      "Invoice, meter reading or supplier letter — PDF, JPG, PNG; up to {#} files per row, {#} MB each",
+    "Belge eklemek için ücretsiz üye olun ya da giriş yapın; belgeler yalnız sizin hesabınızda saklanır.":
+      "Register free or sign in to add documents; files are stored in your account only.",
+    "Belge eklendi": "Document added",
+    "Belge kaldırıldı": "Document removed",
+
+    // ---- Tema anahtarı
+    "Tema": "Theme",
+    "Açık": "Light",
+    "Koyu": "Dark",
+
+    // ---- ISO 14064-1 doğrulama dosyası (adım 5)
+    "ISO {#}{#} doğrulama dosyası — künye bilgileri": "ISO {#}-{#} verification file — reporting particulars",
+    "ISO {#}{#} sera gazı beyanı": "ISO {#}-{#} GHG statement",
+    "ISO dosyasını oluştur": "Build ISO file",
+    "Boş bıraktığınız alanlar belgede \"doldurulacak\" olarak görünür; doğrulayıcı zaten bunları soracaktır.":
+      "Fields you leave empty appear in the document as \"to be completed\"; the verifier will ask for them anyway.",
+    "Kuruluş ve raporlama sınırları, ISO kategori dağılımı, baz yıl, yöntem ve faktör künyeleri, belirsizlik, kanıt eki ve üst yönetim imza bölümü. Beyanı imzalayıp doğrulayıcıya verirsiniz; ayrıca bir denetçi onayı gerekmez.":
+      "Organizational and reporting boundaries, the ISO category split, base year, method and factor sources, uncertainty, an evidence annex and a top-management signature block. You sign the statement and hand it to the verifier; no separate auditor approval is required.",
+    "Kuruluşun yasal unvanı": "Legal name of the organization",
+    "Tesis ticari adından farklıysa yasal unvanı yazın": "Enter the legal name if it differs from the property's trading name",
+    "Kuruluş sınırı yaklaşımı": "Consolidation approach",
+    "Envanterin hangi birimleri kapsadığını belirler (Madde {#})": "Determines which units the inventory covers (Clause {#})",
+    "Operasyonel kontrol": "Operational control",
+    "Finansal kontrol": "Financial control",
+    "Hisse payı": "Equity share",
+    "Baz yıl": "Base year",
+    "Azaltımın ölçüleceği başlangıç yılı": "The starting year against which reductions are measured",
+    "Baz yıl seçim gerekçesi": "Reason for the base year choice",
+    "Küresel ısınma potansiyeli kaynağı": "Global warming potential source",
+    "IPCC AR{#} ({#}), {#} yıllık KIP": "IPCC AR{#} ({#}), {#}-year GWP",
+    "Talep edilen güvence seviyesi": "Requested assurance level",
+    "Sınırlı güvence": "Limited assurance",
+    "Makul güvence": "Reasonable assurance",
+    "Sınırlı güvence daha hızlı ve ucuzdur; makul güvence daha derin inceleme ister":
+      "Limited assurance is faster and cheaper; reasonable assurance requires deeper examination",
+    "Önemlilik eşiği": "Materiality threshold",
+    "Sektörde olağan değer {#}": "{#} is the usual value in this sector",
+    "Hedeflenen kullanıcı": "Intended user",
+    "Hariç tutulan birimler ve gerekçesi": "Excluded units and the reason",
+    "Standart, hariç tutmanın gerekçesiyle birlikte yazılmasını ister": "The standard requires every exclusion to be stated with its justification",
+    "Beyanı imzalayacak üst yönetim yetkilisi": "The senior manager who will sign the statement",
+    "İletişim e-postası": "Contact email",
+    "ör. Örnek Turizm A.Ş.": "e.g. Example Tourism Inc.",
+    "ör. Bodrum / Muğla": "e.g. Bodrum / Muğla",
+    "ör. Ayşe Yılmaz": "e.g. Jane Smith",
+    "ör. Genel Müdür": "e.g. General Manager",
+    "ör. surdurulebilirlik@otel.com": "e.g. sustainability@hotel.com",
+    "ör. kurumsal müşteriler": "e.g. corporate clients"
+  });
+
+  I.add({
     // ---- Üst alan, sekmeler, adım 1 (tesis, alanlar, enerji defteri, birimler)
     "Karbon hesaplayıcıları": "Carbon calculators",
     "Turizm Karbon Hesaplayıcı": "Tourism Carbon Calculator",
@@ -1703,6 +1760,8 @@
     { re: /^(.+) — birim fiyat, TL \/ (.+)$/, to: function (m, a, u) { return tr(a) + ' — unit price, TRY / ' + tr(u); } },
     { re: /^(.+) — ayrıntılar$/, to: function (m, a) { return tr(a) + ' — details'; } },
     { re: /^(.+) — emisyon faktörü$/, to: function (m, a) { return tr(a) + ' — emission factor'; } },
+    { re: /^(.+) — kanıt belgesi seç$/, to: function (m, a) { return tr(a) + ' — choose evidence document'; } },
+    { re: /^(.+) — belgeyi kaldır$/, to: function (m, a) { return tr(a) + ' — remove document'; } },
     { re: /^(.+) — özel alanların tüketimi$/, to: function (m, a) { return tr(a) + ' — consumption of private areas'; } },
     { re: /^(.+) satırını sil$/, to: function (m, a) { return 'Delete row ' + tr(a); } },
     // ülke tablosu kaynağı

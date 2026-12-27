@@ -170,6 +170,7 @@
     var prev = account;
     account = a === 'user' || a === 'guest' || a === 'offline' ? a : 'none';
     doc.body.classList.toggle('gated', gated());
+    doc.body.classList.toggle('signed-in', account === 'user');   // kanıt belgesi yükleme yalnız üyede açık
     if (prev !== account) {
       ['otel', 'acente'].forEach(function (w) {
         var empty = w === 'acente' ? M.agencyIsEmpty(state.agency) : M.hotelIsEmpty(state.hotel);
@@ -287,6 +288,7 @@
     else if (b.id === 'btn-print') { printDeclaration(); }
     else if (b.id === 'btn-report') { openReport('report'); }
     else if (b.id === 'btn-summary') { openReport('summary'); }
+    else if (b.id === 'btn-iso') { openIso(); }
     else if (b.id === 'logo_pick') { var fi = U.el('logo_file'); if (fi) { fi.click(); } }
     else if (b.id === 'logo_remove') { state.hotel.logo = null; U.setText('report_msg', 'Logo kaldırıldı.'); reportState.keep = true; schedule(0); }
   }
@@ -295,7 +297,7 @@
   function reportState() {
     var b = U.el('btn-report'); if (!b || !NS.report) { return; }
     var can = NS.report.canBuild(state, R);
-    ['btn-report', 'btn-summary'].forEach(function (id) { var x = U.el(id); if (x) { x.setAttribute('aria-disabled', String(!can.ok)); } });
+    ['btn-report', 'btn-summary', 'btn-iso'].forEach(function (id) { var x = U.el(id); if (x) { x.setAttribute('aria-disabled', String(!can.ok)); } });
     logoPreview();
     if (reportState.keep) { reportState.keep = false; return; }       // logo iletisi bir kez görünsün
     if (!can.ok) { U.setText('report_msg', can.reason); }
@@ -393,6 +395,26 @@
     }
     reportState.shown = 'opened'; reportState.snap = JSON.stringify(state.hotel);
     U.setText('report_msg', (summary ? 'Özet' : 'Rapor') + ' yeni sekmede açıldı. Oradaki "PDF olarak kaydet" düğmesiyle indirebilirsiniz.');
+  }
+
+  /** ISO 14064-1 doğrulama dosyasını yeni sekmede açar. Rapor akışıyla aynı desen. */
+  function openIso() {
+    var mod = NS.iso14064;
+    var can = mod ? mod.canBuild(state, R) : { ok: false, reason: 'ISO modülü yüklenemedi; sayfayı yenileyin.' };
+    if (!can.ok) { U.setText('iso_msg', can.reason); U.toast('ISO dosyası için veriler eksik'); return; }
+    var html;
+    try { html = mod.build(state, R, { toolbar: true, sample: isSample() }); }
+    catch (e) {
+      if (root.console) { root.console.error(e); }
+      U.setText('iso_msg', 'ISO dosyası oluşturulamadı: ' + (e && e.message ? e.message : e)); return;
+    }
+    var w = root.open('', '_blank');
+    if (!w) {
+      U.setText('iso_msg', 'Tarayıcınız yeni sekmeyi engelledi. Bu site için açılır pencerelere izin verip yeniden deneyin.');
+      U.toast('Yeni sekme engellendi'); return;
+    }
+    w.document.open(); w.document.write(html); w.document.close();
+    U.setText('iso_msg', 'ISO 14064-1 beyanı yeni sekmede açıldı. Oradaki "PDF olarak kaydet" düğmesiyle indirip imzalatabilirsiniz.');
   }
 
   function printDeclaration() {
@@ -591,6 +613,17 @@
         U.notice(ag ? 'a_notice' : 'h_notice', parts, tone);
       },
       state: function () { return state; },
+      /* Kanıt belgeleri: dosyayı cloud.js yükler, künyesini buradan duruma yazar. */
+      addRowDoc: function (rowId, meta) {
+        var d = M.addRowDoc(state, rowId, meta);
+        if (d) { F.renderLedger(); compute(); }
+        return !!d;
+      },
+      removeRowDoc: function (rowId, path) {
+        var ok = M.removeRowDoc(state, rowId, path);
+        if (ok) { F.renderLedger(); compute(); }
+        return ok;
+      },
       result: function () { flush(); return R; },
       // panel: hesaba kayıtlı kayıtlar (cloud.js) ve hesap durumu
       setHistory: function (list) { records = Array.isArray(list) ? list : []; recVer++; histCache.key = null; if (view === 'dash') { renderDash(); } else { dashDirty = true; } },

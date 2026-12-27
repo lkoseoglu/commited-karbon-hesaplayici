@@ -1,10 +1,22 @@
 /* =====================================================================
-   Commited karbon hesaplayicilari — ORTAK TEMA: "Deniz"
+   Commited karbon hesaplayicilari — ORTAK TEMA
    ---------------------------------------------------------------------
    Iki sayfa da (turizm-karbon-hesaplayici.html, kapsam3-karbon-hesaplayici.html)
    bu dosyayi yukler. Renkler, ust alan (hero), dalgalar ve ust menu (.cm-switch)
    YALNIZ burada tanimlidir; sayfalarda sabit renk kodu yoktur, hepsi bu
    degiskenlerden gelir. Tema degistirmek icin bu dosyayi duzenlemek yeterli.
+
+   SURUM 7 — "Commited yesili".
+   Tasarim kurallari:
+   1) MARKA RENGI YAPIDIR, VERI DEGILDIR. Yesil; dugme, baslik, ust alan ve
+      gezinme icindir. Grafik serileri guven mavisidir (--series). Boylece
+      "yesil = iyi" anlami veriyle karismaz.
+   2) ANLAM RENKLERI AYRI TUTULUR. Kiyas notu A-E ve iyi/uyari/kotu renkleri
+      marka yesilinden daha doygundur; yan yana geldiklerinde ayirt edilir.
+   3) ALTIN SEYREKTIR. --accent yalniz ticari ana eylemde ve belge/sertifika
+      vurgusunda kullanilir; sayfada ikiden fazla altin oge olmamalidir.
+   4) ZEMIN KAGITTIR. Olcum araci izlenimi icin acik, sicak notr zemin;
+      koyu paneller yalniz sonuc ve beyan icin.
 
    KOYU MOD iki yerde tanimlidir ve ikisi AYNI olmalidir:
      1) @media (prefers-color-scheme: dark)  -> isletim sistemi koyu moddaysa
@@ -15,158 +27,164 @@
 :root{
   color-scheme:light;
 
-  /* --- yuzeyler ve metin --- */
-  --bg:#EBF5FA;            /* sayfa zemini: deniz sisi */
+  /* --- yuzeyler ve metin: sicak notr "kagit" --- */
+  --bg:#F3F1EA;            /* sayfa zemini */
   --surface:#FFFFFF;       /* kart */
-  --surface2:#E2EFF6;      /* ikincil yuzey, tablo basligi */
-  --chip:#E8F2F8;          /* secili / vurgulu satir */
-  --ink:#0E2233;           /* ana metin */
-  --muted:#4A6578;         /* ikincil metin */
-  --line:#CFE0EA;          /* ince cizgiler */
+  --surface2:#EAE7DD;      /* ikincil yuzey, tablo basligi */
+  --chip:#E4EDE7;          /* secili / vurgulu satir: hafif yesil */
+  --ink:#10231B;           /* ana metin */
+  --muted:#53665C;         /* ikincil metin */
+  --line:#D9D3C6;          /* ince cizgiler */
 
-  /* --- marka --- */
-  --brand:#0B6FA0;         /* okyanus mavisi: dugme, vurgu, baglanti */
-  --brand-deep:#05304D;    /* koyu vurgu metni */
-  --brand-soft:#BFDDEC;
-  --accent:#E8C547;        /* Commited sarisi: aktif menu, vurgu rozeti */
-  --accent-ink:#5E4C0E;
+  /* --- marka: Commited yesili --- */
+  --brand:#2F6B55;         /* dugme, vurgu, baglanti (Green 500 koyultulmus) */
+  --brand-deep:#1A4A3A;    /* Green 700: koyu vurgu metni */
+  --brand-soft:#BBD5C9;    /* Green 300 acigi: ince cerceve */
+  --accent:#B89847;        /* Gold 500: ticari ana eylem, belge vurgusu */
+  --accent-ink:#5E4A12;
   --on-brand:#FFFFFF;      /* --brand uzerindeki yazi */
-  --on-accent:#0E2233;     /* --accent uzerindeki yazi */
-  --shine:rgba(255,255,255,.62);        /* parlayan dugmenin uzerinden gecen isik (ornek dugmesi) */
-  --accent-glow:rgba(232,197,71,.38);   /* altin dugmenin hafif halesi */
+  --on-accent:#1F1803;     /* --accent uzerindeki yazi */
+  --shine:rgba(255,255,255,.55);        /* parlayan dugmenin uzerinden gecen isik */
+  --accent-glow:rgba(184,152,71,.26);   /* altin dugmenin hafif halesi */
 
   /* --- koyu paneller (ozet seridi, toplam karti, ipucu, bildirim) --- */
-  --deep:#05304D;
-  --deep-line:#05304D;
-  --on-deep:#F2F9FC;       /* panel ustundeki yazi */
-  --on-deep-soft:#BFE2F4;  /* panel ustundeki ikincil yazi */
-  --on-deep-label:#8FD0EE; /* panel ustundeki kucuk etiket */
+  --deep:#1A4A3A;
+  --deep-line:#1A4A3A;
+  --on-deep:#F3F8F4;       /* panel ustundeki yazi */
+  --on-deep-soft:#C3DACE;  /* panel ustundeki ikincil yazi */
+  --on-deep-label:#92C0AC; /* panel ustundeki kucuk etiket */
   --logo-plate:#FFFFFF;    /* otel logosu onizleme zemini: logolar beyaz zemine gore tasarlanir, koyu modda da beyaz kalir */
 
   /* --- ust alan (hero) --- */
-  --hero-a:#03203A; --hero-b:#064A73; --hero-c:#08699A;
-  --hero-ink:#F2F9FC; --hero-soft:#DDEFF8; --hero-label:#8FD0EE;
-  --wave-1:rgba(255,255,255,.10); --wave-2:rgba(255,255,255,.18); --wave-3:var(--bg);
-  --hero-glass:rgba(255,255,255,.10); --hero-glass-line:rgba(255,255,255,.30);
-  --hero-good:#8FE0AE; --hero-bad:#FF9E92; --hero-warn:#F2D27A;   /* koyu ust alanda durum renkleri (iki modda ayni) */
+  --hero-a:#0E3528; --hero-b:#1A4A3A; --hero-c:#2A6450;
+  --hero-ink:#F3F8F4; --hero-soft:#CFE2D9; --hero-label:#92C0AC;
+  --wave-1:rgba(255,255,255,.07); --wave-2:rgba(255,255,255,.12); --wave-3:var(--bg);
+  --hero-glass:rgba(255,255,255,.09); --hero-glass-line:rgba(255,255,255,.26);
+  --hero-good:#8FE0AE; --hero-bad:#FF9E92; --hero-warn:#F0D08A;   /* koyu ust alanda durum renkleri (iki modda ayni) */
 
   /* --- dugmeler --- */
-  --btn-a:#0D7AAE; --btn-b:#075E8C;
-  --shadow:0 1px 2px rgba(5,48,77,.06),0 8px 24px rgba(5,48,77,.07);
-  --shadow-h:0 2px 4px rgba(5,48,77,.08),0 14px 32px rgba(5,48,77,.12);
-  --focus:rgba(11,111,160,.22);
-  --scrim:rgba(3,32,58,.55);   /* modal arkasi */
+  --btn-a:#377661; --btn-b:#255743;
+  --shadow:0 1px 2px rgba(16,35,27,.05),0 6px 18px rgba(16,35,27,.06);
+  --shadow-h:0 2px 6px rgba(16,35,27,.07),0 16px 34px rgba(16,35,27,.11);
+  --focus:rgba(47,107,85,.24);
+  --scrim:rgba(10,24,18,.56);   /* modal arkasi */
   --on-btn:#FFFFFF;          /* gradyan dugme uzerindeki yazi */
 
   /* --- anlamsal renkler (yesil=iyi, sari=orta, kirmizi=kotu; tema degisse de ayni anlam) --- */
-  --good:#1F8A52; --warn:#B87410; --bad:#C0392B;
-  --g-a:#15733C; --g-b:#3A7420; --g-c:#7A5C0A; --g-d:#A24F0E; --g-e:#A8261E;
-  --g-a-bg:#DCF1E4; --g-b-bg:#E8F2D9; --g-c-bg:#FBF1D2; --g-d-bg:#FBE6D3; --g-e-bg:#FADCDA;
+  --good:#1C7A48; --warn:#9A6B12; --bad:#B23B2C;
+  --g-a:#15713F; --g-b:#4A6E18; --g-c:#7D5A0B; --g-d:#9C4A12; --g-e:#A3281F;
+  --g-a-bg:#D9EEE1; --g-b-bg:#E6EFD6; --g-c-bg:#F8EFD2; --g-d-bg:#F9E4D2; --g-e-bg:#F8DCD9;
   /* veri kalitesi 1-5 (Kapsam 3) */
-  --q1:#0B5D3B; --q2:#39631B; --q3:#7A5A08; --q4:#8A4A12; --q5:#8F2525;
-  --q1-bg:#DCF5E7; --q2-bg:#E7F3DC; --q3-bg:#FDF4D8; --q4-bg:#FDE9D8; --q5-bg:#FBE0E0;
-  --danger-ink:#B0381C; --danger-bg:#FBEAE6; --danger-bg-h:#F6D9D2;
-  --warn-ink:#6E5A22; --warn-bg:#FFF9EC; --warn-line:#EBDDB4;
-  --info-ink:#2F566C; --info-bg:#EAF4FB; --info-line:#C5DEEE;
+  --q1:#0D5C3B; --q2:#3C6318; --q3:#7A5808; --q4:#8A4710; --q5:#8E2422;
+  --q1-bg:#D9F0E4; --q2-bg:#E5F0D9; --q3-bg:#FAF2D6; --q4-bg:#FAE7D6; --q5-bg:#F9DEDE;
+  --danger-ink:#A4352A; --danger-bg:#F9E8E5; --danger-bg-h:#F3D7D1;
+  --warn-ink:#6B5520; --warn-bg:#FAF4E4; --warn-line:#E4D7B2;
+  --info-ink:#2C5162; --info-bg:#E7F0F3; --info-line:#C4D8DF;
 
-  /* --- grafik rolleri --- */
-  --series:#0B7FB5; --series-soft:#BCDDEE; --ref:#7D95A6; --grid:#DCE9F0; --plot:#FFFFFF;
-  --sand:#D6C38A;          /* "kapsanmayan" kisim */
-  --s1:#E27B4D; --s2:#E8B83A; --s3:#2F93B5;   /* Kapsam 1 / 2 / 3 */
-  --track:#E4EFF5;         /* cubuk/halka arka izi */
+  /* --- grafik rolleri: veri MAVIDIR, marka yesilinden ayrilir --- */
+  --series:#2F6E88; --series-soft:#C6DCE5; --ref:#7E8F87; --grid:#E2DED3; --plot:#FFFFFF;
+  --sand:#D1BB85;          /* Gold 300: "kapsanmayan" kisim */
+  --s1:#BC6A38; --s2:#B89847; --s3:#2F6E88;   /* Kapsam 1 / 2 / 3 */
+  --track:#E5E1D6;         /* cubuk/halka arka izi */
 
   /* --- olcu --- */
-  --radius:18px; --radius-sm:12px;
+  --radius:16px; --radius-sm:10px;
 }
 
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
+    /* v7.1: koyu tema aydinlatildi. Onceki surum neredeyse siyahti ve uzun form
+       doldururken yoruyordu; zemin kademeleri yukseltildi, ikincil metin parlatildi. */
     color-scheme:dark;
-    --bg:#06131E; --surface:#0C2133; --surface2:#11304A; --chip:#10293F;
-    --ink:#E6F2F8; --muted:#9CB7C8; --line:#1F3F58;
-    --brand:#5BBDEB; --brand-deep:#A9DCF3; --brand-soft:#1D4F6E;
-    --accent:#E8C547; --accent-ink:#F0DE9C; --on-brand:#06131E; --on-accent:#0E2233; --shine:rgba(255,255,255,.55); --accent-glow:rgba(232,197,71,.30);
-    --deep:#0A3150; --deep-line:#1F3F58; --on-deep:#EAF5FB; --on-deep-soft:#B5D8EA; --on-deep-label:#8FD0EE;
-    --hero-a:#02101C; --hero-b:#043A5C; --hero-c:#06577F;
-    --hero-ink:#F2F9FC; --hero-soft:#CFE8F5; --hero-label:#8FD0EE;
-    --wave-1:rgba(255,255,255,.07); --wave-2:rgba(255,255,255,.12); --wave-3:var(--bg);
-    --hero-glass:rgba(255,255,255,.08); --hero-glass-line:rgba(255,255,255,.26);
-    --hero-good:#8FE0AE; --hero-bad:#FF9E92; --hero-warn:#F2D27A;
-    --btn-a:#2D95C8; --btn-b:#1A78A8;
+    --bg:#151D19; --surface:#1E2721; --surface2:#28332C; --chip:#243029;
+    --ink:#EDF3EE; --muted:#A9BDB2; --line:#34433B;
+    --brand:#86CCAE; --brand-deep:#B6E2CE; --brand-soft:#365A4B;
+    --accent:#D8C492; --accent-ink:#EADDB8; --on-brand:#151D19; --on-accent:#1F1803; --shine:rgba(255,255,255,.5); --accent-glow:rgba(216,196,146,.20);
+    --deep:#1F4536; --deep-line:#2F5748; --on-deep:#EDF5F0; --on-deep-soft:#C2DACD; --on-deep-label:#9AC8B3;
+    --hero-a:#10251C; --hero-b:#1C4334; --hero-c:#285A43;
+    --hero-ink:#F4F9F6; --hero-soft:#D2E5DB; --hero-label:#9AC8B3;
+    --wave-1:rgba(255,255,255,.05); --wave-2:rgba(255,255,255,.09); --wave-3:var(--bg);
+    --hero-glass:rgba(255,255,255,.07); --hero-glass-line:rgba(255,255,255,.22);
+    --hero-good:#8FE0AE; --hero-bad:#FF9E92; --hero-warn:#F0D08A;
+    --btn-a:#45957A; --btn-b:#32735C;
     --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.28);
     --shadow-h:0 2px 4px rgba(0,0,0,.4),0 14px 32px rgba(0,0,0,.4);
-    --focus:rgba(91,189,235,.30);
-    --scrim:rgba(0,8,14,.72); --on-btn:#06131E;
-    --good:#4CC585; --warn:#E0A83C; --bad:#EE7B6C;
-    --g-a:#7FDDA3; --g-b:#B6DC7E; --g-c:#EBCB62; --g-d:#F0A66B; --g-e:#F28C80;
-    --g-a-bg:#10382A; --g-b-bg:#25361A; --g-c-bg:#3A3112; --g-d-bg:#3F2A17; --g-e-bg:#401E1C;
-    --q1:#7FDDA3; --q2:#B6DC7E; --q3:#EBCB62; --q4:#F0A66B; --q5:#F28C80;
-    --q1-bg:#10382A; --q2-bg:#25361A; --q3-bg:#3A3112; --q4-bg:#3F2A17; --q5-bg:#401E1C;
-    --danger-ink:#F4A08A; --danger-bg:#3F211B; --danger-bg-h:#552A22;
-    --warn-ink:#E8D49A; --warn-bg:#2E2711; --warn-line:#51451F;
-    --info-ink:#B5D8EA; --info-bg:#0F2A3F; --info-line:#1F4663;
-    --series:#4DB0E0; --series-soft:#1D4F6E; --ref:#7F9BAE; --grid:#1B3548; --plot:#0C2133;
-    --sand:#9C8B55; --s1:#F0946B; --s2:#EDC25A; --s3:#52B3D4; --track:#16344B;
+    --focus:rgba(134,204,174,.32);
+    --scrim:rgba(6,14,10,.70); --on-btn:#151D19;
+    --good:#63CC96; --warn:#E0B75F; --bad:#EE9183;
+    --g-a:#87E3AB; --g-b:#BCE287; --g-c:#EFD26E; --g-d:#F4AE75; --g-e:#F59589;
+    --g-a-bg:#1B4634; --g-b-bg:#2F4324; --g-c-bg:#453D1C; --g-d-bg:#4A3522; --g-e-bg:#4B2926;
+    --q1:#87E3AB; --q2:#BCE287; --q3:#EFD26E; --q4:#F4AE75; --q5:#F59589;
+    --q1-bg:#1B4634; --q2-bg:#2F4324; --q3-bg:#453D1C; --q4-bg:#4A3522; --q5-bg:#4B2926;
+    --danger-ink:#F7AE99; --danger-bg:#472822; --danger-bg-h:#5C322A;
+    --warn-ink:#EEDCA6; --warn-bg:#363018; --warn-line:#584E27;
+    --info-ink:#C1DBE4; --info-bg:#182F39; --info-line:#2A4C59;
+    --series:#79BAD6; --series-soft:#2B4E5B; --ref:#8CA399; --grid:#2A382F; --plot:#1E2721;
+    --sand:#A89763; --s1:#E29B74; --s2:#DEC683; --s3:#79BAD6; --track:#2A362F;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#06131E; --surface:#0C2133; --surface2:#11304A; --chip:#10293F;
-  --ink:#E6F2F8; --muted:#9CB7C8; --line:#1F3F58;
-  --brand:#5BBDEB; --brand-deep:#A9DCF3; --brand-soft:#1D4F6E;
-  --accent:#E8C547; --accent-ink:#F0DE9C; --on-brand:#06131E; --on-accent:#0E2233; --shine:rgba(255,255,255,.55); --accent-glow:rgba(232,197,71,.30);
-  --deep:#0A3150; --deep-line:#1F3F58; --on-deep:#EAF5FB; --on-deep-soft:#B5D8EA; --on-deep-label:#8FD0EE;
-  --hero-a:#02101C; --hero-b:#043A5C; --hero-c:#06577F;
-  --hero-ink:#F2F9FC; --hero-soft:#CFE8F5; --hero-label:#8FD0EE;
-  --wave-1:rgba(255,255,255,.07); --wave-2:rgba(255,255,255,.12); --wave-3:var(--bg);
-  --hero-glass:rgba(255,255,255,.08); --hero-glass-line:rgba(255,255,255,.26);
-  --hero-good:#8FE0AE; --hero-bad:#FF9E92; --hero-warn:#F2D27A;
-  --btn-a:#2D95C8; --btn-b:#1A78A8;
+  --bg:#151D19; --surface:#1E2721; --surface2:#28332C; --chip:#243029;
+  --ink:#EDF3EE; --muted:#A9BDB2; --line:#34433B;
+  --brand:#86CCAE; --brand-deep:#B6E2CE; --brand-soft:#365A4B;
+  --accent:#D8C492; --accent-ink:#EADDB8; --on-brand:#151D19; --on-accent:#1F1803; --shine:rgba(255,255,255,.5); --accent-glow:rgba(216,196,146,.20);
+  --deep:#1F4536; --deep-line:#2F5748; --on-deep:#EDF5F0; --on-deep-soft:#C2DACD; --on-deep-label:#9AC8B3;
+  --hero-a:#10251C; --hero-b:#1C4334; --hero-c:#285A43;
+  --hero-ink:#F4F9F6; --hero-soft:#D2E5DB; --hero-label:#9AC8B3;
+  --wave-1:rgba(255,255,255,.05); --wave-2:rgba(255,255,255,.09); --wave-3:var(--bg);
+  --hero-glass:rgba(255,255,255,.07); --hero-glass-line:rgba(255,255,255,.22);
+  --hero-good:#8FE0AE; --hero-bad:#FF9E92; --hero-warn:#F0D08A;
+  --btn-a:#45957A; --btn-b:#32735C;
   --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.28);
   --shadow-h:0 2px 4px rgba(0,0,0,.4),0 14px 32px rgba(0,0,0,.4);
-  --focus:rgba(91,189,235,.30);
-  --scrim:rgba(0,8,14,.72); --on-btn:#06131E;
-  --good:#4CC585; --warn:#E0A83C; --bad:#EE7B6C;
-  --g-a:#7FDDA3; --g-b:#B6DC7E; --g-c:#EBCB62; --g-d:#F0A66B; --g-e:#F28C80;
-  --g-a-bg:#10382A; --g-b-bg:#25361A; --g-c-bg:#3A3112; --g-d-bg:#3F2A17; --g-e-bg:#401E1C;
-  --q1:#7FDDA3; --q2:#B6DC7E; --q3:#EBCB62; --q4:#F0A66B; --q5:#F28C80;
-  --q1-bg:#10382A; --q2-bg:#25361A; --q3-bg:#3A3112; --q4-bg:#3F2A17; --q5-bg:#401E1C;
-  --danger-ink:#F4A08A; --danger-bg:#3F211B; --danger-bg-h:#552A22;
-  --warn-ink:#E8D49A; --warn-bg:#2E2711; --warn-line:#51451F;
-  --info-ink:#B5D8EA; --info-bg:#0F2A3F; --info-line:#1F4663;
-  --series:#4DB0E0; --series-soft:#1D4F6E; --ref:#7F9BAE; --grid:#1B3548; --plot:#0C2133;
-  --sand:#9C8B55; --s1:#F0946B; --s2:#EDC25A; --s3:#52B3D4; --track:#16344B;
+  --focus:rgba(134,204,174,.32);
+  --scrim:rgba(6,14,10,.70); --on-btn:#151D19;
+  --good:#63CC96; --warn:#E0B75F; --bad:#EE9183;
+  --g-a:#87E3AB; --g-b:#BCE287; --g-c:#EFD26E; --g-d:#F4AE75; --g-e:#F59589;
+  --g-a-bg:#1B4634; --g-b-bg:#2F4324; --g-c-bg:#453D1C; --g-d-bg:#4A3522; --g-e-bg:#4B2926;
+  --q1:#87E3AB; --q2:#BCE287; --q3:#EFD26E; --q4:#F4AE75; --q5:#F59589;
+  --q1-bg:#1B4634; --q2-bg:#2F4324; --q3-bg:#453D1C; --q4-bg:#4A3522; --q5-bg:#4B2926;
+  --danger-ink:#F7AE99; --danger-bg:#472822; --danger-bg-h:#5C322A;
+  --warn-ink:#EEDCA6; --warn-bg:#363018; --warn-line:#584E27;
+  --info-ink:#C1DBE4; --info-bg:#182F39; --info-line:#2A4C59;
+  --series:#79BAD6; --series-soft:#2B4E5B; --ref:#8CA399; --grid:#2A382F; --plot:#1E2721;
+  --sand:#A89763; --s1:#E29B74; --s2:#DEC683; --s3:#79BAD6; --track:#2A362F;
 }
 
 /* ===================================================================
    UST ALAN (hero) + DALGALAR
    Iki sayfada da <header class="hero"> ... <div class="sea-waves" aria-hidden="true">
+   v7: gradyan sakinlestirildi, dalgalar tek ince seride indirildi ve
+   hareket kaldirildi. Ust alan artik bir afis degil, raporun kunyesi.
    =================================================================== */
 .hero{
   position:relative; isolation:isolate; overflow:hidden; color:var(--hero-ink);
   background:
-    radial-gradient(120% 90% at 88% -10%, rgba(255,255,255,.20), rgba(255,255,255,0) 46%),
-    linear-gradient(135deg,var(--hero-a) 0%,var(--hero-b) 58%,var(--hero-c) 100%);
+    radial-gradient(130% 110% at 92% -20%, rgba(255,255,255,.14), rgba(255,255,255,0) 52%),
+    linear-gradient(142deg,var(--hero-a) 0%,var(--hero-b) 62%,var(--hero-c) 100%);
 }
 .hero > .hero-in, .hero > .topline{position:relative; z-index:2}
 
-.sea-waves{position:absolute; left:0; right:0; bottom:-1px; height:64px; z-index:1; pointer-events:none; overflow:hidden}
-.sea-waves svg{position:absolute; left:0; bottom:0; width:200%; height:100%; display:block; will-change:transform}
-.sea-waves .w1{fill:var(--wave-1); animation:sea-drift 38s linear infinite}
-.sea-waves .w2{fill:var(--wave-2); animation:sea-drift 26s linear infinite reverse}
-.sea-waves .w3{fill:var(--wave-3); animation:sea-drift 18s linear infinite}
-@keyframes sea-drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (max-width:560px){.sea-waves{height:40px}}
+.sea-waves{position:absolute; left:0; right:0; bottom:-1px; height:34px; z-index:1; pointer-events:none; overflow:hidden}
+.sea-waves svg{position:absolute; left:0; bottom:0; width:200%; height:100%; display:block}
+.sea-waves .w1{fill:var(--wave-1)}
+.sea-waves .w2{fill:var(--wave-2)}
+.sea-waves .w3{fill:var(--wave-3)}
+@media (max-width:560px){.sea-waves{height:24px}}
+/* v7'de dalgalar durağan; bu koruma, ileride yeniden hareket eklenirse diye duruyor. */
 @media (prefers-reduced-motion: reduce){.sea-waves svg{animation:none !important}}
 
 /* ===================================================================
    ORTAK UST MENU (.cm-switch) — iki sayfada AYNI
    =================================================================== */
-.cm-switch{display:flex;gap:4px;padding:4px;margin:0 0 18px;background:var(--hero-glass);border:1px solid var(--hero-glass-line);border-radius:999px;width:max-content;max-width:100%;position:relative;z-index:3}
-.cm-switch a{display:inline-flex;align-items:center;gap:7px;color:var(--hero-soft);text-decoration:none;font-weight:700;font-size:14px;line-height:1.2;padding:9px 16px;border-radius:999px;white-space:nowrap;letter-spacing:0;text-transform:none}
-.cm-switch a:hover{background:rgba(255,255,255,.14);color:#fff}
+.cm-switch{display:flex;gap:2px;padding:3px;margin:0 0 20px;background:var(--hero-glass);border:1px solid var(--hero-glass-line);border-radius:10px;width:max-content;max-width:100%;position:relative;z-index:3}
+.cm-switch a{display:inline-flex;align-items:center;gap:7px;color:var(--hero-soft);text-decoration:none;font-weight:600;font-size:14px;line-height:1.2;padding:9px 16px;border-radius:7px;white-space:nowrap;letter-spacing:0;text-transform:none}
+.cm-switch a:hover{background:rgba(255,255,255,.12);color:#fff}
 .cm-switch a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.cm-switch a[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
+/* Aktif sekme: zemin iki modda da açık olduğu için yazı rengi iki modda da koyu
+   kalan --hero-a'dan gelir. --brand-deep koyu modda açık yeşile döner ve okunmaz. */
+.cm-switch a[aria-current="page"]{background:var(--hero-ink);color:var(--hero-a);font-weight:700}
 .cm-switch .cm-sm{display:none}
 @media (max-width:520px){.cm-switch{width:100%}.cm-switch a{flex:1 1 0;justify-content:center;padding:9px 10px}.cm-switch .cm-lg{display:none}.cm-switch .cm-sm{display:inline}}
 

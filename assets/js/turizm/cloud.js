@@ -31,6 +31,7 @@ const V = "10.12.0";
 const $ = (id) => document.getElementById(id);
 const T = () => window.__tour;
 let A = null, F = null, auth = null, db = null, user = null, profile = null, authMode = "register", pendingSave = false, registering = false;
+let S = null, storage = null;          // Firebase Storage: satır bazlı kanıt belgeleri
 
 const ERR = {
   "auth/invalid-email": "Geçersiz e-posta adresi.",
@@ -239,6 +240,60 @@ async function saveRecord() {
 }
 
 /* ---------- olaylar ---------- */
+/* ------------------------------------------------------------------ kanıt belgeleri
+   Enerji defterindeki bir satıra iliştirilen fatura / sayaç okuma / tedarikçi yazısı.
+   Dosya yalnız otelin kendi klasörüne yüklenir: turizm/{uid}/{rowId}/...
+   storage.rules bu yolun dışına yazmayı ve başkasının klasörünü okumayı engeller.
+   Commited yönetim paneli bu dosyaları OKUMAZ; kurallar da buna göre yazılmıştır. */
+const EV_MAX = 10 * 1024 * 1024;                 // dosya başına 10 MB
+const EV_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
+const safeName = (n) => String(n || "belge")
+  .replace(/[^\w.\- ]+/g, "_").replace(/\s+/g, " ").trim().slice(-80) || "belge";
+
+async function uploadEvidence(rowId, file) {
+  if (!user) { T().toast("Belge eklemek için giriş yapın"); return false; }
+  if (!S || !storage) { T().toast("Belge yükleme şu an kullanılamıyor"); return false; }
+  if (!EV_TYPES.includes(file.type)) { T().toast(file.name + ": yalnız PDF, JPG, PNG ve WebP yüklenebilir"); return false; }
+  if (file.size > EV_MAX) { T().toast(file.name + ": dosya 10 MB'ı aşıyor"); return false; }
+  const path = "turizm/" + user.uid + "/" + rowId + "/" + Date.now() + "-" + safeName(file.name);
+  try {
+    await S.uploadBytes(S.ref(storage, path), file, { contentType: file.type });
+  } catch (e) {
+    console.warn("Belge yüklenemedi", e);
+    T().toast(file.name + ": yüklenemedi");
+    return false;
+  }
+  const ok = T().addRowDoc(rowId, { name: file.name, size: file.size, path, at: new Date().toISOString() });
+  if (!ok) { T().toast("Bu satırda belge sınırına ulaşıldı"); return false; }
+  return true;
+}
+
+async function removeEvidence(rowId, path) {
+  if (S && storage) {
+    try { await S.deleteObject(S.ref(storage, path)); }
+    catch (e) { console.warn("Belge silinemedi", e); }       // künye yine de kaldırılır
+  }
+  if (T().removeRowDoc(rowId, path)) { T().toast("Belge kaldırıldı"); }
+}
+
+function bindEvidence() {
+  document.addEventListener("click", (ev) => {
+    const pick = ev.target.closest("[data-ev-pick]");
+    if (pick) { const f = $("evf-" + pick.getAttribute("data-ev-pick")); if (f) f.click(); return; }
+    const del = ev.target.closest("[data-ev-del]");
+    if (del) { removeEvidence(del.getAttribute("data-ev-del"), del.getAttribute("data-ev-path")); }
+  });
+  document.addEventListener("change", async (ev) => {
+    const inp = ev.target.closest ? ev.target.closest("[data-ev-file]") : null;
+    if (!inp || !inp.files || !inp.files.length) return;
+    const rowId = inp.getAttribute("data-ev-file"), files = Array.from(inp.files);
+    inp.value = "";
+    let n = 0;
+    for (const f of files) { if (await uploadEvidence(rowId, f)) n++; }
+    if (n) { T().toast(n > 1 ? n + " belge eklendi" : "Belge eklendi"); }
+  });
+}
+
 function bind() {
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("[data-auth],[data-act],[data-cloud-save],[data-auth-close],[data-tab]");
@@ -254,6 +309,7 @@ function bind() {
     if (ev.key === "Escape" && !$("authModal").hidden) closeModal();
     trapFocus(ev);
   });
+  bindEvidence();
   // app.js: giriş yapmamış ziyaretçi veri girmeye çalıştı
   document.addEventListener("turizm:needauth", () => {
     if (user) return;
@@ -368,6 +424,16 @@ async function onUser(u) {
     A = authM; F = fsM;
     const app = appM.initializeApp(firebaseConfig, "turizm");
     auth = A.getAuth(app); db = F.getFirestore(app);
+    /* Storage ayrı ve hoşgörülü yüklenir: açılmamışsa hesaplayıcı ve üyelik
+       çalışmaya devam eder, yalnız belge yükleme kapalı kalır. */
+    try {
+      S = await import(base + "firebase-storage.js");
+      storage = S.getStorage(app);
+    } catch (e) {
+      S = null; storage = null;
+      console.warn("Belge yükleme modülü yüklenemedi; hesaplayıcı belgesiz çalışıyor.", e);
+      document.body.classList.add("no-uploads");
+    }
     await A.setPersistence(auth, A.browserLocalPersistence).catch(() => {});
     A.getRedirectResult(auth).catch(() => {});
     A.onAuthStateChanged(auth, (u) => { onUser(u); });

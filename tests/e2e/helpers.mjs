@@ -35,7 +35,7 @@ export async function newPage(browser, { width = 1280, height = 900, colorScheme
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme, reducedMotion, locale, deviceScaleFactor: 1 });
   await ctx.route('https://www.gstatic.com/firebasejs/**', (route) => {
     const n = route.request().url().split('/').pop();
-    const f = { 'firebase-app.js': 'firebase-app.js', 'firebase-auth.js': 'firebase-auth.js', 'firebase-firestore.js': 'firebase-firestore.js' }[n];
+    const f = { 'firebase-app.js': 'firebase-app.js', 'firebase-auth.js': 'firebase-auth.js', 'firebase-firestore.js': 'firebase-firestore.js', 'firebase-storage.js': 'firebase-storage.js' }[n];
     if (!f) return route.fulfill({ status: 404, body: '' });
     route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'tests/e2e/stubs', f)) });
   });

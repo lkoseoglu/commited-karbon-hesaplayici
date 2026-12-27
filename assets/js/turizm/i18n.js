@@ -252,14 +252,16 @@
     if (node.nodeType === 9) { node = node.documentElement; }
     if (node.nodeType !== 1 && node.nodeType !== 11) { return; }
     if (node.nodeType === 1) {
-      if (SKIP_TAGS[node.tagName]) { return; }
+      /* TEXTAREA'nın İÇERİĞİ çevrilmez (kullanıcının yazdığı veridir) ama
+         placeholder/aria-label gibi öznitelikleri çevrilir. */
+      if (SKIP_TAGS[node.tagName]) { if (node.tagName === 'TEXTAREA') { doAttrs(node); } return; }
       doAttrs(node);
       if (node.hasAttribute('data-en')) { doDataEn(node); return; }
     }
     // data-en öğelerinin içine girilmez (metnini doDataEn yönetir); script/style atlanır
     var w = (node.ownerDocument || doc).createTreeWalker(node, 1 | 4, { acceptNode: function (n) {
       if (n.nodeType === 1) {
-        if (SKIP_TAGS[n.tagName]) { return 2; }
+        if (SKIP_TAGS[n.tagName]) { if (n.tagName === 'TEXTAREA') { doAttrs(n); } return 2; }
         if (n.hasAttribute('data-en')) { doAttrs(n); doDataEn(n); return 2; }
       }
       return 1;

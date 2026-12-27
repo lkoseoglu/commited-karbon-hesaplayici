@@ -283,7 +283,7 @@ test('üyelik: kayıt ol, kaydet (yeni şema), çıkış, giriş → son kayıt 
   assert.equal(rec.type, 'hotel'); assert.equal(rec.company, 'Örnek Tatil Köyü'); assert.equal(rec.year, 2025);
   assert.equal(rec.total, Math.round(ex.totals.hcmiT * 1000)); assert.equal(rec.grade, 'B');
   assert.equal(rec.inputs.schema, 'commited.turizm.state/2'); assert.equal(rec.inputs.options, undefined, 'yerel tercih buluta gitmez');
-  assert.equal(rec.hcmi.schema, 'commited.hotel.hcmi/2'); assert.equal(rec.appVersion, '6.5.0');
+  assert.equal(rec.hcmi.schema, 'commited.hotel.hcmi/2'); assert.equal(rec.appVersion, '7.0.0');
   assert.equal(rec.sector, 'Turizm — Otel (HCMI v2.0)');
   assert.ok(!JSON.stringify(rec).includes('gizli123'), 'şifre kayda girmez');
   // çıkış, formu temizle, giriş → son kayıt otomatik yüklenir
@@ -328,7 +328,10 @@ test('çıktılar: beyan / özet / JSON panoya, PDF için yalnız beyan basılı
   assert.match(await p.getAttribute('#btn-wa', 'href'), /^https:\/\/wa\.me\/\?text=Otel%20Karbon%20%C3%96zeti/);
   await p.evaluate(() => { window.__printed = []; window.print = () => window.__printed.push(document.body.className); });
   await p.click('#btn-print');
-  assert.deepEqual(await p.evaluate(() => window.__printed), ['print-decl']);
+  // Gövde başka durum sınıfları da taşır (gated, signed-in); önemli olan yazdırmada print-decl'in açık olması.
+  const printedCls = await p.evaluate(() => window.__printed);
+  assert.equal(printedCls.length, 1);
+  assert.ok(printedCls[0].split(' ').includes('print-decl'), 'yazdırmada print-decl yok: ' + printedCls[0]);
   await p.emulateMedia({ media: 'print' });
   await p.evaluate(() => document.body.classList.add('print-decl'));
   assert.equal(await p.isVisible('#decl'), true); assert.equal(await p.isVisible('#adim1'), false); assert.equal(await p.isVisible('.hero'), false);
