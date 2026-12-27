@@ -530,7 +530,7 @@ const OTHER_CLUB = "➕ Kulübümün adını ekle";
 
    Rotary: 2440. Bolge resmi kulup dizini (rotary2440.org/kulupler) — 72 kulup, 24.12.2026.
    Rotaract: 2026-2027 resmi "Rotaract Kulup Baskanlari" listesi — 36 kulup, 24.12.2026.
-   ⚠️ YAPILACAK: Interact kulupleri "INT KULUPLER" belgesi gelince eklenecek.
+   Interact: Bolge 2440 resmi Interact kulup listesi — 33 kulup, 27.12.2026.
    O zamana kadar listede olmayan kulupler "Kulubum listede yok" secenegiyle kendi
    kulup adini yazabilir; bu kayitlar uye siralamasinda gorunur ama KULUP siralamasina
    girmez (bkz. CLUB_SET filtresi) — yani skorboard kirlenmez.
@@ -649,8 +649,41 @@ const CLUBS = [
     "Tophane Rotaract Kulübü",
     "Urla Rotaract Kulübü"
   ]},
-  /* Interact kulupleri: resmi liste gelince buraya eklenecek.
-     ornek: { group:"Interact Kulüpleri", items:["... Interact Kulübü"]}, */
+  { group:"Interact Kulüpleri", items:[
+    "Agora Interact Kulübü",
+    "Alsancak Interact Kulübü",
+    "Bodrum Interact Kulübü",
+    "Bornova Interact Kulübü",
+    "Buca Interact Kulübü",
+    "Çekirge Interact Kulübü",
+    "Denizli Interact Kulübü",
+    "Demirtaş Interact Kulübü",
+    "Digiverse Interact Kulübü",
+    "Dokuz Eylül Interact Kulübü",
+    "Efes Interact Kulübü",
+    "Gökdere Interact Kulübü",
+    "Göztepe Interact Kulübü",
+    "Gündoğdu TFL Interact Kulübü",
+    "Güzelbahçe Interact Kulübü",
+    "Işıkkent Interact Kulübü",
+    "ITK Smyrna Bornova Interact Kulübü",
+    "ITK Smyrna Fen Interact Kulübü",
+    "ITK Smyrna Interact Kulübü",
+    "ITK Varyant Interact Kulübü",
+    "İzmir Interact Kulübü",
+    "Karşıyaka Interact Kulübü",
+    "Konak Interact Kulübü",
+    "Konak ITK Manisa Interact Kulübü",
+    "Kordon Interact Kulübü",
+    "Kuşadası Güvercinada Interact Kulübü",
+    "Kültürpark Interact Kulübü",
+    "Kuzey Yıldızı Interact Kulübü",
+    "Manisa Interact Kulübü",
+    "Marmaris Interact Kulübü",
+    "Mavişehir Interact Kulübü",
+    "Naturel Interact Kulübü",
+    "TED Bursa Interact Kulübü"
+  ]},
   { group:"Diğer", items:[OTHER_CLUB,"Diğer kulüp / konuk"]}
 ];
 const CLUB_SET = new Set(CLUBS.flatMap(g=>g.items));
@@ -996,14 +1029,14 @@ document.getElementById('simReset').onclick=resetSim;
    Paylaşım kartı
    ========================================================= */
 let shareBlob=null;
-/* Rotary Bölge 2440 logosu (paylaşım kartı için beyaz-sarı sürüm) */
-const RLOGO=new Image();
-RLOGO.src='assets/rotary2440-beyaz-sari.png';
-RLOGO.onload=()=>{ if(typeof lastResult!=='undefined' && lastResult) drawShareCard(lastResult); };
-/* Ege Orman Vakfi logosu (beyaz, seffaf) */
-const EOVLOGO=new Image();
-EOVLOGO.src='assets/ege-orman-vakfi-beyaz.png';
-EOVLOGO.onload=()=>{ if(typeof lastResult!=='undefined' && lastResult) drawShareCard(lastResult); };
+/* Paylasim kartindaki logo serisi — sayfayla ayni sira:
+   Rotary Bolge 2440 → Rotaract → Interact → ayrac → Ege Orman Vakfi */
+const mkLogo=src=>{ const i=new Image(); i.src=src;
+  i.onload=()=>{ if(typeof lastResult!=='undefined' && lastResult) drawShareCard(lastResult); }; return i; };
+const RLOGO   = mkLogo('assets/rotary2440-beyaz.png');
+const RCLOGO  = mkLogo('assets/rotaract2440-beyaz.png');
+const ITLOGO  = mkLogo('assets/interact2440-beyaz.png');
+const EOVLOGO = mkLogo('assets/ege-orman-vakfi-beyaz.png');
 
 function drawShareCard(r){
   const cv=document.getElementById('shareCanvas'), x=cv.getContext('2d');
@@ -1013,20 +1046,26 @@ function drawShareCard(r){
   x.fillStyle=g; x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(255,255,255,.07)'; x.lineWidth=2;
   for(let p=0;p<W;p+=60){ x.beginPath();x.moveTo(p,0);x.lineTo(p,H);x.stroke(); x.beginPath();x.moveTo(0,p);x.lineTo(W,p);x.stroke(); }
-  // Rotary Bölge 2440 logosu
+  // Logo serisi: Rotary Bolge 2440 · Rotaract · Interact | Ege Orman Vakfi
   x.textAlign='left';
-  if(RLOGO.complete && RLOGO.naturalWidth){
-    const lh=112, lw=Math.round(lh*RLOGO.naturalWidth/RLOGO.naturalHeight);
-    x.drawImage(RLOGO, 72, 60, lw, lh);
-    // Ayirici + Ege Orman Vakfi logosu
-    if(EOVLOGO.complete && EOVLOGO.naturalWidth){
-      const dx=72+lw+36;
+  const logoReady = i => i.complete && i.naturalWidth > 0;
+  const BAND = 112, LH = 88, GAP = 26, DGAP = 30, TOP = 60;
+  const row = [RLOGO, RCLOGO, ITLOGO].filter(logoReady);
+  if(row.length){
+    let px = 72;
+    row.forEach(img => {
+      const w = Math.round(LH * img.naturalWidth / img.naturalHeight);
+      x.drawImage(img, px, TOP + Math.round((BAND - LH) / 2), w, LH);
+      px += w + GAP;
+    });
+    if(logoReady(EOVLOGO)){
+      const dx = px - GAP + DGAP;
       x.save();
       x.strokeStyle='rgba(255,255,255,.45)'; x.lineWidth=3;
-      x.beginPath(); x.moveTo(dx,68); x.lineTo(dx,68+lh-16); x.stroke();
+      x.beginPath(); x.moveTo(dx, TOP+8); x.lineTo(dx, TOP+BAND-16); x.stroke();
       x.restore();
-      const eh=104, ew=Math.round(eh*EOVLOGO.naturalWidth/EOVLOGO.naturalHeight);
-      x.drawImage(EOVLOGO, dx+32, 60+Math.round((lh-eh)/2), ew, eh);
+      const ew = Math.round(LH * EOVLOGO.naturalWidth / EOVLOGO.naturalHeight);
+      x.drawImage(EOVLOGO, dx + DGAP, TOP + Math.round((BAND - LH) / 2), ew, LH);
     }
   } else {
     x.fillStyle='#ffffff'; x.font='800 34px Inter, Arial, sans-serif';
